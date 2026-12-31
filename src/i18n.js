@@ -54,6 +54,8 @@ const TX = {
   noRune:['Para redistribuir você precisa de 1 Runa do Renascimento. Em breve haverá um jeito de conseguir.','You need 1 Rune of Rebirth to reassign points. A way to get it is coming soon.','Necesitas 1 Runa del Renacimiento. Pronto habrá forma de conseguirla.'],
   noPoints:['Você ainda não distribuiu pontos.','You have not spent any points yet.','Aún no has repartido puntos.'],
   log_respec:['Pontos redistribuídos','Points reassigned','Puntos reasignados'],
+  equipWin:['Equipamento','Equipment','Equipamiento'], accL:['Acessório esq.','Left acc.','Acc. izq.'], accR:['Acessório dir.','Right acc.','Acc. der.'],
+  youGot:['Você encontrou!','You found!','¡Encontraste!'], goOn:['Continuar','Continue','Continuar'],
   weekRule:['Contam os treinos de 30 min ou mais, um por dia, desde a semana em que o personagem nasceu.','Workouts of 30+ minutes count, one per day, from the week your character was created.','Cuentan entrenamientos de 30 min o más, uno al día, desde la semana en que nació tu personaje.'],
   thisWeek:['Esta semana','This week','Esta semana'], none:['Nenhum treino contado ainda.','No workouts counted yet.','Aún no hay entrenamientos.'], nth:['{0}º treino da semana','Workout {0} of the week','Entrenamiento {0} de la semana'],
   habits:['Hábitos de hoje','Today\'s habits','Hábitos de hoy'], habitRule:['Teto de {0} por dia e {1} por semana: a academia vem primeiro.','Cap of {0} a day and {1} a week: the gym comes first.','Máximo {0} al día y {1} a la semana: el gimnasio va primero.'], done:['feito','done','hecho'],

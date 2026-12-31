@@ -127,13 +127,17 @@ const RARITY = [
   { n:L('Raro','Rare','Raro'), c:'#5aa9ff', m:1.45 }, { n:L('Épico','Epic','Épico'), c:'#c07bff', m:1.75 },
   { n:L('Lendário','Legendary','Legendario'), c:'#ffb13d', m:2.1 }, { n:L('Mítico','Mythic','Mítico'), c:'#ff5d73', m:2.5 },
 ];
-const SLOTS = { weapon:L('Arma','Weapon','Arma'), armor:L('Armadura','Armor','Armadura'), acc:L('Acessório','Accessory','Accesorio'), hat:L('Chapéu','Hat','Sombrero') };
+const SLOTS = { weapon:L('Arma','Weapon','Arma'), hat:L('Cabeça (alto)','Head (top)','Cabeza (alto)'), mid:L('Cabeça (médio)','Head (mid)','Cabeza (medio)'), armor:L('Armadura/Casaco','Armor/Coat','Armadura/Abrigo'), cape:L('Capa','Cape','Capa'), glove:L('Luva','Gloves','Guantes'), boot:L('Bota','Boots','Botas'), acc:L('Acessório','Accessory','Accesorio') };
 const BASES = {
   weapon:[ {n:L('Faca','Knife','Cuchillo')}, {n:L('Espada','Sword','Espada'),cls:'sword'}, {n:L('Cajado','Staff','Bastón'),cls:'mage'}, {n:L('Arco','Bow','Arco'),cls:'archer'}, {n:L('Adaga','Dagger','Daga'),cls:'thief'}, {n:L('Maça','Mace','Maza'),cls:'acolyte'} ],
   armor:[ {n:L('Túnica','Tunic','Túnica')}, {n:L('Cota de Malha','Chain Mail','Cota de Malla')}, {n:L('Manto','Cloak','Manto')},
           {n:L('Armadura de Placas','Plate Armor','Armadura de Placas'),cls:'sword'}, {n:L('Vestes Arcanas','Arcane Robes','Túnica Arcana'),cls:'mage'}, {n:L('Gibão de Caça','Hunting Jerkin','Jubón de Caza'),cls:'archer'}, {n:L('Couro das Sombras','Shadow Leather','Cuero de las Sombras'),cls:'thief'}, {n:L('Hábito Sagrado','Holy Habit','Hábito Sagrado'),cls:'acolyte'} ],
   acc:[ {n:L('Anel','Ring','Anillo')}, {n:L('Amuleto','Amulet','Amuleto')}, {n:L('Bracelete Rúnico','Rune Band','Brazalete Rúnico')},
         {n:L('Broche do Guerreiro','Warrior Brooch','Broche del Guerrero'),cls:'sword'}, {n:L('Orbe Menor','Lesser Orb','Orbe Menor'),cls:'mage'}, {n:L('Pena de Falcão','Falcon Feather','Pluma de Halcón'),cls:'archer'}, {n:L('Moeda de Loki','Loki Coin','Moneda de Loki'),cls:'thief'}, {n:L('Rosário Rúnico','Rune Beads','Rosario Rúnico'),cls:'acolyte'} ],
+  mid:[ {n:L('Óculos de Estudioso','Scholar Glasses','Gafas de Erudito')}, {n:L('Tapa-olho de Odin','Odin Eyepatch','Parche de Odín')}, {n:L('Máscara Rúnica','Rune Mask','Máscara Rúnica')} ],
+  cape:[ {n:L('Capa de Viagem','Travel Cape','Capa de Viaje')}, {n:L('Capa de Lobo','Wolf Cape','Capa de Lobo')}, {n:L('Manto das Nornas','Cloak of the Norns','Manto de las Nornas')} ],
+  glove:[ {n:L('Luvas de Couro','Leather Gloves','Guantes de Cuero')}, {n:L('Manoplas de Ferro','Iron Gauntlets','Manoplas de Hierro')} ],
+  boot:[ {n:L('Botas de Viajante','Traveler Boots','Botas de Viajero')}, {n:L('Botas de Ferro','Iron Boots','Botas de Hierro')}, {n:L('Botas de Sleipnir','Sleipnir Boots','Botas de Sleipnir')} ],
   hat:[ {n:L('Gorro de Couro','Leather Cap','Gorro de Cuero'),look:'cap'}, {n:L('Elmo com Chifres','Horned Helm','Yelmo con Cuernos'),look:'horns'},
         {n:L('Chapéu de Bruxo','Wizard Hat','Sombrero de Brujo'),look:'wizard'}, {n:L('Coroa de Flores','Flower Crown','Corona de Flores'),look:'flowers'},
         {n:L('Capuz de Lobo','Wolf Hood','Capucha de Lobo'),look:'wolfhood'}, {n:L('Tiara Alada','Winged Tiara','Tiara Alada'),look:'wings'}, {n:L('Coroa do Gigante','Giant Crown','Corona del Gigante'),look:'crown'} ],
@@ -152,13 +156,17 @@ function makeItem(level, rarity, slot, rnd = Math.random, cls = 'novice') {
   const pick = a => a[Math.floor(rnd() * a.length)];
   slot = slot || pick(Object.keys(SLOTS));
   const own = cls === 'novice' ? undefined : cls;
-  const bi = slot === 'hat' ? Math.floor(rnd() * BASES.hat.length) : pick(BASES[slot].map((b, i) => [b, i]).filter(x => x[0].cls === own))[1];
+  const bi = ['hat', 'mid', 'cape', 'glove', 'boot'].includes(slot) ? Math.floor(rnd() * BASES[slot].length) : pick(BASES[slot].map((b, i) => [b, i]).filter(x => x[0].cls === own))[1];
   const m = RARITY[rarity].m, it = { uid: Math.floor(rnd() * 1e12).toString(36), slot, base: bi, rarity, level: Math.max(1, level), st: {} };
   const add = (k, v) => it.st[k] = (it.st[k] || 0) + Math.max(1, Math.round(v * m));
   const pool = slot !== 'hat' && own ? CLASS_ATTRS[own] : ATTRS;
   if (slot === 'weapon') { add('atk', 3 + level * 0.9); add('matk', 3 + level * 0.9); }
   if (slot === 'armor') { add('def', 2 + level * 0.7); add('hp', 8 + level * 3); }
   if (slot === 'acc') add(pick(pool), 1 + level * 0.12);
+  if (slot === 'mid') add(pick(pool), 1 + level * 0.05);
+  if (slot === 'cape') { add('def', 1 + level * 0.2); add('hp', 4 + level); }
+  if (slot === 'glove') { add('atk', 1 + level * 0.2); add('matk', 1 + level * 0.2); }
+  if (slot === 'boot') { add('def', 1 + level * 0.15); add('flee', 1 + level * 0.2); }
   if (slot === 'hat') { add('def', 1 + level * 0.25); add(pick(pool), 1 + level * 0.08); }
   for (let i = 0; i < Math.min(rarity, 3); i++) add(pick(pool), 0.8 + level * 0.07);
   if (rarity >= 4) it.perk = pick(Object.keys(PERKS));

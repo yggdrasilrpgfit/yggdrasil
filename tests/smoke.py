@@ -20,7 +20,7 @@ async def main():
         await pg.click('[data-act="go:portal"]'); await pg.click('[data-act="enter:2:0"]'); await pg.screenshot(path="/tmp/s4.png", full_page=True)
         for i in range(150):
             if await pg.locator('[data-act="leave"]').count(): break
-            for sel in ['[data-act="skill:storm"]:not([aria-disabled])','[data-act="skill:fireball"]:not([aria-disabled])','[data-act="attack"]','[data-act="chest"]','[data-act="shrine:heal"]']:
+            for sel in ['[data-act="okloot"]','[data-act="skill:storm"]:not([aria-disabled])','[data-act="skill:fireball"]:not([aria-disabled])','[data-act="attack"]','[data-act="chest"]','[data-act="shrine:heal"]']:
                 if await pg.locator(sel).count():
                     await pg.click(sel); break
             await pg.wait_for_timeout(250 if i % 4 else 1000)

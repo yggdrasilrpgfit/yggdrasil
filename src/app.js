@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:null, hair:0, hairColor:0, skin:0, lang:0 };
-let landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
+let reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
 const tr = arr => arr[lang()];
@@ -14,6 +14,7 @@ const xpNow = () => testMode ? S.testXp : totalXp(S, now());
 const lv = () => levelFromXp(xpNow());
 const spent = () => ATTRS.reduce((a, k) => a + S.char.attrs[k], 0);
 const freePoints = () => (lv().level - 1) * RULES.pointsPerLevel - spent();
+const isOn = it => Object.values(S.equip).includes(it.uid);
 const gear = () => Object.values(S.equip).map(id => S.inv.find(i => i.uid === id)).filter(Boolean);
 const hero = () => ({ name: S.char.name, cls: S.char.cls, level: lv().level, attrs: S.char.attrs, gear: gear() });
 const itemName = it => tr(BASES[it.slot][it.base].n) + (it.elem ? ' · ' + tr(ELEMENTS[it.elem].n) : '') + ' (' + tr(RARITY[it.rarity].n) + ' ' + it.level + ')';
@@ -191,6 +192,19 @@ const dungeonCard = (d, i, extra = '') => `<div class="panel"><h2>${tr(d.n)}</h2
     <div class="row">${btn('enter:' + i + ':0', T('enter'), `class="main" ${lv().level < d.level ? 'disabled' : ''}`)}${S.cleared[d.id] ? btn('enter:' + i + ':8', T('heroic') + ' (' + T('rec', d.level + 8) + ')', lv().level < d.level + 8 ? 'disabled' : '') : ''}
     ${lv().level < d.level ? `<span class="dim">${T('needLv', d.level)}</span>` : ''}</div></div>`;
 
+// Janela de equipamento, no estilo do Alt+Q
+function equipWindow() {
+  const cell = (pos, col, row) => { const it = S.inv.find(i => i.uid === S.equip[pos]), key = pos === 'acc2' ? 'acc' : pos;
+    const name = pos === 'acc' ? T('accL') : pos === 'acc2' ? T('accR') : tr(SLOTS[key]);
+    return `<button class="slot" style="grid-area:${row}/${col}" ${it ? `data-act="equip:${it.uid}" title="${esc(T('unequip') + ': ' + itemName(it))}"` : 'aria-disabled="true"'}><small>${name}</small>${it ? `<b style="color:${RARITY[it.rarity].c}">${tr(BASES[it.slot][it.base].n)}</b>` : '<span class="dim">—</span>'}</button>`; };
+  return `<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><canvas id="doll" width="72" height="80"></canvas>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
+}
+// Abertura do baú: suspense e depois o prêmio
+function lootBox() {
+  if (!reveal) return '';
+  const it = reveal.item;
+  return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${it ? `<h3 style="color:${RARITY[it.rarity].c}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
+}
 const views = {
   town: () => `<div class="row">${Object.entries(REGIONS).map(([k, r]) => btn('travel:' + k, tr(r.n) + (lv().level < r.level ? ' (' + T('rec', r.level) + ')' : ''), (region() === r ? 'class="on grow"' : 'class="grow"') + (lv().level < r.level ? ' disabled' : ''))).join('')}</div><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas>${talkPanel()}<div class="panel">${freePoints() > 0 ? `<p class="gold">${T('pointsFree', freePoints())}</p>` : ''}
     ${(S.char.cls === 'novice' && lv().level >= RULES.classLevel) || (CLASSES[S.char.cls].from === 'novice' && lv().level >= RULES.specLevel) ? `<p class="gold">${T('canClass')}</p>` : ''}
@@ -208,9 +222,9 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
-    ${S.inv.length ? S.inv.slice().sort((a, b) => (S.equip[b.slot] === b.uid) - (S.equip[a.slot] === a.uid) || b.rarity - a.rarity || b.level - a.level).map(it => {
-      const b = BASES[it.slot][it.base], on = S.equip[it.slot] === it.uid, why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
+    return `${equipWindow()}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    ${S.inv.length ? S.inv.slice().sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
+      const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
       return `<div class="panel"><b style="color:${RARITY[it.rarity].c}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
       <div class="row">${btn('equip:' + it.uid, on ? T('unequip') : T('equip'), why && !on ? 'disabled' : '')}${on ? '' : btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}<span class="dim">${why}</span></div></div>`; }).join('') : `<div class="panel">${T('empty')}</div>`}`;
   },
@@ -363,6 +377,7 @@ function viewRun() {
 /* ---------- Desenho animado ---------- */
 function frame() {
   const pv = $('#look'); if (pv) { const g = pv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...draft, sex: draft.sex || 0 }, 'novice', null); }
+  const dl = $('#doll'); if (dl) { const g = dl.getContext('2d'), h = gear().find(i => i.slot === 'hat'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
   for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
   const cv = $('#cv'), t = now();
@@ -390,7 +405,7 @@ function frame() {
 }
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? header() + viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]();
-  $('#app').innerHTML = html; frame();
+  $('#app').innerHTML = html + lootBox(); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -419,14 +434,16 @@ function action(act) {
     const need = S.char.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     if (CLASSES[b].from === S.char.cls && lv().level >= need && confirmed()) { S.char.cls = b; log('class', CLASSES[b].n); save(); }
   } else if (a === 'buy' && S.char.gold >= 30 && S.potions < 9) { S.char.gold -= 30; S.potions++; save(); }
-  else if (a === 'equip') { const it = S.inv.find(i => i.uid === b); if (S.equip[it.slot] === b) delete S.equip[it.slot]; else { S.equip[it.slot] = b; log('equip', itemName(it)); } save(); }
+  else if (a === 'equip') { const it = S.inv.find(i => i.uid === b), at = Object.keys(S.equip).find(k => S.equip[k] === b);
+    if (at) delete S.equip[at]; else { S.equip[it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
   else if (a === 'habit' && !testMode) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
   else if (a === 'attack' || a === 'defend' || a === 'potion') play(a);
   else if (a === 'skill') play('skill', b);
   else if (a === 'target') selected = +b;
-  else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { drop('chest'); run.gold += chestGold(run.d.level); roomCleared(); }
+  else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { drop('chest'); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: run.items[run.items.length - 1] }; roomCleared(); }
+  else if (a === 'okloot') reveal = null;
   else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { const u = run.unit; if (b === 'heal') u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * 0.4)); else if (b === 'sp') u.sp = u.maxSp; else { u.hp = Math.max(1, Math.round(u.hp - u.maxHp * 0.15)); run.gold += shrineGold(run.d.level); } roomCleared(); }
   else if (a === 'retreat') finish('retreat');
   else if (a === 'leave') { run = null; screen = 'town'; msg = ''; mp.talk = null; }
@@ -458,7 +475,7 @@ document.addEventListener('pointerdown', e => { if (e.target.id !== 'map') retur
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; action(b.dataset.act); render(); });
 document.addEventListener('input', e => { const k = e.target.dataset.draft; if (!k) return; if (k === 'setlang') { S.char.lang = +e.target.value; save(); render(); return; } draft[k] = k === 'name' ? e.target.value : +e.target.value; if (k === 'lang') { msg = ''; render(); } });
 document.addEventListener('change', e => { if (e.target.type === 'file') onFile(e.target); });
-document.addEventListener('keydown', e => { if (battle && screen === 'run') { if (e.key === 'a') { play('attack'); render(); } if (e.key === 'd') { play('defend'); render(); } } });
+document.addEventListener('keydown', e => { if (e.altKey && e.code === 'KeyQ' && S && screen !== 'run') { e.preventDefault(); screen = 'bag'; render(); return; } if (battle && screen === 'run') { if (e.key === 'a') { play('attack'); render(); } if (e.key === 'd') { play('defend'); render(); } } });
 
 S = store.get(KEY); if (S && !valid(S)) S = null;
 if (S) resetMap();

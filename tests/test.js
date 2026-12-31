@@ -33,7 +33,7 @@ for (const [src, t] of Object.entries(A.LOOT)) {
 // itens sempre da própria classe (chapéu livre)
 for (const cls of ['novice','sword','mage','archer','thief','acolyte']) for (let i = 0; i < 3000; i++) {
   const it = A.makeItem(10, i % 6, undefined, Math.random, cls), b = A.BASES[it.slot][it.base];
-  if (it.slot !== 'hat') assert.equal(b.cls, cls === 'novice' ? undefined : cls, cls + ' ' + it.slot);
+  if (['weapon','armor','acc'].includes(it.slot)) assert.equal(b.cls, cls === 'novice' ? undefined : cls, cls + ' ' + it.slot);
   if (it.elem) assert(it.slot === 'weapon' && it.rarity >= 1 && A.ELEMENTS[it.elem]);
 }
 // elemento da arma vale no ataque básico
@@ -50,4 +50,10 @@ for (const [cls, C] of Object.entries(A.CLASSES)) for (const sk of C.skills.filt
   const u = A.heroUnit({ name:'t', cls, level:30, attrs:Object.fromEntries(A.ATTRS.map(k => [k, 10])), gear:[] });
   const bt = new A.Battle([u], [A.monsterUnit('thorn', 10)], () => 0.5); u.sp = 99;
   if (bt.act(u, { type:'skill', skill:sk, target:bt.foes[0] }) === false || !u.st[sk.st[0]] || (sk.also && !u.st[sk.also[0]])) { console.log('FALHOU buff', sk.id); process.exitCode = 1; }
+}
+
+// todos os slots geram itens válidos
+for (const slot of ['weapon','hat','mid','armor','cape','glove','boot','acc']) for (const cls of ['novice','sword','mage']) {
+  const it = A.makeItem(10, 3, slot, Math.random, cls);
+  if (!it || !Object.keys(it.st).length) { console.log('FALHOU item', slot, cls); process.exitCode = 1; }
 }
