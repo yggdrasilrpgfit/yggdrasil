@@ -1211,7 +1211,7 @@ function header() {
   <div class="panel"><div class="row"><b class="gold grow">${esc(S.char.name)} · ${tr(CLASSES[S.char.cls].n)} · ${T('level')} ${l.level}</b><span>⚡${Math.floor(energy())}/${RULES.energyMax}</span><span>🪙${S.char.gold}</span></div>
   ${bar(l.into, l.need)}<div class="dim">${T('xp')} ${l.into}/${l.need}</div></div>`;
 }
-const nav = () => ['town','bag','hero','altar'].includes(screen) ? `<nav class="character-tabs" aria-label="Navegação principal">${[['town',T('town')],['bag',T('equipWin')],['hero',T('hero')],['altar',T('altar')]].map(([key,label]) => btn('go:' + key, label, screen === key ? 'class="selected-tab" aria-current="page"' : '')).join('')}</nav>` : '';
+const nav = () => ['bag','hero'].includes(screen) ? `<nav class="character-tabs" aria-label="Navegação principal">${[['town','← ' + T('town')],['bag',T('equipWin')],['hero',T('hero')]].map(([key,label]) => btn('go:' + key, label, screen === key ? 'class="selected-tab" aria-current="page"' : '')).join('')}</nav>` : '';
 
 /* ---------- Mapa ---------- */
 const mp = { x:WORLD.start.x, y:WORLD.start.y, path:[], goal:null, talk:null, last:0 };
@@ -1551,7 +1551,7 @@ function frame() {
   if (me) { const g = me.getContext('2d'); g.clearRect(0, 0, 72, 80); const h = gear().find(i => i.slot === 'hat'); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
 }
 function render() {
-  const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]();
+  const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; }
   $('#app').innerHTML = html + lootBox(); frame();
 }
