@@ -105,6 +105,8 @@ function camera() { return { x: Math.round(Math.max(0, Math.min(WORLD.w - WORLD.
 function tapMap(wx, wy) {
   const npc = region().npcs.find(n => Math.abs(n.x - wx) < 28 && wy > n.y - 66 && wy < n.y + 12);
   if (!npc && Math.abs(mp.x - wx) < 28 && wy > mp.y - 66 && wy < mp.y + 12) { mp.path = []; mp.goal = null; mp.talk = null; msg = ''; screen = 'bag'; slotSel = null; scrollTo(0, 0); render(); return; }
+  const spot = !npc && questPoints().find(p => Math.abs(p.x - wx) < 24 && Math.abs(p.y - 16 - wy) < 30);
+  if (spot) { mp.goal = ['quest', spot.id]; mp.path = findPath(mp, spot, region().blocked); mp.talk = null; msg = ''; if (!mp.path.length) arrive(); else render(); return; }
   const mob = !npc && region().spawns.find(s => alive(s) && Math.abs(s.x - wx) < 34 && wy > s.y - 66 && wy < s.y + 14);
   const place = !npc && !mob && region().places.find(p => wx > p.hit[0] && wx < p.hit[2] && wy > p.hit[1] && wy < p.hit[3]);
   const t = npc ? { x:npc.x + 36, y:npc.y + 6 } : mob ? { x:mob.x - 30, y:mob.y + 4 } : place ? { x:place.x, y:place.y } : { x:wx, y:wy };
@@ -146,6 +148,7 @@ function drawMap(cv, t) {
   if (mp.tap && t - mp.tap.t < 500) { g.strokeStyle = '#ffd45c'; g.lineWidth = 2; g.beginPath(); g.ellipse(mp.tap.x, mp.tap.y, 4 + (t - mp.tap.t) / 50, 3 + (t - mp.tap.t) / 80, 0, 0, 7); g.stroke(); }
   const list = R.decor.map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
   const label = (text, x, y, color) => { g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
+  for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
   for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
   for (const s of R.spawns) if (alive(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
     s.foes.slice().reverse().forEach((k, i) => { const m = monsterSprite(k), x = s.x + (s.foes.length - 1 - i) * 30; shadow(g, x, s.y, m.w / 3); m.draw(g, x - m.w * 0.4, s.y - m.h * 0.8 + bob, 0.8); });
@@ -163,6 +166,7 @@ function wares() {
 function talkPanel() {
   if (!mp.talk) return '';
   const [type, id] = mp.talk, x = btn('closeTalk', T('close'));
+  if (type === 'quest') return questPanel(id);
   if (type === 'mob') return '';
   if (type === 'place') { const p = region().places.find(q => q.id === id), i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${T(p.id)}</p>`)}${x}`; }
   const n = region().npcs.find(p => p.id === id), q = quest();
@@ -170,11 +174,13 @@ function talkPanel() {
   if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
   if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
+  if (id === 'sigrun') body = shop();
   if (id === 'vendor') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'seer') body = q.step === 0 ? btn('quest', T('q0b'), 'class="main"')
     : q.step === 1 ? (q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : '')
     : q.step === 2 ? (S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : '') : '';
-  const first = id === 'smith' ? T('smith') : id === 'elf' ? T('elf') : id === 'vendor' ? T('vendor') : id === 'seer' ? (q.step === 0 ? T('q0', esc(S.char.name)) : q.step === 1 ? T('q1', Math.min(3,q.kills)) : q.step === 2 ? T('q2') : T('q4')) : '';
+  if (id === 'seer') body += valaQuest();
+  const first = id === 'sigrun' ? tr(L('Quer um chapéu novo? Só aceito Tickets Rúnicos.','Fancy a new hat? I only take Runic Tickets.','¿Un sombrero nuevo? Solo acepto Tickets Rúnicos.')) : id === 'smith' ? T('smith') : id === 'elf' ? T('elf') : id === 'vendor' ? T('vendor') : id === 'seer' ? (q.step === 0 ? T('q0', esc(S.char.name)) : q.step === 1 ? T('q1', Math.min(3,q.kills)) : q.step === 2 ? T('q2') : T('q4')) : '';
     return `<section class="dialogue-box" role="dialog" aria-label="${esc(tr(n.n))}">
       <div class="dialogue-head"><canvas id="dialogue-portrait" width="72" height="80" aria-hidden="true"></canvas><div class="dialogue-copy"><h3>${esc(tr(n.n))}</h3><p class="dialogue-text" data-full="${esc(first)}" aria-live="polite"></p><button type="button" data-act="dialogueNext" class="dialogue-next">${dialogueRevealed ? '▼' : '▶'} ${['Continuar','Continue','Continuar'][lang()]}</button></div></div>
       <div class="dialogue-actions" ${dialogueRevealed ? '' : 'hidden'}>${body}${x}</div>
@@ -289,6 +295,7 @@ function rollStone(chance) {
   run.stones[element] = (run.stones[element] || 0) + 1;
 }
 function roomCleared() {
+  if (run.quest) { run.room++; questWin(); finish('win'); return; }
   const r = run.d.rooms[run.room], l = run.d.level + run.extra;
   if (Array.isArray(r)) {
     const boss = r.some(k => MONSTERS[k].boss);
@@ -399,6 +406,7 @@ function viewRun() {
 function frame() {
   const pv = $('#look'); if (pv) { const g = pv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...draft, sex: draft.sex || 0 }, 'novice', null); }
   const dl = $('#doll'); if (dl) { const g = dl.getContext('2d'), h = gear().find(i => i.slot === 'hat'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
+  for (const el of document.querySelectorAll('.cos')) { const g = el.getContext('2d'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...S.char, cos:+el.dataset.i }, S.char.cls, null); }
   for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
     const portrait = $('#dialogue-portrait'); if (portrait && mp.talk && mp.talk[0] === 'npc') {
@@ -450,7 +458,7 @@ function frame() {
 }
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
-  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; }
+  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; S.char.cos = S.cos || 0; }
   $('#app').innerHTML = html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
@@ -490,6 +498,7 @@ function action(act) {
   else if (a === 'skill') play('skill', b);
   else if (a === 'target') selected = +b;
   else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { drop('chest'); if (run.extra > 0) rollStone(STONE_SPECIAL_CHEST_CHANCE); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: run.items[run.items.length - 1] }; roomCleared(); }
+  else if (a === 'q') questAction(b, c, act.split(':')[3]);
   else if (a === 'okloot') reveal = null;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;
   else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { const u = run.unit; if (b === 'heal') u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * 0.4)); else if (b === 'sp') u.sp = u.maxSp; else { u.hp = Math.max(1, Math.round(u.hp - u.maxHp * 0.15)); run.gold += shrineGold(run.d.level); } roomCleared(); }

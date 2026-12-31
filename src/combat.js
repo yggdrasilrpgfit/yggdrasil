@@ -140,6 +140,8 @@ class Battle {
     if (move === 'charge') f.charging = true;
     else if (move === 'smash') { f.charging = false; heroes.forEach(h => this.strike(f, h, { pow:2.2, sure:true })); }
     else if (move === 'bite') { this.strike(f, tg, { pow:1.1 }) && tg.hp > 0 && this.rnd() * 100 > tg.res && this.addStatus(tg, 'bleed', 2); }
+    else if (move === 'roots') { this.strike(f, tg, { pow:0.6, kind:'mag' }); if (tg.hp > 0 && this.rnd() * 100 > tg.res) this.addStatus(tg, 'stun', 1, 0); }
+    else if (move === 'ward') this.addStatus(f, 'shield', 3, Math.round(f.maxHp * 0.12));
     else if (move === 'curse') { this.strike(f, tg, { pow:0.8, kind:'mag' }); if (tg.hp > 0 && this.rnd() * 100 > tg.res) this.addStatus(tg, 'atkdown', 2, 0.25); }
     else if (move === 'roar') this.addStatus(f, 'atkup', 3, 0.3);
     else this.strike(f, tg, { pow:1 });

@@ -12,7 +12,7 @@ async def main():
         await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name", "Teste"); await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]')
         get = "(() => { const s = JSON.parse(localStorage.getItem('ygg.save')); return [Object.keys(s.workouts).length, s.log.filter(l=>l.k=='workout').length] })()"
         for _ in range(2):
-            await pg.click('[data-act="go:altar"]'); await pg.set_input_files("#csv", "/tmp/h.csv"); await pg.wait_for_timeout(300)
+            await pg.keyboard.press("Alt+KeyQ"); await pg.click('[data-act="go:hero"]'); await pg.set_input_files("#csv", "/tmp/h.csv"); await pg.wait_for_timeout(300)
             assert await pg.evaluate(get) == [1, 1]
         assert not errs, errs
         print("CSV: importar duas vezes não duplica"); await b.close()

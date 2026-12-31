@@ -61,6 +61,8 @@ const TX = {
   sellTitle:['Vender equipamentos','Sell equipment','Vender equipo'], nothingSell:['Nada para vender.','Nothing to sell.','Nada que vender.'],
   sellHint:['Para vender, visite a Brokka na vila.','To sell, visit Brokka in the village.','Para vender, visita a Brokka en la aldea.'],
   tapSelf:['Toque no seu personagem para abrir a mochila.','Tap your character to open the bag.','Toca tu personaje para abrir la mochila.'],
+  i_roots:['Raízes Aprisionadoras','Binding Roots','Raíces Aprisionadoras'], i_ward:['Proteção Natural','Natural Ward','Protección Natural'],
+  log_quest:['Missão aceita','Quest accepted','Misión aceptada'], log_ticket:['Ticket Rúnico recebido','Runic Ticket received','Ticket Rúnico recibido'], log_cosmetic:['Cosmético: {0}','Cosmetic: {0}','Cosmético: {0}'],
   weekRule:['Contam os treinos de 30 min ou mais, um por dia, desde a semana em que o personagem nasceu.','Workouts of 30+ minutes count, one per day, from the week your character was created.','Cuentan entrenamientos de 30 min o más, uno al día, desde la semana en que nació tu personaje.'],
   thisWeek:['Esta semana','This week','Esta semana'], none:['Nenhum treino contado ainda.','No workouts counted yet.','Aún no hay entrenamientos.'], nth:['{0}º treino da semana','Workout {0} of the week','Entrenamiento {0} de la semana'],
   habits:['Hábitos de hoje','Today\'s habits','Hábitos de hoy'], habitRule:['Teto de {0} por dia e {1} por semana: a academia vem primeiro.','Cap of {0} a day and {1} a week: the gym comes first.','Máximo {0} al día y {1} a la semana: el gimnasio va primero.'], done:['feito','done','hecho'],

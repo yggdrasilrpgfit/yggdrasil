@@ -61,7 +61,7 @@ const OUTFIT = {
 };
 const HAIRS = [[0, 2, 6, 7], [1, 3, 4, 5]]; // masculino, feminino
 function heroSprite(look, cls, hat) {
-  return cached(['h', look.sex || 0, look.mid || 0, look.skin, look.hair, look.hairColor, cls, hat].join(), () => {
+  return cached(['h', look.sex || 0, look.mid || 0, look.cos || 0, look.skin, look.hair, look.hairColor, cls, hat].join(), () => {
     const o = OUTFIT[cls], s = Sprite(72, 80), skin = SKINS[look.skin], hair = HAIR_COLORS[look.hairColor], fem = look.sex === 1;
     if (o.cape) s.part(o.cape, P([25, 36], [47, 36], [57, 70], [50, 67], [45, 74], [36, 68], [27, 74], [22, 67], [15, 71]));
     if (o.quiver) { s.part(LEATHER, P([44, 26], [52, 30], [42, 52], [36, 48])); for (const [x, y] of [[47, 20], [51, 23], [54, 27]]) s.part('#d8d2c0', P([x, y + 6], [x + 2, y], [x + 5, y + 2])); }
@@ -108,6 +108,13 @@ function heroSprite(look, cls, hat) {
     if (look.mid === 1) { for (const x of [27, 39]) s.dot('#1c1c28', x, 22, 7, 1).dot('#1c1c28', x, 27, 7, 1).dot('#1c1c28', x, 22, 1, 6).dot('#1c1c28', x + 6, 22, 1, 6); s.dot('#1c1c28', 34, 24, 5, 1); }
     if (look.mid === 2) { s.dot('#15101c', 24, 21, 24, 1).dot('#15101c', 39, 22, 7, 6); }
     if (look.mid === 3) { s.part('#3a3550', P([26, 27], [46, 27], [43, 34], [36, 37], [29, 34])); s.dot('#58d6ff', 35, 30, 3, 3); }
+    const c = look.cos;
+    if (c === 1) s.part('#8a6a42', P([23, 19], [25, 10], [36, 6], [47, 10], [49, 19]));
+    if (c === 2) s.part('#3b4a9a', P([22, 34], [22, 13], [36, 3], [50, 13], [50, 34], [46, 34], [46, 18], [26, 18], [26, 34]));
+    if (c === 3) s.part('#22202e', [P([16, 18], [56, 18], [50, 14], [22, 14]), P([26, 14], [34, 1], [46, 14])]);
+    if (c === 4) { s.part('#cfe8ff', P([24, 17], [30, 13], [36, 7], [42, 13], [48, 17])); s.dot('#58d6ff', 35, 12, 3, 3); }
+    if (c === 5) { s.part('#9aa3ad', P([23, 20], [26, 9], [46, 9], [49, 20])); s.part('#e8dcc0', [P([25, 14], [13, 2], [22, 17]), P([47, 14], [59, 2], [50, 17])]); }
+    if (c === 6) { s.part('#ffcf3f', P([25, 16], [24, 5], [30, 11], [36, 2], [42, 11], [48, 5], [47, 16])); s.dot('#e0466a', 35, 11, 3, 3); }
     // cobertura da classe (o chapéu equipado substitui)
     if (!hat) {
       if (o.head === 'helm') { s.part(o.armor, P([22, 26], [23, 12], [30, 7], [42, 7], [49, 12], [50, 26], [45, 27], [44, 19], [28, 19], [27, 27])); s.part(GOLD, Rr(28, 17, 16, 3)); s.part(o.plume, P([34, 8], [33, 1], [46, 0], [56, 10], [46, 7], [40, 9])); }
