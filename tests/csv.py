@@ -9,7 +9,7 @@ async def main():
         b = await p.chromium.launch(); pg = await b.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto((root/"docs/index.html").as_uri())
-        await pg.fill("#name", "Teste"); await pg.click('[data-act="create"]')
+        await pg.fill("#name", "Teste"); await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]')
         get = "(() => { const s = JSON.parse(localStorage.getItem('ygg.save')); return [Object.keys(s.workouts).length, s.log.filter(l=>l.k=='workout').length] })()"
         for _ in range(2):
             await pg.click('[data-act="go:altar"]'); await pg.set_input_files("#csv", "/tmp/h.csv"); await pg.wait_for_timeout(300)

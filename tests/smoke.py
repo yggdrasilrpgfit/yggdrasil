@@ -8,7 +8,7 @@ async def main():
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type=="error" and errs.append(m.text))
         await pg.goto((root/"docs/index.html").as_uri())
         await pg.fill("#name", "Teste <b>"); await pg.screenshot(path="/tmp/s1.png")
-        await pg.click('[data-act="create"]'); await pg.screenshot(path="/tmp/s2.png")
+        await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]'); await pg.screenshot(path="/tmp/s2.png")
         for s in ["altar","hero","bag","chron","conf","portal"]:
             await pg.click(f'[data-act="go:{s}"]')
         await pg.click('[data-act="go:conf"]'); await pg.click('[data-act="testOn"]')
@@ -20,7 +20,7 @@ async def main():
         await pg.click('[data-act="go:portal"]'); await pg.click('[data-act="enter:2:0"]'); await pg.screenshot(path="/tmp/s4.png", full_page=True)
         for i in range(150):
             if await pg.locator('[data-act="leave"]').count(): break
-            for sel in ['[data-act="skill:storm"]:enabled','[data-act="skill:fireball"]:enabled','[data-act="attack"]','[data-act="chest"]','[data-act="shrine:heal"]']:
+            for sel in ['[data-act="skill:storm"]:not([aria-disabled])','[data-act="skill:fireball"]:not([aria-disabled])','[data-act="attack"]','[data-act="chest"]','[data-act="shrine:heal"]']:
                 if await pg.locator(sel).count():
                     await pg.click(sel); break
             await pg.wait_for_timeout(250 if i % 4 else 1000)

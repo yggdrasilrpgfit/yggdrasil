@@ -1,9 +1,9 @@
 // MAPAS: tocar para andar. Mundo 960x640, janela 384x288.
 const WORLD = { w:960, h:640, vw:384, vh:288, cell:16, start:{ x:200, y:470 }, fightEnergy:3, respawnMin:10 };
 const MID_NPCS = [
-  { id:'seer', x:196, y:300, cls:'seer', look:{ skin:1, hair:1, hairColor:4 }, n:L('Vala, a vidente','Vala the seer','Vala, la vidente') },
-  { id:'smith', x:92, y:428, cls:'smith', look:{ skin:2, hair:2, hairColor:1 }, n:L('Brokka, a ferreira','Brokka the smith','Brokka, la herrera') },
-  { id:'vendor', x:312, y:430, cls:'vendor', look:{ skin:0, hair:1, hairColor:6 }, n:L('Eir, das poções','Eir the alchemist','Eir, la alquimista') },
+  { id:'seer', x:196, y:300, cls:'seer', look:{ skin:1, sex:1, hair:1, hairColor:4 }, n:L('Vala, a vidente','Vala the seer','Vala, la vidente') },
+  { id:'smith', x:92, y:428, cls:'smith', look:{ skin:2, sex:1, hair:2, hairColor:1 }, n:L('Brokka, a ferreira','Brokka the smith','Brokka, la herrera') },
+  { id:'vendor', x:312, y:430, cls:'vendor', look:{ skin:0, sex:1, hair:1, hairColor:6 }, n:L('Eir, das poções','Eir the alchemist','Eir, la alquimista') },
 ];
 const MID_SPAWNS = [
   { id:'a', x:470, y:470, lv:1, foes:['slime'] }, { id:'b', x:560, y:380, lv:2, foes:['slime','slime'] }, { id:'c', x:650, y:500, lv:3, foes:['wolf'] },
@@ -12,7 +12,7 @@ const MID_SPAWNS = [
 ];
 const MID_PLACES = [ { id:'portal', x:200, y:214, hit:[168,140,232,218] }, { id:'cave', x:832, y:176, hit:[768,76,896,184], dungeon:'gnaw' } ];
 
-const ALF_NPCS = [ { id:'elf', x:120, y:420, cls:'elfguide', look:{ skin:0, hair:1, hairColor:4 }, n:L('Lyra, a elfa','Lyra the elf','Lyra, la elfa') } ];
+const ALF_NPCS = [ { id:'elf', x:120, y:420, cls:'elfguide', look:{ skin:0, sex:1, hair:1, hairColor:4 }, n:L('Lyra, a elfa','Lyra the elf','Lyra, la elfa') } ];
 const ALF_SPAWNS = [
   { id:'i', x:330, y:500, lv:10, foes:['wisp'] }, { id:'j', x:430, y:380, lv:11, foes:['thorn'] }, { id:'k', x:300, y:250, lv:11, foes:['wisp','wisp'] },
   { id:'l', x:560, y:470, lv:12, foes:['stag'] }, { id:'m', x:600, y:270, lv:13, foes:['darkelf'] }, { id:'n', x:740, y:520, lv:14, foes:['thorn','wisp'] },

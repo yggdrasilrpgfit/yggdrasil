@@ -188,3 +188,21 @@ const roomGold = (l, n, boss) => Math.round((6 + l * 2) * n * (boss ? 3 : 1) / 3
 const chestGold = l => Math.round((10 + l * 3) / 3);
 const shrineGold = l => Math.round((20 + l * 6) / 3);
 const NORMAL_DROP = 0.1; // salas comuns e monstros do mapa
+
+const GUIDE = {
+  sword: ['str vit', 'Aguenta muito dano e atordoa. Bom para quem quer ficar na frente; causa menos dano em grupos.', 'Takes heavy hits and stuns. A frontliner, weaker against groups.', 'Aguanta mucho daño y aturde. Va al frente; pega menos a grupos.'],
+  mage: ['int vit', 'Usa fogo, gelo e raio para explorar fraquezas e acertar vários. É frágil.', 'Uses fire, ice and lightning on weaknesses and groups. Fragile.', 'Usa fuego, hielo y rayo contra debilidades y grupos. Es frágil.'],
+  archer: ['dex luk', 'Acerta com precisão, marca o alvo e atinge grupos. Resiste pouco.', 'Accurate, marks targets and hits groups. Not very tough.', 'Preciso, marca objetivos y ataca grupos. Resiste poco.'],
+  thief: ['agi luk', 'Desvia, envenena e faz críticos. Depende de não ser atingido.', 'Dodges, poisons and crits. Relies on not being hit.', 'Esquiva, envenena y hace críticos. Depende de no ser golpeado.'],
+  acolyte: ['int vit', 'Cura, protege e fortalece aliados. Essencial em grupo; sozinho luta devagar.', 'Heals, shields and boosts allies. Great in groups, slow alone.', 'Cura, protege y potencia aliados. Clave en grupo, lento solo.'],
+  knight: ['vit str', 'Tanque: atrai os ataques e protege a equipe.', 'Tank: draws attacks and shields the team.', 'Tanque: atrae ataques y protege al equipo.'],
+  berserk: ['str vit', 'Muito dano, gastando a própria vida e recuperando parte dela.', 'Big damage that costs and drains health.', 'Mucho daño a costa de vida, que recupera en parte.'],
+  wizard: ['int vit', 'O maior dano em área.', 'The strongest area damage.', 'El mayor daño en área.'],
+  necro: ['int vit', 'Drena vida e envenena grupos: dura mais que o Bruxo.', 'Drains life and poisons groups: outlasts the Warlock.', 'Drena vida y envenena grupos: dura más que el Brujo.'],
+  hunter: ['dex agi', 'Sangramento, interrupção e golpes que não erram.', 'Bleeding, interrupts and sure hits.', 'Sangrado, interrupción y golpes seguros.'],
+  sentinel: ['dex luk', 'Um tiro enorme contra chefes.', 'One huge shot against bosses.', 'Un disparo enorme contra jefes.'],
+  assassin: ['agi luk', 'Finaliza inimigos feridos.', 'Finishes off wounded foes.', 'Remata enemigos heridos.'],
+  trickster: ['agi luk', 'Atordoa e enfraquece os inimigos.', 'Stuns and weakens foes.', 'Aturde y debilita enemigos.'],
+  priest: ['int vit', 'Cura o grupo inteiro e causa dano sagrado.', 'Heals the whole party and deals holy damage.', 'Cura a todo el grupo y hace daño sagrado.'],
+  monk: ['int vit', 'Luta de perto usando INT e recupera vida.', 'Melee fighter powered by INT that regains health.', 'Lucha cuerpo a cuerpo con INT y recupera vida.'],
+};

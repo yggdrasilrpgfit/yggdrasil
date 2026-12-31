@@ -8,7 +8,7 @@ async def main():
         errs=[]; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type=="error" and errs.append(m.text))
         await pg.goto((root/"docs/index.html").as_uri())
         await pg.screenshot(path="/tmp/m0.png")
-        await pg.fill("#name","Ana"); await pg.click('[data-act="create"]'); await pg.wait_for_timeout(200)
+        await pg.fill("#name","Ana"); await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]'); await pg.wait_for_timeout(200)
         await pg.screenshot(path="/tmp/m1.png")
         async def tap(wx, wy, wait=True):
             # toca em um ponto do mundo; anda em etapas se estiver fora da janela

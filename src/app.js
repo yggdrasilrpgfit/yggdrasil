@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
-let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', hair:0, hairColor:0, skin:0, lang:0 };
+let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:null, hair:0, hairColor:0, skin:0, lang:0 };
 let run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
@@ -67,7 +67,9 @@ function viewCreate() {
   return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><p>${T('story')}</p>
   <label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label>
   <label>${T('name')} <input id="name" data-draft="name" maxlength="16" value="${esc(draft.name)}"></label>
-  <div class="row"><label>${T('hair')} ${select('hair', ['1', '2', '3'], draft.hair)}</label><label>${T('hairColor')} ${select('hairColor', HAIR_COLORS.map((_, i) => i + 1), draft.hairColor)}</label><label>${T('skin')} ${select('skin', SKINS.map((_, i) => i + 1), draft.skin)}</label></div>
+  <p>${T('sex')}</p><div class="row">${[0, 1].map(v => btn('sex:' + v, (draft.sex === v ? '✔ ' : '') + T(v ? 'female' : 'male'), `aria-pressed="${draft.sex === v}"`)).join('')}</div>
+  <div class="looker">${btn('hc:-1', '◀', `aria-label="${T('hairColor')} -"`)}<canvas id="look" width="72" height="80"></canvas>${btn('hc:1', '▶', `aria-label="${T('hairColor')} +"`)}${btn('hs:-1', '◀', `aria-label="${T('hair')} -"`)}${btn('hs:1', '▶', `aria-label="${T('hair')} +"`)}${btn('sk:-1', '◀', `aria-label="${T('skin')} -"`)}${btn('sk:1', '▶', `aria-label="${T('skin')} +"`)}</div>
+  <p class="dim">${T('arrows')}</p>
   <label>${T('history')} ${select('history', [T('histNew'), T('histAll')], draft.history || 0)}</label>
   ${msg ? `<div class="toast">${esc(msg)}</div>` : ''}${btn('create', T('start'), 'class="main"')}
   <label class="dim">${T('restore')} <input type="file" id="restore" accept=".json"></label></div>`;
@@ -187,8 +189,8 @@ const views = {
     return `<div class="panel"><div class="row"><canvas id="me" width="72" height="80" style="width:144px"></canvas><div class="grow"><h2>${tr(CLASSES[c.cls].n)}</h2><p class="dim">${tr(CLASSES[c.cls].d)}</p></div></div></div>
     <div class="panel"><h3>${T('pointsFree', free)}</h3>${ATTRS.map(k => `<div class="row"><b style="width:42px">${T(k)}</b><b style="width:32px">${c.attrs[k]}</b><span class="dim grow">${T(k + '_d')}</span>${btn('attr:' + k, '+', free > 0 ? '' : 'disabled')}</div>`).join('')}${btn('respec', confirmKey === 'respec' ? T('sure') : T('respec'))}</div>
     <div class="panel"><div class="grid">${[['hp', u.maxHp], ['sp', u.maxSp], ['atk', u.atk], ['matk', u.matk], ['def', u.def], ['mdef', u.mdef], ['acc', u.acc], ['flee', u.flee], ['crit', u.crit], ['init', Math.round(u.init)], ['res', u.res]].map(([k, v]) => `<div class="row"><span class="grow dim">${T(k)}</span><b>${v}</b></div>`).join('')}</div></div>
-    ${options.length ? `<div class="panel"><h2>${T('path')} ${T('atLevel', next)}</h2><div class="grid">${options.map(k => `<div class="panel"><h3 style="color:${CLASSES[k].color}">${tr(CLASSES[k].n)}</h3><p class="dim">${tr(CLASSES[k].d)}</p><p class="dim">${CLASSES[k].skills.map(s => tr(s.n)).join(', ')}</p>${btn('class:' + k, confirmKey === 'class:' + k ? T('sure') : T('choose'), l < next ? 'disabled' : '')}</div>`).join('')}</div></div>` : ''}
-    <div class="panel"><h2>${T('skills')}</h2>${u.skills.map(s => `<div class="row"><b class="grow">${tr(s.n)}</b><span class="dim">${T('sp')} ${s.cost}${s.cd ? ' · ' + T('cd', s.cd) : ''}</span></div>`).join('')}</div>`;
+    ${options.length ? `<div class="panel"><h2>${T('path')} ${T('atLevel', next)}</h2><div class="grid">${options.map(k => `<div class="panel"><h3 style="color:${CLASSES[k].color}">${tr(CLASSES[k].n)}</h3><p class="dim">${tr(CLASSES[k].d)}</p>${guide(k)}<p class="dim">${CLASSES[k].skills.map(s => `<span class="skn" data-tip="${s.id}">${tr(s.n)}</span>`).join(', ')}</p>${btn('class:' + k, confirmKey === 'class:' + k ? T('sure') : T('choose'), l < next ? 'disabled' : '')}</div>`).join('')}</div></div>` : ''}
+    <div class="panel"><h2>${T('skills')}</h2><p class="dim">${T('tipHint')}</p>${u.skills.map(s => `<div class="row" data-tip="${s.id}"><b class="grow">${tr(s.n)}</b><span class="dim">${T('sp')} ${s.cost}${s.cd ? ' · ' + T('cd', s.cd) : ''}</span></div>`).join('')}</div>`;
   },
   bag: () => {
     const l = lv().level, base = myBase();
@@ -262,9 +264,9 @@ function uname(u) { return u.side === 'p' ? esc(u.name) : tr(u.name); }
 function consume() {
   for (const e of battle.events) {
     let line = '';
-    if (e.type === 'dmg') { line = T('l_dmg', uname(e.u), e.v); fx.push({ u:e.u, text:'-' + e.v + (e.weak > 0 ? ' ' + T('weak') : e.crit ? ' ' + T('crit2') : ''), color: e.crit || e.weak > 0 ? '#ffd45c' : '#fff', t:now() + fx.length * 130 }); if (e.src) lunge[battle.party.includes(e.src) ? 'p' : 'e' + battle.foes.indexOf(e.src)] = now(); }
-    if (e.type === 'heal') { line = T('l_heal', uname(e.u), e.v); fx.push({ u:e.u, text:'+' + e.v, color:'#9be15d', t:now() + fx.length * 130 }); }
-    if (e.type === 'miss') { line = T('l_miss', uname(e.u)); fx.push({ u:e.u, text:T('miss'), color:'#aaa', t:now() + fx.length * 130 }); }
+    if (e.type === 'dmg') { line = T('l_dmg', uname(e.u), e.v); fx.push({ u:e.u, text:'-' + e.v + (e.weak > 0 ? ' ' + T('weak') : e.crit ? ' ' + T('crit2') : ''), color: e.crit || e.weak > 0 ? '#ffd45c' : '#fff', t:now() + fx.length * 175 }); if (e.src) lunge[battle.party.includes(e.src) ? 'p' : 'e' + battle.foes.indexOf(e.src)] = fx[fx.length - 1].t; }
+    if (e.type === 'heal') { line = T('l_heal', uname(e.u), e.v); fx.push({ u:e.u, text:'+' + e.v, color:'#9be15d', t:now() + fx.length * 175 }); }
+    if (e.type === 'miss') { line = T('l_miss', uname(e.u)); fx.push({ u:e.u, text:T('miss'), color:'#aaa', t:now() + fx.length * 175 }); }
     if (e.type === 'stunned') line = T('l_stun', uname(e.u));
     if (e.type === 'interrupt') line = T('l_int', uname(e.u));
     if (e.type === 'act') { const a = e.a; line = a.skill ? T('l_act', uname(e.u), tr(a.skill.n)) : ['attack','defend','potion'].includes(a.type) ? T('l_act', uname(e.u), T(a.type)) : ''; }
@@ -272,6 +274,49 @@ function consume() {
   }
   battle.events = [];
 }
+const guide = k => { const [at, ...txt] = GUIDE[k]; return `<p>${tr(L(...txt))}</p><p><b>${T('goodAttr')}:</b> ${at.split(' ').map(a => T(a)).join(', ')}</p>`; };
+/* ---------- Descrição das habilidades (mouse parado ou dedo segurado) ---------- */
+function skillText(s) {
+  const t = (...x) => tr(L(...x)), pct = v => Math.round(v * 100) + '%', out = [];
+  const who = { enemy:t('1 inimigo','1 enemy','1 enemigo'), all:t('todos os inimigos','all enemies','todos los enemigos'), self:t('você','yourself','tú'), ally:t('1 aliado','1 ally','1 aliado'), allies:t('todo o grupo','the whole party','todo el grupo') }[s.tg];
+  if (s.kind === 'heal') out.push(t('Cura ','Heals ','Cura a ') + who + '.');
+  else if (s.kind !== 'buff') out.push((s.kind === 'mag' || s.scale === 'int' ? t('Dano mágico','Magic damage','Daño mágico') : t('Dano físico','Physical damage','Daño físico')) + `: ${s.hits > 1 ? s.hits + ' × ' : ''}${pct(s.pow)} ${t('em','to','a')} ${who}${s.elem ? ' (' + elemTag(s.elem) + ')' : ''}.`);
+  if (s.st) {
+    const [k, n, ch, v] = s.st, turns = t(` por ${n} turnos`, ` for ${n} turns`, ` por ${n} turnos`);
+    if (k === 'shield') out.push(t('Escudo de ','Shield of ','Escudo de ') + pct(v) + t(' da vida máxima: ',' of max HP: ',' de la vida máxima: ') + who + turns + '.');
+    else if (k === 'atkup') out.push(t('Ataque +','Attack +','Ataque +') + pct(v) + ': ' + who + turns + '.');
+    else if (k === 'evade') out.push(t('Esquiva +','Dodge +','Esquiva +') + v + turns + '.');
+    else out.push((ch < 1 ? pct(ch) + t(' de chance de ',' chance of ',' de probabilidad de ') : t('Aplica ','Applies ','Aplica ')) + T('st_' + k) + (v ? ' ' + pct(v) : '') + turns + '.');
+  }
+  if (s.taunt) out.push(t('Atrai os ataques dos inimigos.','Draws enemy attacks.','Atrae los ataques enemigos.'));
+  if (s.interrupt) out.push(t('Interrompe golpes em preparação.','Interrupts charged attacks.','Interrumpe golpes en preparación.'));
+  if (s.sure) out.push(t('Nunca erra.','Never misses.','Nunca falla.'));
+  if (s.crit) out.push(t('Crítico +','Crit +','Crítico +') + s.crit + '.');
+  if (s.drain) out.push(t('Recupera vida: ','Restores health: ','Recupera vida: ') + pct(s.drain) + t(' do dano.',' of damage.',' del daño.'));
+  if (s.recoil) out.push(t('Custa um pouco da sua vida.','Costs some of your health.','Cuesta algo de tu vida.'));
+  if (s.exec) out.push(t('Mais forte em inimigo ferido.','Stronger on wounded foes.','Más fuerte contra heridos.'));
+  if (s.wild) out.push(t('Dano imprevisível.','Unpredictable damage.','Daño impredecible.'));
+  return `<b>${tr(s.n)}</b><br>${out.join(' ')}<br><i>${T('sp')} ${s.cost}${s.cd ? ' · ' + T('cd', s.cd) : ''}</i>`;
+}
+let tipTimer = 0, held = false, downAt = null;
+const tipBox = () => $('#tip') || document.body.appendChild(Object.assign(document.createElement('div'), { id:'tip', hidden:true }));
+const hideTip = () => { clearTimeout(tipTimer); tipBox().hidden = true; };
+function showTip(el) {
+  const sk = Object.values(CLASSES).flatMap(c => c.skills).find(s => s.id === el.dataset.tip); if (!sk) return;
+  const box = tipBox(); box.innerHTML = skillText(sk); box.hidden = false;
+  const r = el.getBoundingClientRect(), top = r.top - box.offsetHeight - 8;
+  box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, r.left + r.width / 2 - box.offsetWidth / 2)) + 'px';
+  box.style.top = (top < 8 ? r.bottom + 8 : top) + 'px';
+}
+const tipOf = e => e.target.closest && e.target.closest('[data-tip]');
+document.addEventListener('pointerover', e => { const el = tipOf(e); if (el && e.pointerType === 'mouse') showTip(el); });
+document.addEventListener('pointerout', e => { if (tipOf(e) && e.pointerType === 'mouse') hideTip(); });
+document.addEventListener('pointerdown', e => { held = false; hideTip(); const el = tipOf(e); if (!el || e.pointerType === 'mouse') return; downAt = [e.clientX, e.clientY]; tipTimer = setTimeout(() => { held = true; showTip(el); }, 400); });
+document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 10) hideTip(); });
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, e => { if (e.pointerType !== 'mouse') hideTip(); });
+document.addEventListener('contextmenu', e => { if (tipOf(e)) e.preventDefault(); });
+document.addEventListener('click', e => { hideTip(); if (held) { held = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
 function play(type, id) {
   if (!battle || battle.result || busy) return;
   const u = run.unit, target = battle.foes[selected] && battle.foes[selected].hp > 0 ? battle.foes[selected] : battle.alive(battle.foes)[0];
@@ -281,7 +326,7 @@ function play(type, id) {
   battle.next(); consume();
   if (battle.result) {
     busy = true; const b = battle;
-    setTimeout(() => { busy = false; if (battle !== b) return; b.result === 'win' ? roomCleared() : finish('lose'); render(); }, 900);
+    setTimeout(() => { busy = false; if (battle !== b) return; b.result === 'win' ? roomCleared() : finish('lose'); render(); }, 1200);
   }
   save();
 }
@@ -293,7 +338,7 @@ function viewRun() {
   const status = `<div class="panel"><div class="row"><b class="grow">${esc(u.name)}</b><span class="dim">${statusText(u)}</span></div>${bar(u.hp, u.maxHp, 'hp')}<div class="dim">${T('hp')} ${u.hp}/${u.maxHp}</div>${bar(u.sp, u.maxSp, 'sp')}<div class="dim">${T('sp')} ${u.sp}/${u.maxSp}</div></div>`;
   const head = `<div class="row"><h2 class="grow">${tr(run.d.n)}</h2><span class="dim">${T('room', run.room + 1, run.d.rooms.length)}</span></div>${scene(run.d.bg)}`;
   if (battle) return `${head}<div class="panel">${battle.foes.map((f, i) => f.hp > 0 ? `<button data-act="target:${i}" class="${i === selected ? 'on' : ''}"><div class="row"><b class="grow">${tr(f.name)}</b><span class="dim">${f.hp}/${f.maxHp} ${statusText(f)}</span></div>${bar(f.hp, f.maxHp, 'hp')}<div class="dim">${weakText(f)}</div><div class="${f.intent === 'smash' ? 'gold' : 'dim'}">${T('i_' + f.intent)}</div></button>` : '').join('')}</div>
-    ${status}<div class="acts">${btn('attack', T('attack') + (u.elem ? '<span class="dim">' + elemTag(u.elem) + '</span>' : ''))}${btn('defend', T('defend'))}${u.skills.map(s => btn('skill:' + s.id, `${tr(s.n)}<span class="dim">${u.cds[s.id] > 0 ? T('cd', u.cds[s.id]) : T('sp') + ' ' + s.cost}${s.kind === 'phys' || s.kind === 'mag' ? (s.elem || u.elem ? ' · ' + elemTag(s.elem || u.elem) : '') : ''}</span>`, battle.canUse(u, s) ? '' : 'disabled')).join('')}${btn('potion', T('potion') + ' (' + S.potions + ')', S.potions ? '' : 'disabled')}</div>
+    ${status}<div class="acts">${btn('attack', T('attack') + (u.elem ? '<span class="dim">' + elemTag(u.elem) + '</span>' : ''))}${btn('defend', T('defend'))}${u.skills.map(s => btn('skill:' + s.id, `${tr(s.n)}<span class="dim">${u.cds[s.id] > 0 ? T('cd', u.cds[s.id]) : T('sp') + ' ' + s.cost}${s.kind === 'phys' || s.kind === 'mag' ? (s.elem || u.elem ? ' · ' + elemTag(s.elem || u.elem) : '') : ''}</span>`, `data-tip="${s.id}"` + (battle.canUse(u, s) ? '' : ' aria-disabled="true"'))).join('')}${btn('potion', T('potion') + ' (' + S.potions + ')', S.potions ? '' : 'disabled')}</div>
     <div class="panel log">${logLines.slice(0, 12).map(l => `<div>${l}</div>`).join('')}</div>`;
   const body = r === 'chest' ? `<p>${T('chest')}</p>${btn('chest', T('open'), 'class="main"')}`
     : r === 'shrine' ? `<p>${T('shrine')}</p>${btn('shrine:heal', T('sHeal'))}${btn('shrine:sp', T('sSp'))}${btn('shrine:gold', T('sGold'))}` : '';
@@ -302,6 +347,7 @@ function viewRun() {
 
 /* ---------- Desenho animado ---------- */
 function frame() {
+  const pv = $('#look'); if (pv) { const g = pv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...draft, sex: draft.sex || 0 }, 'novice', null); }
   const map = $('#map'); if (map) drawMap(map, now());
   const cv = $('#cv'), t = now();
   if (cv) {
@@ -309,7 +355,7 @@ function frame() {
     const bob = i => ((t / 420 + i) | 0) % 2;
     const look = S ? S.char : draft, hatIt = S && gear().find(i => i.slot === 'hat'), hat = hatIt ? BASES.hat[hatIt.base].look : null;
     if (battle) {
-      const dash = k => t - (lunge[k] || 0) < 220 ? 22 : 0;
+      const dash = k => t >= (lunge[k] || 0) && t - (lunge[k] || 0) < 295 ? 22 : 0;
       shadow(g, 72 + dash('p'), 200, 22); drawHero(g, 72 + dash('p'), 200 + bob(0), look, S.char.cls, hat);
       const pos = [], n = battle.foes.length;
       battle.foes.forEach((f, i) => { const sp = monsterSprite(f.key), k = BOSS_SCALE[f.key] || 1, cx = n > 1 ? 232 + i * 96 : 286, feet = 200 - (i % 2) * 8; pos[i] = [cx, feet - sp.h * k];
@@ -317,9 +363,9 @@ function frame() {
         const top = Math.max(22, feet - sp.h * k);
         if (i === selected) { g.fillStyle = '#ffd45c'; g.beginPath(); g.moveTo(cx - 6, top - 8); g.lineTo(cx + 6, top - 8); g.lineTo(cx, top); g.fill(); }
         if (f.charging) { g.fillStyle = bob(0) ? '#ff5d73' : '#ffd45c'; g.fillRect(cx - 3, top - 22, 6, 9); g.fillRect(cx - 3, top - 11, 6, 3); } });
-      fx = fx.filter(f => t - f.t < 900);
+      fx = fx.filter(f => t - f.t < 1200);
       g.font = 'bold 13px monospace'; g.textAlign = 'center';
-      for (const f of fx) { if (t < f.t) continue; const i = battle.foes.indexOf(f.u), [x, y] = i >= 0 ? pos[i] : [72, 118], dy = (t - f.t) / 28, yy = Math.max(44, y + 16);
+      for (const f of fx) { if (t < f.t) continue; const i = battle.foes.indexOf(f.u), [x, y] = i >= 0 ? pos[i] : [72, 118], dy = (t - f.t) / 37, yy = Math.max(44, y + 16);
         g.fillStyle = '#000'; g.fillText(f.text, x + 1, yy + 1 - dy); g.fillStyle = f.color; g.fillText(f.text, x, yy - dy); }
     } else { const x = S && screen === 'run' ? 192 : 192, y = S && screen === 'run' ? 196 : 206; shadow(g, x, y, 22); drawHero(g, x, y + (screen === 'run' ? 0 : bob(0)), look, S ? S.char.cls : 'novice', hat); }
   }
@@ -337,6 +383,7 @@ function action(act) {
   if (confirmKey !== act) confirmKey = '';
   const confirmed = () => { if (confirmKey === act) { confirmKey = ''; return true; } confirmKey = act; return false; };
   if (a === 'create') {
+    if (draft.sex === null) { msg = T('needSex'); return; }
     if (!draft.name.trim()) { msg = T('needName'); return; }
     draft.name = draft.name.trim(); msg = ''; S = newState(false); resetMap(); log('born'); screen = 'town'; save();
   } else if (a === 'closeTalk') mp.talk = null;
@@ -365,6 +412,10 @@ function action(act) {
   else if (a === 'leave') { run = null; screen = 'town'; msg = ''; mp.talk = null; }
   else if (a === 'backup') backup();
   else if (a === 'wipe') { if (confirmed()) { store.del(KEY); S = null; screen = 'town'; } }
+  else if (a === 'sex') { draft.sex = +b; msg = ''; }
+  else if (a === 'hc') draft.hairColor = (draft.hairColor + +b + HAIR_COLORS.length) % HAIR_COLORS.length;
+  else if (a === 'hs') draft.hair = (draft.hair + +b + 6) % 6;
+  else if (a === 'sk') draft.skin = (draft.skin + +b + SKINS.length) % SKINS.length;
   else if (a === 'testOn') { save(); testMode = true; const real = S.char; S = store.get(TKEY) || (draft = Object.assign({}, real), newState(true)); resetMap(); screen = 'town'; save(); }
   else if (a === 'testOff') { save(); testMode = false; run = null; battle = null; S = store.get(KEY); resetMap(); screen = 'town'; }
   else if (a === 'testLv' && testMode) { let n = lv().level + 5; let x = 0; for (let i = 1; i < n; i++) x += xpToNext(i); S.testXp = x; setEnergy(RULES.energyMax); S.char.gold += 100; save(); }
