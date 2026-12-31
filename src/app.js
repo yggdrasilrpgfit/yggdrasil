@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:null, hair:0, hairColor:0, skin:0, lang:0 };
-let run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
+let landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
 const tr = arr => arr[lang()];
@@ -63,6 +63,15 @@ const bar = (v, max, cls = '') => `<div class="bar ${cls}"><i style="width:${Mat
 const select = (id, opts, val) => `<select id="${id}" data-draft="${id}">${opts.map((o, i) => `<option value="${i}" ${i === +val ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
 const scene = kind => `<canvas id="cv" width="384" height="216" data-scene="${kind}"></canvas>`;
 
+function viewLanding() {
+  const steps = ['l1', 'l2', 'l3'].map((k, i) => `<p><b>${i + 1}.</b> ${T(k)}</p>`).join('');
+  const classes = ['sword', 'mage', 'archer', 'thief', 'acolyte'].map(k => `<div class="row"><canvas class="lc" data-cls="${k}" width="72" height="80" style="width:72px;flex:none"></canvas><div class="grow"><h3 style="color:${CLASSES[k].color}">${tr(CLASSES[k].n)}</h3><p class="dim">${tr(L(...GUIDE[k].slice(1)))}</p></div></div>`).join('');
+  return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label><p>${T('story')}</p>${btn('begin', T('begin'), 'class="main"')}</div>
+  <div class="panel"><h2>${T('how')}</h2>${steps}</div>
+  <div class="panel"><h2>${T('clsTitle')}</h2>${classes}</div>
+  <div class="panel"><h2>${T('raidTitle')}</h2><p>${T('raidText')}</p></div>
+  <div class="panel"><h2>${T('csvTitle')}</h2><p>${T('csvSteps')}</p>${btn('begin', T('begin'), 'class="main"')}</div>`;
+}
 function viewCreate() {
   return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><p>${T('story')}</p>
   <label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label>
@@ -281,10 +290,11 @@ function skillText(s) {
   const who = { enemy:t('1 inimigo','1 enemy','1 enemigo'), all:t('todos os inimigos','all enemies','todos los enemigos'), self:t('você','yourself','tú'), ally:t('1 aliado','1 ally','1 aliado'), allies:t('todo o grupo','the whole party','todo el grupo') }[s.tg];
   if (s.kind === 'heal') out.push(t('Cura ','Heals ','Cura a ') + who + '.');
   else if (s.kind !== 'buff') out.push((s.kind === 'mag' || s.scale === 'int' ? t('Dano mágico','Magic damage','Daño mágico') : t('Dano físico','Physical damage','Daño físico')) + `: ${s.hits > 1 ? s.hits + ' × ' : ''}${pct(s.pow)} ${t('em','to','a')} ${who}${s.elem ? ' (' + elemTag(s.elem) + ')' : ''}.`);
-  if (s.st) {
-    const [k, n, ch, v] = s.st, turns = t(` por ${n} turnos`, ` for ${n} turns`, ` por ${n} turnos`);
+  for (const [k, n, ch, v] of [s.st, s.also].filter(Boolean)) {
+    const turns = t(` por ${n} turnos`, ` for ${n} turns`, ` por ${n} turnos`);
     if (k === 'shield') out.push(t('Escudo de ','Shield of ','Escudo de ') + pct(v) + t(' da vida máxima: ',' of max HP: ',' de la vida máxima: ') + who + turns + '.');
     else if (k === 'atkup') out.push(t('Ataque +','Attack +','Ataque +') + pct(v) + ': ' + who + turns + '.');
+    else if (k === 'defup') out.push(t('Defesa +','Defense +','Defensa +') + pct(v) + ': ' + who + turns + '.');
     else if (k === 'evade') out.push(t('Esquiva +','Dodge +','Esquiva +') + v + turns + '.');
     else out.push((ch < 1 ? pct(ch) + t(' de chance de ',' chance of ',' de probabilidad de ') : t('Aplica ','Applies ','Aplica ')) + T('st_' + k) + (v ? ' ' + pct(v) : '') + turns + '.');
   }
@@ -348,6 +358,7 @@ function viewRun() {
 /* ---------- Desenho animado ---------- */
 function frame() {
   const pv = $('#look'); if (pv) { const g = pv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...draft, sex: draft.sex || 0 }, 'novice', null); }
+  for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
   const cv = $('#cv'), t = now();
   if (cv) {
@@ -373,7 +384,7 @@ function frame() {
   if (me) { const g = me.getContext('2d'); g.clearRect(0, 0, 72, 80); const h = gear().find(i => i.slot === 'hat'); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
 }
 function render() {
-  const html = !S ? viewCreate() : screen === 'run' ? header() + viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]();
+  const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? header() + viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]();
   $('#app').innerHTML = html; frame();
 }
 
@@ -416,6 +427,7 @@ function action(act) {
   else if (a === 'hc') draft.hairColor = (draft.hairColor + +b + HAIR_COLORS.length) % HAIR_COLORS.length;
   else if (a === 'hs') draft.hair = (draft.hair + +b + 6) % 6;
   else if (a === 'sk') draft.skin = (draft.skin + +b + SKINS.length) % SKINS.length;
+  else if (a === 'begin') { landing = false; scrollTo(0, 0); }
   else if (a === 'testOn') { save(); testMode = true; const real = S.char; S = store.get(TKEY) || (draft = Object.assign({}, real), newState(true)); resetMap(); screen = 'town'; save(); }
   else if (a === 'testOff') { save(); testMode = false; run = null; battle = null; S = store.get(KEY); resetMap(); screen = 'town'; }
   else if (a === 'testLv' && testMode) { let n = lv().level + 5; let x = 0; for (let i = 1; i < n; i++) x += xpToNext(i); S.testXp = x; setEnergy(RULES.energyMax); S.char.gold += 100; save(); }

@@ -78,6 +78,7 @@ class Battle {
     if (src.st.atkdown) d *= 1 - src.st.atkdown.val;
     let def = mag ? tg.mdef : tg.def;
     if (tg.st.defdown) def *= 1 - tg.st.defdown.val;
+    if (tg.st.defup) def *= 1 + tg.st.defup.val;
     d *= 60 / (60 + def * 1.5);
     const crit = this.rnd() * 100 < src.crit + (o.crit || 0);
     if (crit) { d *= src.critDmg; if (src.base === 'thief') src.sp = Math.min(src.maxSp, src.sp + 4); }
@@ -114,7 +115,7 @@ class Battle {
       const targets = sk.tg === 'all' ? this.alive(this.foes) : sk.tg === 'allies' ? this.alive(this.party) : sk.tg === 'self' ? [u] : sk.tg === 'ally' ? [allyTg] : [tg];
       for (const t of targets) {
         if (sk.kind === 'heal') { this.heal(t, u.matk * sk.pow * 1.4); continue; }
-        if (sk.kind === 'buff') { const [k, turns, , val] = sk.st; this.addStatus(t, k, turns + 1, k === 'shield' ? Math.round(t.maxHp * val) : val); continue; }
+        if (sk.kind === 'buff') { for (const [k, turns, , val] of [sk.st, sk.also].filter(Boolean)) this.addStatus(t, k, turns + 1, k === 'shield' ? Math.round(t.maxHp * val) : val); continue; }
         let dealt = 0;
         for (let i = 0; i < sk.hits && t.hp > 0; i++) dealt += this.strike(u, t, sk);
         if (sk.drain) this.heal(u, dealt * sk.drain);

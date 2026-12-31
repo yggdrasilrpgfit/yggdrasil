@@ -4,7 +4,7 @@ url = (pathlib.Path(__file__).parent.parent/"docs/index.html").as_uri()
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={"width":390,"height":800}); e = []; pg.on("pageerror", lambda x: e.append(str(x)))
-        await pg.goto(url); await pg.fill("#name","Ana"); await pg.click('[data-act="sex:1"]'); await pg.click('[data-act="create"]')
+        await pg.goto(url); await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name","Ana"); await pg.click('[data-act="sex:1"]'); await pg.click('[data-act="create"]')
         await pg.click('[data-act="go:char"]') if await pg.locator('[data-act="go:char"]').count() else await pg.click('[data-act="go:hero"]')
         row = pg.locator('.row[data-tip="bash"]'); await row.scroll_into_view_if_needed(); await row.hover()
         assert await pg.locator('#tip').is_visible(); await pg.screenshot(path="/tmp/t.png")

@@ -7,7 +7,7 @@ async def main():
         pg = await b.new_page(viewport={"width":400,"height":860})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type=="error" and errs.append(m.text))
         await pg.goto((root/"docs/index.html").as_uri())
-        await pg.fill("#name", "Teste <b>"); await pg.screenshot(path="/tmp/s1.png")
+        await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name", "Teste <b>"); await pg.screenshot(path="/tmp/s1.png")
         await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]'); await pg.screenshot(path="/tmp/s2.png")
         for s in ["altar","hero","bag","chron","conf","portal"]:
             await pg.click(f'[data-act="go:{s}"]')

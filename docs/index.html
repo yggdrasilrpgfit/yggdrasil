@@ -339,6 +339,15 @@ const GUIDE = {
   monk: ['int vit', 'Luta de perto usando INT e recupera vida.', 'Melee fighter powered by INT that regains health.', 'Lucha cuerpo a cuerpo con INT y recupera vida.'],
 };
 
+// Buffs: próprios e de grupo
+const addSkill = (cls, id, n, o) => CLASSES[cls].skills.push(SK(id, n, Object.assign({ kind:'buff', cd:4 }, o)));
+addSkill('sword', 'warcry', L('Grito de Guerra','War Cry','Grito de Guerra'), {cost:12, tg:'allies', st:['atkup',3,1,0.2]});
+addSkill('knight', 'intercept', L('Interceptar','Intercept','Interceptar'), {cost:12, tg:'self', st:['shield',2,1,0.45], taunt:true});
+addSkill('knight', 'ironskin', L('Pele de Ferro','Iron Skin','Piel de Hierro'), {cost:16, tg:'allies', st:['defup',3,1,0.4]});
+addSkill('acolyte', 'faith', L('Fé Interior','Inner Faith','Fe Interior'), {cost:10, tg:'self', st:['atkup',3,1,0.25], also:['defup',3,1,0.25]});
+addSkill('priest', 'norns', L('Bênção das Nornas','Blessing of the Norns','Bendición de las Nornas'), {cost:22, tg:'allies', st:['atkup',3,1,0.2], also:['defup',3,1,0.25], cd:5});
+addSkill('monk', 'ironspirit', L('Espírito de Ferro','Iron Spirit','Espíritu de Hierro'), {cost:12, tg:'self', st:['atkup',3,1,0.3], also:['evade',3,1,20]});
+
 // MOTOR DE COMBATE por turnos. "party" é uma lista: pronto para o co-op.
 function heroUnit(hero) {
   const a = Object.assign({}, hero.attrs), lv = hero.level, c = CLASSES[hero.cls];
@@ -419,6 +428,7 @@ class Battle {
     if (src.st.atkdown) d *= 1 - src.st.atkdown.val;
     let def = mag ? tg.mdef : tg.def;
     if (tg.st.defdown) def *= 1 - tg.st.defdown.val;
+    if (tg.st.defup) def *= 1 + tg.st.defup.val;
     d *= 60 / (60 + def * 1.5);
     const crit = this.rnd() * 100 < src.crit + (o.crit || 0);
     if (crit) { d *= src.critDmg; if (src.base === 'thief') src.sp = Math.min(src.maxSp, src.sp + 4); }
@@ -455,7 +465,7 @@ class Battle {
       const targets = sk.tg === 'all' ? this.alive(this.foes) : sk.tg === 'allies' ? this.alive(this.party) : sk.tg === 'self' ? [u] : sk.tg === 'ally' ? [allyTg] : [tg];
       for (const t of targets) {
         if (sk.kind === 'heal') { this.heal(t, u.matk * sk.pow * 1.4); continue; }
-        if (sk.kind === 'buff') { const [k, turns, , val] = sk.st; this.addStatus(t, k, turns + 1, k === 'shield' ? Math.round(t.maxHp * val) : val); continue; }
+        if (sk.kind === 'buff') { for (const [k, turns, , val] of [sk.st, sk.also].filter(Boolean)) this.addStatus(t, k, turns + 1, k === 'shield' ? Math.round(t.maxHp * val) : val); continue; }
         let dealt = 0;
         for (let i = 0; i < sk.hits && t.hp > 0; i++) dealt += this.strike(u, t, sk);
         if (sk.drain) this.heal(u, dealt * sk.drain);
@@ -526,6 +536,16 @@ const TX = {
   arrows:['Setas, de cima para baixo: cor do cabelo, estilo e pele.','Arrows, top to bottom: hair color, style and skin.','Flechas, de arriba abajo: color de pelo, estilo y piel.'],
   goodAttr:['Bons atributos','Good attributes','Buenos atributos'],
   tipHint:['Para ver o que faz: pare o mouse em cima ou segure o dedo.','To see what it does: hover or press and hold.','Para ver qué hace: pasa el ratón o mantén pulsado.'],
+  st_defup:['Defesa','Defense','Defensa'],
+  begin:['Criar personagem','Create character','Crear personaje'], how:['Como funciona','How it works','Cómo funciona'],
+  l1:['Treine na vida real e registre no Hevy (30 minutos ou mais).','Train for real and log it in Hevy (30+ minutes).','Entrena de verdad y regístralo en Hevy (30 min o más).'],
+  l2:['Importe o arquivo CSV: só o seu esforço dá EXP.','Import the CSV file: only your effort gives XP.','Importa el CSV: solo tu esfuerzo da EXP.'],
+  l3:['Explore os reinos, enfrente chefes e junte equipamentos raros.','Explore the realms, fight bosses and collect rare gear.','Explora los reinos, enfrenta jefes y consigue equipo raro.'],
+  clsTitle:['Cinco caminhos (nível 10)','Five paths (level 10)','Cinco caminos (nivel 10)'],
+  raidTitle:['Grupo e raids (em breve)','Parties and raids (coming soon)','Grupo y raids (pronto)'],
+  raidText:['Junte 2 ou 3 amigos para um desafio diferente a cada semana.','Team up with 2 or 3 friends for a new challenge every week.','Reúne 2 o 3 amigos para un reto distinto cada semana.'],
+  csvTitle:['Como exportar do Hevy','How to export from Hevy','Cómo exportar de Hevy'],
+  csvSteps:['No Hevy: Perfil → Ajustes → Exportar dados. No jogo, escolha o arquivo na tela de treinos.','In Hevy: Profile → Settings → Export data. In the game, pick the file on the workouts screen.','En Hevy: Perfil → Ajustes → Exportar datos. En el juego, elige el archivo en entrenamientos.'],
   weekRule:['Contam os treinos de 30 min ou mais, um por dia, desde a semana em que o personagem nasceu.','Workouts of 30+ minutes count, one per day, from the week your character was created.','Cuentan entrenamientos de 30 min o más, uno al día, desde la semana en que nació tu personaje.'],
   thisWeek:['Esta semana','This week','Esta semana'], none:['Nenhum treino contado ainda.','No workouts counted yet.','Aún no hay entrenamientos.'], nth:['{0}º treino da semana','Workout {0} of the week','Entrenamiento {0} de la semana'],
   habits:['Hábitos de hoje','Today\'s habits','Hábitos de hoy'], habitRule:['Teto de {0} por dia e {1} por semana: a academia vem primeiro.','Cap of {0} a day and {1} a week: the gym comes first.','Máximo {0} al día y {1} a la semana: el gimnasio va primero.'], done:['feito','done','hecho'],
@@ -1007,7 +1027,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:null, hair:0, hairColor:0, skin:0, lang:0 };
-let run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
+let landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
 const tr = arr => arr[lang()];
@@ -1066,6 +1086,15 @@ const bar = (v, max, cls = '') => `<div class="bar ${cls}"><i style="width:${Mat
 const select = (id, opts, val) => `<select id="${id}" data-draft="${id}">${opts.map((o, i) => `<option value="${i}" ${i === +val ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
 const scene = kind => `<canvas id="cv" width="384" height="216" data-scene="${kind}"></canvas>`;
 
+function viewLanding() {
+  const steps = ['l1', 'l2', 'l3'].map((k, i) => `<p><b>${i + 1}.</b> ${T(k)}</p>`).join('');
+  const classes = ['sword', 'mage', 'archer', 'thief', 'acolyte'].map(k => `<div class="row"><canvas class="lc" data-cls="${k}" width="72" height="80" style="width:72px;flex:none"></canvas><div class="grow"><h3 style="color:${CLASSES[k].color}">${tr(CLASSES[k].n)}</h3><p class="dim">${tr(L(...GUIDE[k].slice(1)))}</p></div></div>`).join('');
+  return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label><p>${T('story')}</p>${btn('begin', T('begin'), 'class="main"')}</div>
+  <div class="panel"><h2>${T('how')}</h2>${steps}</div>
+  <div class="panel"><h2>${T('clsTitle')}</h2>${classes}</div>
+  <div class="panel"><h2>${T('raidTitle')}</h2><p>${T('raidText')}</p></div>
+  <div class="panel"><h2>${T('csvTitle')}</h2><p>${T('csvSteps')}</p>${btn('begin', T('begin'), 'class="main"')}</div>`;
+}
 function viewCreate() {
   return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><p>${T('story')}</p>
   <label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label>
@@ -1284,10 +1313,11 @@ function skillText(s) {
   const who = { enemy:t('1 inimigo','1 enemy','1 enemigo'), all:t('todos os inimigos','all enemies','todos los enemigos'), self:t('você','yourself','tú'), ally:t('1 aliado','1 ally','1 aliado'), allies:t('todo o grupo','the whole party','todo el grupo') }[s.tg];
   if (s.kind === 'heal') out.push(t('Cura ','Heals ','Cura a ') + who + '.');
   else if (s.kind !== 'buff') out.push((s.kind === 'mag' || s.scale === 'int' ? t('Dano mágico','Magic damage','Daño mágico') : t('Dano físico','Physical damage','Daño físico')) + `: ${s.hits > 1 ? s.hits + ' × ' : ''}${pct(s.pow)} ${t('em','to','a')} ${who}${s.elem ? ' (' + elemTag(s.elem) + ')' : ''}.`);
-  if (s.st) {
-    const [k, n, ch, v] = s.st, turns = t(` por ${n} turnos`, ` for ${n} turns`, ` por ${n} turnos`);
+  for (const [k, n, ch, v] of [s.st, s.also].filter(Boolean)) {
+    const turns = t(` por ${n} turnos`, ` for ${n} turns`, ` por ${n} turnos`);
     if (k === 'shield') out.push(t('Escudo de ','Shield of ','Escudo de ') + pct(v) + t(' da vida máxima: ',' of max HP: ',' de la vida máxima: ') + who + turns + '.');
     else if (k === 'atkup') out.push(t('Ataque +','Attack +','Ataque +') + pct(v) + ': ' + who + turns + '.');
+    else if (k === 'defup') out.push(t('Defesa +','Defense +','Defensa +') + pct(v) + ': ' + who + turns + '.');
     else if (k === 'evade') out.push(t('Esquiva +','Dodge +','Esquiva +') + v + turns + '.');
     else out.push((ch < 1 ? pct(ch) + t(' de chance de ',' chance of ',' de probabilidad de ') : t('Aplica ','Applies ','Aplica ')) + T('st_' + k) + (v ? ' ' + pct(v) : '') + turns + '.');
   }
@@ -1351,6 +1381,7 @@ function viewRun() {
 /* ---------- Desenho animado ---------- */
 function frame() {
   const pv = $('#look'); if (pv) { const g = pv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...draft, sex: draft.sex || 0 }, 'novice', null); }
+  for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
   const cv = $('#cv'), t = now();
   if (cv) {
@@ -1376,7 +1407,7 @@ function frame() {
   if (me) { const g = me.getContext('2d'); g.clearRect(0, 0, 72, 80); const h = gear().find(i => i.slot === 'hat'); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
 }
 function render() {
-  const html = !S ? viewCreate() : screen === 'run' ? header() + viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]();
+  const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? header() + viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]();
   $('#app').innerHTML = html; frame();
 }
 
@@ -1419,6 +1450,7 @@ function action(act) {
   else if (a === 'hc') draft.hairColor = (draft.hairColor + +b + HAIR_COLORS.length) % HAIR_COLORS.length;
   else if (a === 'hs') draft.hair = (draft.hair + +b + 6) % 6;
   else if (a === 'sk') draft.skin = (draft.skin + +b + SKINS.length) % SKINS.length;
+  else if (a === 'begin') { landing = false; scrollTo(0, 0); }
   else if (a === 'testOn') { save(); testMode = true; const real = S.char; S = store.get(TKEY) || (draft = Object.assign({}, real), newState(true)); resetMap(); screen = 'town'; save(); }
   else if (a === 'testOff') { save(); testMode = false; run = null; battle = null; S = store.get(KEY); resetMap(); screen = 'town'; }
   else if (a === 'testLv' && testMode) { let n = lv().level + 5; let x = 0; for (let i = 1; i < n; i++) x += xpToNext(i); S.testXp = x; setEnergy(RULES.energyMax); S.char.gold += 100; save(); }

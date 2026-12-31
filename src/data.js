@@ -206,3 +206,12 @@ const GUIDE = {
   priest: ['int vit', 'Cura o grupo inteiro e causa dano sagrado.', 'Heals the whole party and deals holy damage.', 'Cura a todo el grupo y hace daño sagrado.'],
   monk: ['int vit', 'Luta de perto usando INT e recupera vida.', 'Melee fighter powered by INT that regains health.', 'Lucha cuerpo a cuerpo con INT y recupera vida.'],
 };
+
+// Buffs: próprios e de grupo
+const addSkill = (cls, id, n, o) => CLASSES[cls].skills.push(SK(id, n, Object.assign({ kind:'buff', cd:4 }, o)));
+addSkill('sword', 'warcry', L('Grito de Guerra','War Cry','Grito de Guerra'), {cost:12, tg:'allies', st:['atkup',3,1,0.2]});
+addSkill('knight', 'intercept', L('Interceptar','Intercept','Interceptar'), {cost:12, tg:'self', st:['shield',2,1,0.45], taunt:true});
+addSkill('knight', 'ironskin', L('Pele de Ferro','Iron Skin','Piel de Hierro'), {cost:16, tg:'allies', st:['defup',3,1,0.4]});
+addSkill('acolyte', 'faith', L('Fé Interior','Inner Faith','Fe Interior'), {cost:10, tg:'self', st:['atkup',3,1,0.25], also:['defup',3,1,0.25]});
+addSkill('priest', 'norns', L('Bênção das Nornas','Blessing of the Norns','Bendición de las Nornas'), {cost:22, tg:'allies', st:['atkup',3,1,0.2], also:['defup',3,1,0.25], cd:5});
+addSkill('monk', 'ironspirit', L('Espírito de Ferro','Iron Spirit','Espíritu de Hierro'), {cost:12, tg:'self', st:['atkup',3,1,0.3], also:['evade',3,1,20]});

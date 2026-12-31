@@ -14,7 +14,7 @@ async def main():
                 await pg.mouse.click(box['x']+3+max(8,min(376,sx))*(box['width']-6)/384, box['y']+3+max(8,min(280,sy))*(box['height']-6)/288)
                 await pg.wait_for_timeout(2600)
                 if inside or not await pg.locator("#map").count(): return
-        await pg.fill("#name","Ana"); await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]')
+        await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name","Ana"); await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]')
         print("Alfheim travado:", await pg.locator('[data-act="travel:alfheim"]:disabled').count())
         await pg.click('[data-act="go:conf"]'); await pg.click('[data-act="testOn"]')
         for _ in range(3): await pg.click('[data-act="testLv"]')

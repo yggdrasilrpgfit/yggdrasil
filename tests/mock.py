@@ -15,7 +15,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.add_init_script(MOCK)
         await pg.goto((root/"docs/index.html").as_uri())
-        await pg.fill("#name","M"); await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]'); await pg.click('[data-act="go:altar"]')
+        await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name","M"); await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]'); await pg.click('[data-act="go:altar"]')
         for _ in range(2):
             await pg.click('[data-act="sync"]'); await pg.wait_for_timeout(1200)
             print(await pg.inner_text(".toast"))

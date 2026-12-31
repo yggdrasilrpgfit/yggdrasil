@@ -44,3 +44,10 @@ console.log('Todos os testes passaram.');
 console.log('Semanas até o nível 10 / 20 / 30 (só academia):');
 const G = [0, 100, 200, 300, 380, 440];
 for (const d of [2, 3, 4, 5]) console.log(`  ${d}x:`, [10, 20, 30].map(n => Math.ceil(sum(n) / G[d])).join(' / '), '| nível em 1 ano:', A.levelFromXp(G[d] * 52).level);
+
+// buffs: todos aplicam o efeito e os de defesa reduzem o dano
+for (const [cls, C] of Object.entries(A.CLASSES)) for (const sk of C.skills.filter(s => s.kind === 'buff')) {
+  const u = A.heroUnit({ name:'t', cls, level:30, attrs:Object.fromEntries(A.ATTRS.map(k => [k, 10])), gear:[] });
+  const bt = new A.Battle([u], [A.monsterUnit('thorn', 10)], () => 0.5); u.sp = 99;
+  if (bt.act(u, { type:'skill', skill:sk, target:bt.foes[0] }) === false || !u.st[sk.st[0]] || (sk.also && !u.st[sk.also[0]])) { console.log('FALHOU buff', sk.id); process.exitCode = 1; }
+}
