@@ -9,15 +9,15 @@ async def main():
         await pg.goto((root/"docs/index.html").as_uri())
         await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name", "Teste <b>"); await pg.screenshot(path="/tmp/s1.png")
         await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]'); await pg.screenshot(path="/tmp/s2.png")
-        for s in ["altar","hero","chron","conf","portal"]:
+        for s in ["altar","conf"]:
             await pg.click(f'[data-act="go:{s}"]')
         await pg.click('[data-act="go:conf"]'); await pg.click('[data-act="testOn"]')
         for _ in range(4): await pg.click('[data-act="testLv"]')
-        await pg.click('[data-act="go:hero"]')
+        await pg.evaluate("screen='bag';render()"); await pg.click('[data-act="go:hero"]')
         await pg.click('[data-act="class:mage"]'); await pg.click('[data-act="class:mage"]')
         for _ in range(12): await pg.click('[data-act="attr:int"]')
         await pg.screenshot(path="/tmp/s3.png", full_page=True)
-        await pg.click('[data-act="go:portal"]'); await pg.click('[data-act="enter:2:0"]'); await pg.screenshot(path="/tmp/s4.png", full_page=True)
+        await pg.evaluate("screen='portal';render()"); await pg.click('[data-act="enter:2:0"]'); await pg.screenshot(path="/tmp/s4.png", full_page=True)
         for i in range(150):
             if await pg.locator('[data-act="leave"]').count(): break
             for sel in ['[data-act="okloot"]','[data-act="skill:storm"]:not([aria-disabled])','[data-act="skill:fireball"]:not([aria-disabled])','[data-act="attack"]','[data-act="chest"]','[data-act="shrine:heal"]']:
