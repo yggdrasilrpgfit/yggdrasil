@@ -102,6 +102,13 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 .character-tabs button{flex:0 0 auto;width:auto;min-width:100px;padding:10px 14px;transition:background-color .16s ease,border-color .16s ease}
 .character-tabs button.selected-tab{background:#496ba6;border-color:#87caff;color:#fff;box-shadow:inset 0 0 0 1px #b7ddff}
 @media(max-width:600px){.character-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.character-tabs button{min-width:0;padding:9px 3px;font-size:clamp(10px,2.7vw,13px)}}
+
+/* v0.5.1: barras dentro do campo de batalha e baú interativo */
+.stage{overflow:hidden}
+#loot{position:absolute;inset:0;z-index:12;background:#100d22d9;padding:10px}
+#loot .box{max-height:100%;overflow:auto}
+.scene-chest{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);font-size:clamp(42px,7vw,78px);background:#221f3f99;border:2px solid var(--gold);border-radius:12px;z-index:5;animation:chestFloat 1.4s ease-in-out infinite alternate}
+@keyframes chestFloat{from{margin-top:0}to{margin-top:-8px}}
 </style>
 <main id="app"></main>
 <script>
@@ -1124,7 +1131,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:0, hair:0, hairColor:0, skin:0, lang:0 };
-let slotSel = null, reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
+let habitPending = false, slotSel = null, reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
 const tr = arr => arr[lang()];
@@ -1143,8 +1150,8 @@ const elemTag = e => `<span style="color:${ELEMENTS[e].c}">◆ ${tr(ELEMENTS[e].
 const weakText = m => [m.weak ? T('weakTo') + ' ' + elemTag(m.weak) : '', m.resist ? T('resists') + ' ' + elemTag(m.resist) : ''].filter(Boolean).join(' · ');
 const myBase = () => heroUnit(hero()).base;
 const region = () => REGIONS[S && S.region] || REGIONS.midgard;
-const energy = () => energyNow(S.energy, now());
-const setEnergy = v => S.energy = { value: Math.max(0, Math.min(RULES.energyMax, v)), at: now() };
+const energy = () => testMode ? RULES.energyMax : energyNow(S.energy, now());
+const setEnergy = v => { if (!testMode) S.energy = { value: Math.max(0, Math.min(RULES.energyMax, v)), at: now() }; };
 
 function log(k, ...a) { S.log.unshift({ id: now().toString(36) + Math.random().toString(36).slice(2, 7), at: now(), k, a }); S.log.length = Math.min(S.log.length, 300); }
 function newState(testing) {
@@ -1208,7 +1215,7 @@ function viewCreate() {
 function header() {
   const l = lv();
   return `${testMode ? `<div class="test">${T('testBar')} ${btn('testLv', T('testLv'))} ${btn('testOff', T('testOff'))}</div>` : ''}
-  <div class="panel"><div class="row"><b class="gold grow">${esc(S.char.name)} · ${tr(CLASSES[S.char.cls].n)} · ${T('level')} ${l.level}</b><span>⚡${Math.floor(energy())}/${RULES.energyMax}</span><span>🪙${S.char.gold}</span></div>
+  <div class="panel"><div class="row"><b class="gold grow">${esc(S.char.name)} · ${tr(CLASSES[S.char.cls].n)} · ${T('level')} ${l.level}</b><span>⚡${testMode ? '∞' : Math.floor(energy()) + '/' + RULES.energyMax}</span><span>🪙${S.char.gold}</span></div>
   ${bar(l.into, l.need)}<div class="dim">${T('xp')} ${l.into}/${l.need}</div></div>`;
 }
 const nav = () => ['bag','hero'].includes(screen) ? `<nav class="character-tabs" aria-label="Navegação principal">${[['town','← ' + T('town')],['bag',T('equipWin')],['hero',T('hero')]].map(([key,label]) => btn('go:' + key, label, screen === key ? 'class="selected-tab" aria-current="page"' : '')).join('')}</nav>` : '';
@@ -1500,13 +1507,12 @@ function viewRun() {
   if (run.over) return `<div class="stage battle-result"><div class="battle-title">${tr(run.d.n)}</div>${scene(run.d.bg)}</div><div class="panel result-panel"><h2 class="levelup">${T(run.over.result === 'lose' ? 'lose' : 'win')}</h2>${run.over.result === 'lose' ? `<p>${T('loseD')}</p>` : ''}
     <h3>${T('got')}</h3><p>🪙 ${run.over.gold}</p>${Object.entries(run.stones || {}).map(([e,n]) => `<p class="gold">${tr(STONES[e])} ×${n}</p>`).join('')}${run.over.items.map(it => `<p style="color:${itemColor(it)}">${itemName(it)}</p>`).join('')}${btn('leave', T('back'), 'class="main"')}</div>`;
   const u = run.unit, r = run.d.rooms[run.room];
-  const status = `<div class="panel"><div class="row"><b class="grow">${esc(u.name)}</b><span class="dim">${statusText(u)}</span></div>${bar(u.hp, u.maxHp, 'hp')}<div class="dim">${T('hp')} ${u.hp}/${u.maxHp}</div>${bar(u.sp, u.maxSp, 'sp')}<div class="dim">${T('sp')} ${u.sp}/${u.maxSp}</div></div>`;
-  
-  if (battle) return `<div class="stage"><div class="battle-title">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}<div class="mini"><span>${T('hp')} ${u.hp}/${u.maxHp}</span>${bar(u.hp, u.maxHp, 'hp')}<span>${T('sp')} ${u.sp}/${u.maxSp}</span>${bar(u.sp, u.maxSp, 'sp')}</div></div><div class="panel">${battle.foes.map((f, i) => f.hp > 0 ? `<button data-act="target:${i}" class="${i === selected ? 'on' : ''}"><div class="row"><b class="grow">${tr(f.name)}</b><span class="dim">${f.hp}/${f.maxHp} ${statusText(f)}</span></div>${bar(f.hp, f.maxHp, 'hp')}<div class="dim">${weakText(f)}</div><div class="${f.intent === 'smash' ? 'gold' : 'dim'}">${T('i_' + f.intent)}</div></button>` : '').join('')}</div>
+  const status = '';
+  if (battle) return `<div class="stage"><div class="battle-title">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}</div><div class="panel">${battle.foes.map((f, i) => f.hp > 0 ? `<button data-act="target:${i}" class="${i === selected ? 'on' : ''}"><div class="row"><b class="grow">${tr(f.name)}</b><span class="dim">${f.hp}/${f.maxHp} ${statusText(f)}</span></div><div class="dim">${weakText(f)}</div><div class="${f.intent === 'smash' ? 'gold' : 'dim'}">${T('i_' + f.intent)}</div></button>` : '').join('')}</div>
     <div class="acts">${btn('attack', T('attack') + (u.elem ? '<span class="dim">' + elemTag(u.elem) + '</span>' : ''))}${btn('defend', T('defend'))}${u.skills.map(s => btn('skill:' + s.id, `${tr(s.n)}<span class="dim">${u.cds[s.id] > 0 ? T('cd', u.cds[s.id]) : T('sp') + ' ' + s.cost}${s.kind === 'phys' || s.kind === 'mag' ? (s.elem || u.elem ? ' · ' + elemTag(s.elem || u.elem) : '') : ''}</span>`, `data-tip="${s.id}"` + (battle.canUse(u, s) ? '' : ' aria-disabled="true"'))).join('')}${btn('potion', T('potion') + ' (' + S.potions + ')', S.potions ? '' : 'disabled')}</div>
     <div class="panel log">${logLines.slice(0, 12).map(l => `<div>${l}</div>`).join('')}</div>`;
-  const head = `<div class="battle-title-inline">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}`;
-  const body = r === 'chest' ? `<p>${T('chest')}</p>${btn('chest', T('open'), 'class="main"')}`
+  const head = `<div class="stage chest-stage"><div class="battle-title">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}${r === 'chest' ? btn('chest', '🎁', 'class="scene-chest" aria-label="' + T('open') + '"') : ''}</div>`;
+  const body = r === 'chest' ? ''
     : r === 'shrine' ? `<p>${T('shrine')}</p>${btn('shrine:heal', T('sHeal'))}${btn('shrine:sp', T('sSp'))}${btn('shrine:gold', T('sGold'))}` : '';
   return `${head}${status}<div class="panel">${body}<p class="dim">${T('loot')}: 🪙${run.gold} ${run.items.map(it => `<span style="color:${itemColor(it)}">${itemName(it)}</span>`).join(', ')}</p>${btn('retreat', T('flee2'))}</div>`;
 }
@@ -1535,10 +1541,14 @@ function frame() {
     if (battle) {
       const dash = k => t >= (lunge[k] || 0) && t - (lunge[k] || 0) < 442 ? 22 : 0;
       shadow(g, 72 + dash('p'), 200, 22); drawHero(g, 72 + dash('p'), 200 + bob(0), look, S.char.cls, hat);
+        const meter = (x,y,w,value,max,color,text) => { const pct = Math.max(0,Math.min(1,value/Math.max(1,max))); g.fillStyle='#120e20';g.fillRect(x-1,y-1,w+2,9);g.fillStyle='#413850';g.fillRect(x,y,w,7);g.fillStyle=color;g.fillRect(x,y,Math.round(w*pct),7);g.font='bold 8px monospace';g.textAlign='center';g.lineWidth=2;g.strokeStyle='#090715';g.strokeText(text,x+w/2,y+6);g.fillStyle='#fff';g.fillText(text,x+w/2,y+6); };
+        meter(34,99,76,run.unit.hp,run.unit.maxHp,'#e8545f',run.unit.hp+'/'+run.unit.maxHp);
+        meter(34,110,76,run.unit.sp,run.unit.maxSp,'#4aa3ff',run.unit.sp+'/'+run.unit.maxSp);
       const pos = [], n = battle.foes.length;
       battle.foes.forEach((f, i) => { const sp = monsterSprite(f.key), k = BOSS_SCALE[f.key] || 1, cx = n > 1 ? 232 + i * 96 : 286, feet = 200 - (i % 2) * 8; pos[i] = [cx, feet - sp.h * k];
         if (f.hp <= 0) return; shadow(g, cx - dash('e' + i), feet, sp.w * k / 3); sp.draw(g, cx - sp.w * k / 2 - dash('e' + i), feet - sp.h * k + bob(i + 1) * 2, k);
         const top = Math.max(22, feet - sp.h * k);
+          meter(cx-35,Math.max(28,top-23),70,f.hp,f.maxHp,'#e8545f',f.hp+'/'+f.maxHp);
         if (i === selected) { g.fillStyle = '#ffd45c'; g.beginPath(); g.moveTo(cx - 6, top - 8); g.lineTo(cx + 6, top - 8); g.lineTo(cx, top); g.fill(); }
         if (f.charging) { g.fillStyle = bob(0) ? '#ff5d73' : '#ffd45c'; g.fillRect(cx - 3, top - 22, 6, 9); g.fillRect(cx - 3, top - 11, 6, 3); } });
       fx = fx.filter(f => t - f.t < 1800);
@@ -1553,7 +1563,7 @@ function frame() {
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; }
-  $('#app').innerHTML = html + lootBox(); frame();
+  $('#app').innerHTML = html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -1585,7 +1595,7 @@ function action(act) {
   else if (a === 'equip') { const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
     if (at) delete S.equip[at]; else { S.equip[pick || (it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot)] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
-  else if (a === 'habit' && !testMode) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); } }
+  else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
   else if (a === 'attack' || a === 'defend' || a === 'potion') play(a);
   else if (a === 'skill') play('skill', b);
@@ -1603,7 +1613,7 @@ function action(act) {
   else if (a === 'hs') { const h = HAIRS[draft.sex || 0]; draft.hair = h[(h.indexOf(draft.hair) + +b + h.length) % h.length]; }
   else if (a === 'sk') draft.skin = (draft.skin + +b + SKINS.length) % SKINS.length;
   else if (a === 'begin') { landing = false; scrollTo(0, 0); }
-  else if (a === 'testOn') { save(); testMode = true; setTimeout(() => { if (testMode && S.runes === undefined) { S.runes = 1; save(); render(); } }); const real = S.char; S = store.get(TKEY) || (draft = Object.assign({}, real), newState(true)); resetMap(); screen = 'town'; save(); }
+  else if (a === 'testOn') { save(); testMode = true; setTimeout(() => { if (testMode && S.runes === undefined) { S.runes = 1; save(); render(); } }); const real = S.char; S = store.get(TKEY) || (draft = Object.assign({}, real), newState(true)); S.stones = Object.fromEntries(Object.keys(STONES).map(e => [e, 5])); resetMap(); screen = 'town'; save(); }
   else if (a === 'testOff') { save(); testMode = false; run = null; battle = null; S = store.get(KEY); resetMap(); screen = 'town'; }
   else if (a === 'testLv' && testMode) { let n = lv().level + 5; let x = 0; for (let i = 1; i < n; i++) x += xpToNext(i); S.testXp = x; setEnergy(RULES.energyMax); S.char.gold += 100; save(); }
 }
@@ -1621,7 +1631,7 @@ async function onFile(el) {
 }
 
 document.addEventListener('pointerdown', e => { if (e.target.id !== 'map') return; const r = e.target.getBoundingClientRect(), c = camera(); tapMap(c.x + (e.clientX - r.left - e.target.clientLeft) * WORLD.vw / e.target.clientWidth, c.y + (e.clientY - r.top - e.target.clientTop) * WORLD.vh / e.target.clientHeight); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; action(b.dataset.act); render(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; action(b.dataset.act); if (!habitPending) render(); });
 document.addEventListener('input', e => { const k = e.target.dataset.draft; if (!k) return; if (k === 'setlang') { S.char.lang = +e.target.value; save(); render(); return; } draft[k] = k === 'name' ? e.target.value : +e.target.value; if (k === 'lang') { msg = ''; render(); } });
 document.addEventListener('change', e => { if (e.target.type === 'file') onFile(e.target); });
 document.addEventListener('keydown', e => { if (e.altKey && e.code === 'KeyQ' && S && screen !== 'run') { e.preventDefault(); screen = 'bag'; render(); return; } if (battle && screen === 'run') { if (e.key === 'a') { play('attack'); render(); } if (e.key === 'd') { play('defend'); render(); } } });
