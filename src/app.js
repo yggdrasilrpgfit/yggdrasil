@@ -220,7 +220,7 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -529,3 +529,22 @@ S = store.get(KEY); if (S && !valid(S)) S = null;
 if (S) resetMap();
 render(); setInterval(() => { if (!document.hidden) frame(); }, 33);
 if (location.protocol === "file:") window.__cam = camera;
+
+// Fullscreen must be requested synchronously in a user gesture.
+document.addEventListener('click', function(e) {
+  const button = e.target.closest && e.target.closest('[data-fullscreen]');
+  if (!button) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (document.fullscreenElement) {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } else if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(() => {
+      button.title = 'Tela cheia indisponível neste navegador';
+    });
+  }
+}, true);
+document.addEventListener('fullscreenchange', function() {
+  document.documentElement.classList.toggle('game-fullscreen', !!document.fullscreenElement);
+  const b = document.querySelector('[data-fullscreen]');
+  if (b) { b.textContent = document.fullscreenElement ? '⤢' : '⛶'; b.title = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'; }
+});

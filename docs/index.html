@@ -158,6 +158,23 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
   .world-view .map-settings{right:6px;top:6px;width:34px;min-width:34px;height:34px;font-size:18px;padding:2px}
   .world-view .dialogue-box{max-height:48%;font-size:12px}
 }
+
+/* Paisagem v0.5.2: largura priorizada e opção de tela cheia */
+.fullscreen-toggle{display:none}
+@media (orientation: landscape) and (max-width: 950px) and (max-height: 550px) and (pointer: coarse) {
+  .fullscreen-toggle{display:block;position:absolute;right:47px;top:6px;z-index:11;width:34px;height:34px;min-height:34px;padding:0;font-size:21px;line-height:1;background:#2d2952dd}
+  .world-view{width:min(100%,calc((100dvh - 46px)*16/9));max-width:100%;margin:0 auto}
+  .world-view .dialogue-box{max-height:44%;overflow-y:auto;padding:5px 8px}
+  .world-view .dialogue-head{gap:6px}
+  .world-view #dialogue-portrait{width:45px}
+  .world-view .dialogue-copy h3{font-size:12px}
+  .world-view .dialogue-text{font-size:11px;min-height:0;margin:2px 0}
+  .world-view .dialogue-next{position:sticky;bottom:0;z-index:2;min-height:26px;font-size:11px}
+  .world-view .dialogue-actions button{font-size:11px;min-height:29px}
+  html:fullscreen,html.game-fullscreen{overflow:auto;background:#141228}
+  html:fullscreen #app,html.game-fullscreen #app{padding:2px 6px;max-width:100%}
+  html:fullscreen .world-view,html.game-fullscreen .world-view{width:min(100%,calc((100dvh - 44px)*16/9))}
+}
 </style>
 <main id="app"></main>
 <script>
@@ -1396,7 +1413,7 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -1705,6 +1722,25 @@ S = store.get(KEY); if (S && !valid(S)) S = null;
 if (S) resetMap();
 render(); setInterval(() => { if (!document.hidden) frame(); }, 33);
 if (location.protocol === "file:") window.__cam = camera;
+
+// Fullscreen must be requested synchronously in a user gesture.
+document.addEventListener('click', function(e) {
+  const button = e.target.closest && e.target.closest('[data-fullscreen]');
+  if (!button) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (document.fullscreenElement) {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } else if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(() => {
+      button.title = 'Tela cheia indisponível neste navegador';
+    });
+  }
+}, true);
+document.addEventListener('fullscreenchange', function() {
+  document.documentElement.classList.toggle('game-fullscreen', !!document.fullscreenElement);
+  const b = document.querySelector('[data-fullscreen]');
+  if (b) { b.textContent = document.fullscreenElement ? '⤢' : '⛶'; b.title = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'; }
+});
 
 })();
 </script>
