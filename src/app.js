@@ -91,7 +91,7 @@ function header() {
   <div class="panel"><div class="row"><b class="gold grow">${esc(S.char.name)} · ${tr(CLASSES[S.char.cls].n)} · ${T('level')} ${l.level}</b><span>⚡${Math.floor(energy())}/${RULES.energyMax}</span><span>🪙${S.char.gold}</span></div>
   ${bar(l.into, l.need)}<div class="dim">${T('xp')} ${l.into}/${l.need}</div></div>`;
 }
-const nav = () => `<nav class="compact-nav">${btn('go:altar', T('altar'), screen === 'altar' ? 'class="on"' : '')}${btn('go:conf', '⚙️', 'class="settings-gear" aria-label="' + T('conf') + '" title="' + T('conf') + '"')}</nav>`;
+const nav = () => ['town','bag','hero','altar'].includes(screen) ? `<nav class="character-tabs" aria-label="Navegação principal">${[['town',T('town')],['bag',T('equipWin')],['hero',T('hero')],['altar',T('altar')]].map(([key,label]) => btn('go:' + key, label, screen === key ? 'class="selected-tab" aria-current="page"' : '')).join('')}</nav>` : '';
 
 /* ---------- Mapa ---------- */
 const mp = { x:WORLD.start.x, y:WORLD.start.y, path:[], goal:null, talk:null, last:0 };
@@ -215,13 +215,13 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}</div>${talkPanel()}`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}</div>${talkPanel()}`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
     const next = c.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     const options = Object.keys(CLASSES).filter(k => CLASSES[k].from === c.cls);
-    return `<div class="bag-tools">${btn('go:bag', '← ' + T('equipWin'))}${btn('go:town', T('town'))}</div><div class="panel"><div class="row"><canvas id="me" width="72" height="80" style="width:144px"></canvas><div class="grow"><h2>${tr(CLASSES[c.cls].n)}</h2><p class="dim">${tr(CLASSES[c.cls].d)}</p></div></div></div>
+    return `<div class="panel"><div class="row"><canvas id="me" width="72" height="80" style="width:144px"></canvas><div class="grow"><h2>${tr(CLASSES[c.cls].n)}</h2><p class="dim">${tr(CLASSES[c.cls].d)}</p></div></div></div>
     <div class="panel"><h3>${T('pointsFree', free)}</h3>${ATTRS.map(k => `<div class="row"><b style="width:42px">${T(k)}</b><b style="width:32px">${c.attrs[k]}</b><span class="dim grow">${T(k + '_d')}</span>${btn('attr:' + k, '+', free > 0 ? '' : 'disabled')}</div>`).join('')}${btn('respec', confirmKey === 'respec' ? T('sure') : T('respec'))}<p class="dim"><b style="color:#ff9f1c">${T('rune')}</b> (${T('legend')}): ${S.runes || 0}</p></div>
     <div class="panel"><div class="grid">${[['hp', u.maxHp], ['sp', u.maxSp], ['atk', u.atk], ['matk', u.matk], ['def', u.def], ['mdef', u.mdef], ['acc', u.acc], ['flee', u.flee], ['crit', u.crit], ['init', Math.round(u.init)], ['res', u.res]].map(([k, v]) => `<div class="row"><span class="grow dim">${T(k)}</span><b>${v}</b></div>`).join('')}</div></div>
     ${options.length && l >= next ? `<div class="panel"><h2>${T('path')} ${T('atLevel', next)}</h2><div class="grid">${options.map(k => `<div class="panel"><h3 style="color:${CLASSES[k].color}">${tr(CLASSES[k].n)}</h3><p class="dim">${tr(CLASSES[k].d)}</p>${guide(k)}<p class="dim">${CLASSES[k].skills.map(s => `<span class="skn" data-tip="${s.id}">${tr(s.n)}</span>`).join(', ')}</p>${btn('class:' + k, confirmKey === 'class:' + k ? T('sure') : T('choose'), l < next ? 'disabled' : '')}</div>`).join('')}</div></div>` : ''}
@@ -229,7 +229,7 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `<div class="bag-tools">${btn('go:town', '← ' + T('town'))}${btn('go:hero', T('hero'))}</div><p class="dim">${T('sellHint')}</p>${equipWindow()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
     ${S.inv.length ? S.inv.filter(i => !slotSel || i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)).sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
       const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
       return `<div class="panel"><b style="color:${itemColor(it)}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
@@ -248,7 +248,7 @@ const views = {
       return btn('habit:' + h.id, `${tr(h.n)} · ${got !== undefined ? T('done') + ' +' + got : '+' + can}`, got !== undefined || !can || testMode ? 'disabled' : ''); }).join('')}</div></div>`;
   },
   chron: () => `<div class="panel"><h2>${T('chron')}</h2>${S.log.slice(0, 80).map(e => `<div class="row"><span class="dim">${new Date(e.at).toLocaleString(['pt-BR','en-US','es-ES'][lang()], { dateStyle:'short', timeStyle:'short' })}</span><span class="grow">${esc(TX['log_' + e.k] ? T('log_' + e.k, ...e.a.map(x => Array.isArray(x) ? tr(x) : x)) : e.k)}</span></div>`).join('')}</div>`,
-  conf: () => `<div class="panel"><label>${T('lang')} ${select('setlang', ['Português', 'English', 'Español'], lang())}</label>
+  conf: () => `<div class="bag-tools">${btn('go:town', '← ' + T('town'))}${btn('go:bag', T('equipWin'))}</div><div class="panel"><label>${T('lang')} ${select('setlang', ['Português', 'English', 'Español'], lang())}</label>
     <p class="dim">${T('local')}</p>
     ${testMode ? '' : `${btn('backup', T('backup'))}${backupText ? `<p class="dim">${T('backupCopy')}</p><textarea rows="4" readonly>${esc(backupText)}</textarea>` : ''}<label class="dim">${T('restore')} <input type="file" id="restore" accept=".json"></label>
     <h3>${T('test')}</h3><p class="dim">${T('testD')}</p>${btn('testOn', T('testOn'))}
