@@ -78,7 +78,6 @@ function viewCreate() {
   <label>${T('name')} <input id="name" data-draft="name" maxlength="16" value="${esc(draft.name)}"></label>
   <p>${T('sex')}</p><div class="row">${[0, 1].map(v => btn('sex:' + v, (draft.sex === v ? '✔ ' : '') + T(v ? 'female' : 'male'), `aria-pressed="${draft.sex === v}"`)).join('')}</div>
   <div class="looker">${btn('hc:-1', '◀', `aria-label="${T('hairColor')} -"`)}<canvas id="look" width="72" height="80"></canvas>${btn('hc:1', '▶', `aria-label="${T('hairColor')} +"`)}${btn('hs:-1', '◀', `aria-label="${T('hair')} -"`)}${btn('hs:1', '▶', `aria-label="${T('hair')} +"`)}${btn('sk:-1', '◀', `aria-label="${T('skin')} -"`)}${btn('sk:1', '▶', `aria-label="${T('skin')} +"`)}</div>
-  <p class="dim">${T('arrows')}</p>
   <label>${T('history')} ${select('history', [T('histNew'), T('histAll')], draft.history || 0)}</label>
   ${msg ? `<div class="toast">${esc(msg)}</div>` : ''}${btn('create', T('start'), 'class="main"')}
   <label class="dim">${T('restore')} <input type="file" id="restore" accept=".json"></label></div>`;
@@ -122,15 +121,21 @@ function walk(dt) {
     else { mp.x += (p.x - mp.x) / d * left; mp.y += (p.y - mp.y) / d * left; left = 0; }
   }
 }
+function hiRes(cv) {
+  const w = +(cv.dataset.w ||= cv.width), h = +(cv.dataset.h ||= cv.height);
+  const k = Math.max(1, Math.min(5, Math.ceil(cv.clientWidth * (devicePixelRatio || 1) / w)));
+  if (cv.width !== w * k) { cv.width = w * k; cv.height = h * k; }
+  const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; return g;
+}
 function drawMap(cv, t) {
   walk(Math.min(0.1, (t - (mp.last || t)) / 1000)); mp.last = t;
   const R = region(); let ground = grounds.get(R);
   if (!ground) { ground = document.createElement('canvas'); ground.width = WORLD.w; ground.height = WORLD.h; R.paint(ground.getContext('2d')); grounds.set(R, ground); }
-  const g = cv.getContext('2d'), c = camera(); g.imageSmoothingEnabled = false;
+  const g = hiRes(cv), c = camera();
   g.save(); g.translate(-c.x, -c.y); g.drawImage(ground, 0, 0);
   if (mp.tap && t - mp.tap.t < 500) { g.strokeStyle = '#ffd45c'; g.lineWidth = 2; g.beginPath(); g.ellipse(mp.tap.x, mp.tap.y, 4 + (t - mp.tap.t) / 50, 3 + (t - mp.tap.t) / 80, 0, 0, 7); g.stroke(); }
   const list = R.decor.map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
-  const label = (text, x, y, color) => { g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillStyle = '#0d0a1c'; g.fillText(text, x + 1, y + 1); g.fillStyle = color; g.fillText(text, x, y); };
+  const label = (text, x, y, color) => { g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
   for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
   for (const s of R.spawns) if (alive(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
     s.foes.slice().reverse().forEach((k, i) => { const m = monsterSprite(k), x = s.x + (s.foes.length - 1 - i) * 30; shadow(g, x, s.y, m.w / 3); m.draw(g, x - m.w * 0.4, s.y - m.h * 0.8 + bob, 0.8); });
@@ -196,7 +201,7 @@ const views = {
     const next = c.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     const options = Object.keys(CLASSES).filter(k => CLASSES[k].from === c.cls);
     return `<div class="panel"><div class="row"><canvas id="me" width="72" height="80" style="width:144px"></canvas><div class="grow"><h2>${tr(CLASSES[c.cls].n)}</h2><p class="dim">${tr(CLASSES[c.cls].d)}</p></div></div></div>
-    <div class="panel"><h3>${T('pointsFree', free)}</h3>${ATTRS.map(k => `<div class="row"><b style="width:42px">${T(k)}</b><b style="width:32px">${c.attrs[k]}</b><span class="dim grow">${T(k + '_d')}</span>${btn('attr:' + k, '+', free > 0 ? '' : 'disabled')}</div>`).join('')}${btn('respec', confirmKey === 'respec' ? T('sure') : T('respec'))}</div>
+    <div class="panel"><h3>${T('pointsFree', free)}</h3>${ATTRS.map(k => `<div class="row"><b style="width:42px">${T(k)}</b><b style="width:32px">${c.attrs[k]}</b><span class="dim grow">${T(k + '_d')}</span>${btn('attr:' + k, '+', free > 0 ? '' : 'disabled')}</div>`).join('')}${btn('respec', confirmKey === 'respec' ? T('sure') : T('respec'))}<p class="dim"><b style="color:#ff9f1c">${T('rune')}</b> (${T('legend')}): ${S.runes || 0}</p></div>
     <div class="panel"><div class="grid">${[['hp', u.maxHp], ['sp', u.maxSp], ['atk', u.atk], ['matk', u.matk], ['def', u.def], ['mdef', u.mdef], ['acc', u.acc], ['flee', u.flee], ['crit', u.crit], ['init', Math.round(u.init)], ['res', u.res]].map(([k, v]) => `<div class="row"><span class="grow dim">${T(k)}</span><b>${v}</b></div>`).join('')}</div></div>
     ${options.length ? `<div class="panel"><h2>${T('path')} ${T('atLevel', next)}</h2><div class="grid">${options.map(k => `<div class="panel"><h3 style="color:${CLASSES[k].color}">${tr(CLASSES[k].n)}</h3><p class="dim">${tr(CLASSES[k].d)}</p>${guide(k)}<p class="dim">${CLASSES[k].skills.map(s => `<span class="skn" data-tip="${s.id}">${tr(s.n)}</span>`).join(', ')}</p>${btn('class:' + k, confirmKey === 'class:' + k ? T('sure') : T('choose'), l < next ? 'disabled' : '')}</div>`).join('')}</div></div>` : ''}
     <div class="panel"><h2>${T('skills')}</h2><p class="dim">${T('tipHint')}</p>${u.skills.map(s => `<div class="row" data-tip="${s.id}"><b class="grow">${tr(s.n)}</b><span class="dim">${T('sp')} ${s.cost}${s.cd ? ' · ' + T('cd', s.cd) : ''}</span></div>`).join('')}</div>`;
@@ -362,7 +367,7 @@ function frame() {
   const map = $('#map'); if (map) drawMap(map, now());
   const cv = $('#cv'), t = now();
   if (cv) {
-    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; drawScene(g, cv.dataset.scene, t);
+    const g = hiRes(cv); drawScene(g, cv.dataset.scene, t);
     const bob = i => ((t / 420 + i) | 0) % 2;
     const look = S ? S.char : draft, hatIt = S && gear().find(i => i.slot === 'hat'), hat = hatIt ? BASES.hat[hatIt.base].look : null;
     if (battle) {
@@ -375,7 +380,7 @@ function frame() {
         if (i === selected) { g.fillStyle = '#ffd45c'; g.beginPath(); g.moveTo(cx - 6, top - 8); g.lineTo(cx + 6, top - 8); g.lineTo(cx, top); g.fill(); }
         if (f.charging) { g.fillStyle = bob(0) ? '#ff5d73' : '#ffd45c'; g.fillRect(cx - 3, top - 22, 6, 9); g.fillRect(cx - 3, top - 11, 6, 3); } });
       fx = fx.filter(f => t - f.t < 1200);
-      g.font = 'bold 13px monospace'; g.textAlign = 'center';
+      g.font = 'bold 13px system-ui, sans-serif'; g.textAlign = 'center';
       for (const f of fx) { if (t < f.t) continue; const i = battle.foes.indexOf(f.u), [x, y] = i >= 0 ? pos[i] : [72, 118], dy = (t - f.t) / 37, yy = Math.max(44, y + 16);
         g.fillStyle = '#000'; g.fillText(f.text, x + 1, yy + 1 - dy); g.fillStyle = f.color; g.fillText(f.text, x, yy - dy); }
     } else { const x = S && screen === 'run' ? 192 : 192, y = S && screen === 'run' ? 196 : 206; shadow(g, x, y, 22); drawHero(g, x, y + (screen === 'run' ? 0 : bob(0)), look, S ? S.char.cls : 'novice', hat); }
@@ -405,7 +410,11 @@ function action(act) {
   else if (a === 'travel') { if (REGIONS[b] && lv().level >= REGIONS[b].level) { S.region = b; resetMap(); msg = ''; save(); } }
   else if (a === 'go') { mp.path = []; mp.goal = null; mp.talk = null; screen = b; msg = ''; backupText = ''; }
   else if (a === 'attr' && freePoints() > 0) { S.char.attrs[b]++; log('attr', TX[b]); save(); }
-  else if (a === 'respec') { if (confirmed()) { ATTRS.forEach(k => S.char.attrs[k] = 0); save(); } }
+  else if (a === 'respec') {
+    if (!ATTRS.some(k => S.char.attrs[k])) msg = T('noPoints');
+    else if (!S.runes) msg = T('noRune');
+    else if (confirmed()) { S.runes--; ATTRS.forEach(k => S.char.attrs[k] = 0); msg = ''; log('respec'); save(); }
+  }
   else if (a === 'class') {
     const need = S.char.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     if (CLASSES[b].from === S.char.cls && lv().level >= need && confirmed()) { S.char.cls = b; log('class', CLASSES[b].n); save(); }
@@ -423,12 +432,12 @@ function action(act) {
   else if (a === 'leave') { run = null; screen = 'town'; msg = ''; mp.talk = null; }
   else if (a === 'backup') backup();
   else if (a === 'wipe') { if (confirmed()) { store.del(KEY); S = null; screen = 'town'; } }
-  else if (a === 'sex') { draft.sex = +b; msg = ''; }
+  else if (a === 'sex') { draft.sex = +b; if (!HAIRS[+b].includes(draft.hair)) draft.hair = HAIRS[+b][0]; msg = ''; }
   else if (a === 'hc') draft.hairColor = (draft.hairColor + +b + HAIR_COLORS.length) % HAIR_COLORS.length;
-  else if (a === 'hs') draft.hair = (draft.hair + +b + 6) % 6;
+  else if (a === 'hs') { const h = HAIRS[draft.sex || 0]; draft.hair = h[(h.indexOf(draft.hair) + +b + h.length) % h.length]; }
   else if (a === 'sk') draft.skin = (draft.skin + +b + SKINS.length) % SKINS.length;
   else if (a === 'begin') { landing = false; scrollTo(0, 0); }
-  else if (a === 'testOn') { save(); testMode = true; const real = S.char; S = store.get(TKEY) || (draft = Object.assign({}, real), newState(true)); resetMap(); screen = 'town'; save(); }
+  else if (a === 'testOn') { save(); testMode = true; setTimeout(() => { if (testMode && S.runes === undefined) { S.runes = 1; save(); render(); } }); const real = S.char; S = store.get(TKEY) || (draft = Object.assign({}, real), newState(true)); resetMap(); screen = 'town'; save(); }
   else if (a === 'testOff') { save(); testMode = false; run = null; battle = null; S = store.get(KEY); resetMap(); screen = 'town'; }
   else if (a === 'testLv' && testMode) { let n = lv().level + 5; let x = 0; for (let i = 1; i < n; i++) x += xpToNext(i); S.testXp = x; setEnergy(RULES.energyMax); S.char.gold += 100; save(); }
 }

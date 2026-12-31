@@ -31,3 +31,4 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 .skn{text-decoration:underline dotted;cursor:help}
 #tip{position:fixed;z-index:20;max-width:min(280px,calc(100vw - 16px));padding:8px 10px;background:#0f0d22;color:#fff;border:2px solid var(--gold);font:13px/1.4 monospace;pointer-events:none}
 #tip[hidden]{display:none}
+#map,#cv{image-rendering:auto}

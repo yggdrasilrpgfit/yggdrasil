@@ -59,6 +59,7 @@ const OUTFIT = {
   elfguide: { top:'#2f8a7a', pants:'#2a3f55', cape:'#7a5ab8', weapon:'bow', head:'circlet', robe:true, stole:'#e0a526' },
   monk:     { top:'#c4641a', pants:'#3f2c22', cape:null, weapon:'fists', scarf:'#e0a526', head:'band' },
 };
+const HAIRS = [[0, 2, 6, 7], [1, 3, 4, 5]]; // masculino, feminino
 function heroSprite(look, cls, hat) {
   return cached(['h', look.sex || 0, look.skin, look.hair, look.hairColor, cls, hat].join(), () => {
     const o = OUTFIT[cls], s = Sprite(72, 80), skin = SKINS[look.skin], hair = HAIR_COLORS[look.hairColor], fem = look.sex === 1;
@@ -97,6 +98,8 @@ function heroSprite(look, cls, hat) {
     if (o.mask) s.part(o.scarf, P([26, 28], [46, 28], [42, 36], [36, 38], [30, 36]));
     // cabelo
     if (look.hair === 2) s.part(hair, P([22, 27], [23, 12], [27, 16], [28, 5], [34, 11], [39, 2], [43, 11], [50, 7], [48, 15], [54, 16], [49, 27], [46, 17], [40, 20], [36, 14], [30, 21], [26, 18]));
+    else if (look.hair === 6) { s.part(tone(hair, -.3), P([24, 23], [24, 15], [29, 11], [43, 11], [48, 15], [48, 23], [45, 18], [27, 18])); s.part(hair, P([31, 18], [29, 7], [34, 1], [41, 0], [44, 8], [41, 18])); }
+    else if (look.hair === 7) s.part(hair, P([24, 23], [24, 15], [29, 11], [43, 11], [48, 15], [48, 23], [45, 18], [27, 18]));
     else s.part(hair, P([23, 29], [22, 18], [27, 10], [36, 8], [46, 10], [50, 18], [49, 29], [46, 20], [43, 23], [40, 16], [34, 21], [31, 16], [26, 20]));
     if (look.hair === 1) s.part(hair, [P([23, 20], [27, 20], [26, 42], [22, 40]), P([45, 20], [49, 20], [50, 40], [46, 42])]);
     if (look.hair === 3) s.part('#d6405a', Rr(46, 13, 4, 6));
