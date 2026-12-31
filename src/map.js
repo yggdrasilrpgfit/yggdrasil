@@ -1,5 +1,5 @@
-// MAPAS: tocar para andar. Mundo 960x640, janela 384x288.
-const WORLD = { w:960, h:640, vw:384, vh:288, cell:16, start:{ x:200, y:470 }, fightEnergy:2, respawnMin:10 };
+// MAPAS: tocar para andar. Mundo 960x640, janela 512x288.
+const WORLD = { w:960, h:640, vw:512, vh:288, cell:16, start:{ x:200, y:470 }, fightEnergy:2, respawnMin:10 };
 const MID_NPCS = [
   { id:'seer', x:196, y:300, cls:'seer', look:{ skin:1, sex:1, hair:1, hairColor:4 }, n:L('Vala, a vidente','Vala the seer','Vala, la vidente') },
   { id:'smith', x:92, y:428, cls:'smith', look:{ skin:2, sex:1, hair:2, hairColor:1 }, n:L('Brokka, a ferreira','Brokka the smith','Brokka, la herrera') },

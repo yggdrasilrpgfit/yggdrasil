@@ -160,7 +160,7 @@ function wares() {
     const it = makeItem(l, 0, slot, rnd, base); return { slot, it, price: itemPrice(it) * 3 }; });
 }
 function talkPanel() {
-  if (!mp.talk) return `<p class="dim">${T('tap')}<br>${T('tapSelf')}</p>`;
+  if (!mp.talk) return '';
   const [type, id] = mp.talk, x = btn('closeTalk', T('close'));
   if (type === 'mob') return '';
   if (type === 'place') { const p = region().places.find(q => q.id === id), i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${T(p.id)}</p>`)}${x}`; }

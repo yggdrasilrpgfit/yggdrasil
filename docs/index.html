@@ -67,6 +67,21 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 
 .mob-bubble{transform:translate(-50%,-100%)}
 @media(max-width:480px){.mob-bubble button{padding:5px 7px;font-size:13px;min-height:36px}}
+
+/* Proporções da vitrine de equipamentos e mapa panorâmico */
+.doll{grid-template-columns:minmax(0,1fr) clamp(150px,19vw,220px) minmax(0,1fr);column-gap:clamp(8px,1.4vw,20px);align-items:stretch}
+.doll canvas{width:100%;height:auto;max-height:245px;aspect-ratio:9/10;align-self:center;object-fit:contain}
+.doll .slot{min-height:56px;font-size:clamp(11px,1vw,14px)}
+.world-view{max-width:100%;}
+.world-view #map{aspect-ratio:16/9;max-width:100%;width:100%;height:auto;image-rendering:pixelated}
+@media(max-width:600px){.doll{grid-template-columns:minmax(0,1fr) clamp(100px,26vw,150px) minmax(0,1fr);gap:4px}.doll canvas{max-height:175px}.doll .slot{min-height:46px;padding:3px;font-size:10px}}
+
+/* Preservar as proporções originais da tela de equipamentos no celular */
+@media (max-width:600px){
+ .doll{grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);gap:6px}
+ .doll canvas{width:108px;height:120px;max-height:none;aspect-ratio:auto;align-self:center}
+ .doll .slot{min-height:50px;padding:4px;font-size:12px}
+}
 </style>
 <main id="app"></main>
 <script>
@@ -977,8 +992,8 @@ function drawScene(g, kind, t) {
   if (kind === 'forest') for (let i = 0; i < 16; i++) R((i * 89 + t / 90) % 384, 70 + (i * 37) % 100 + Math.sin(t / 500 + i) * 5, 2, 2, (i + (t / 300 | 0)) % 3 ? '#e8ff8a' : '#fff');
 }
 
-// MAPAS: tocar para andar. Mundo 960x640, janela 384x288.
-const WORLD = { w:960, h:640, vw:384, vh:288, cell:16, start:{ x:200, y:470 }, fightEnergy:2, respawnMin:10 };
+// MAPAS: tocar para andar. Mundo 960x640, janela 512x288.
+const WORLD = { w:960, h:640, vw:512, vh:288, cell:16, start:{ x:200, y:470 }, fightEnergy:2, respawnMin:10 };
 const MID_NPCS = [
   { id:'seer', x:196, y:300, cls:'seer', look:{ skin:1, sex:1, hair:1, hairColor:4 }, n:L('Vala, a vidente','Vala the seer','Vala, la vidente') },
   { id:'smith', x:92, y:428, cls:'smith', look:{ skin:2, sex:1, hair:2, hairColor:1 }, n:L('Brokka, a ferreira','Brokka the smith','Brokka, la herrera') },
@@ -1245,7 +1260,7 @@ function wares() {
     const it = makeItem(l, 0, slot, rnd, base); return { slot, it, price: itemPrice(it) * 3 }; });
 }
 function talkPanel() {
-  if (!mp.talk) return `<p class="dim">${T('tap')}<br>${T('tapSelf')}</p>`;
+  if (!mp.talk) return '';
   const [type, id] = mp.talk, x = btn('closeTalk', T('close'));
   if (type === 'mob') return '';
   if (type === 'place') { const p = region().places.find(q => q.id === id), i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${T(p.id)}</p>`)}${x}`; }
