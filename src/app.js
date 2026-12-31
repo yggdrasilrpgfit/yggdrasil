@@ -171,9 +171,9 @@ function talkPanel() {
   if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
   if (id === 'vendor') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
-  if (id === 'seer') body = q.step === 0 ? `<p>${T('q0', esc(S.char.name))}</p>${btn('quest', T('q0b'), 'class="main"')}`
-    : q.step === 1 ? `<p>${T('q1', Math.min(3, q.kills))}</p>${q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : ''}`
-    : q.step === 2 ? `<p>${T('q2')}</p>${S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : ''}` : `<p>${T(q.step === 3 ? 'q4' : 'q4')}</p>`;
+  if (id === 'seer') body = q.step === 0 ? btn('quest', T('q0b'), 'class="main"')
+    : q.step === 1 ? (q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : '')
+    : q.step === 2 ? (S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : '') : '';
   const first = id === 'smith' ? T('smith') : id === 'elf' ? T('elf') : id === 'vendor' ? T('vendor') : id === 'seer' ? (q.step === 0 ? T('q0', esc(S.char.name)) : q.step === 1 ? T('q1', Math.min(3,q.kills)) : q.step === 2 ? T('q2') : T('q4')) : '';
     return `<section class="dialogue-box" role="dialog" aria-label="${esc(tr(n.n))}">
       <div class="dialogue-head"><canvas id="dialogue-portrait" width="72" height="80" aria-hidden="true"></canvas><div class="dialogue-copy"><h3>${esc(tr(n.n))}</h3><p class="dialogue-text" data-full="${esc(first)}" aria-live="polite"></p><button type="button" data-act="dialogueNext" class="dialogue-next">${dialogueRevealed ? '▼' : '▶'} ${['Continuar','Continue','Continuar'][lang()]}</button></div></div>
