@@ -86,6 +86,7 @@ class Battle {
     const elem = o.elem || src.elem; // habilidade sem elemento próprio usa o da arma
     if (elem && tg.weak === elem) { d *= 1.5; weak = 1; }
     if (elem && tg.resist === elem) { d *= 0.6; weak = -1; }
+      if (elem && !tg.weak && !tg.resist || elem && tg.weak !== elem && tg.resist !== elem) d *= 1.1;
     if (tg.st.mark) d *= src.base === 'archer' ? 1.45 : 1.2;
     if (o.exec && tg.hp < tg.maxHp * 0.4) d *= o.exec;
     if (o.wild) d *= 0.4 + this.rnd() * 1.6;

@@ -18,7 +18,7 @@ const ALF_SPAWNS = [
   { id:'l', x:560, y:470, lv:12, foes:['stag'] }, { id:'m', x:600, y:270, lv:13, foes:['darkelf'] }, { id:'n', x:740, y:520, lv:14, foes:['thorn','wisp'] },
   { id:'o', x:840, y:390, lv:15, foes:['stag','darkelf'] }, { id:'p', x:520, y:170, lv:16, foes:['darkelf','thorn'] },
 ];
-const ALF_PLACES = [ { id:'thicket', x:832, y:196, hit:[768,96,896,204], dungeon:'thorns' } ];
+const ALF_PLACES = [ { id:'returnPortal', x:160, y:380, hit:[125,335,195,400] }, { id:'thicket', x:832, y:196, hit:[768,96,896,204], dungeon:'thorns' } ];
 const ROADS = {
   midgard:[[200,214],[200,380],[210,470],[400,470],[520,420],[640,430],[730,360],[760,250],[832,180]],
   alfheim:[[110,480],[240,460],[380,440],[470,330],[460,250],[600,200],[720,290],[830,200]],
@@ -41,7 +41,7 @@ const MID_DECOR = scatter(5, [['house',84,232,46],['smithy',92,398,46],['shop',3
     ['stone',764,204,8],['stone',902,204,8],['fence',300,520,18],['fence',340,520,18],['fence',60,520,18],['fence',100,520,18]],
   (x, y) => (x < 396 && y > 130 && y < 560) || (x > 730 && y < 250) || near(x, y, MID_NPCS.concat(MID_SPAWNS, MID_PLACES)) || pathDist(x, y, ROADS.midgard) < 44,
   'pine', [[0.6,'pine',12],[0.85,'oak',14],[1,'rock',14]]).filter(o => !(o[0] === 'pine' && o[1] > 744 && o[1] < 920 && o[2] < 200));
-const ALF_DECOR = scatter(17, [['elfhouse',84,372,46],['thicket',832,180,0],['crystal',752,214,10],['crystal',912,214,10],['stone',190,400,8]],
+const ALF_DECOR = scatter(17, [['elfhouse',84,372,46],['portal',160,372,0],['thicket',832,180,0],['crystal',752,214,10],['crystal',912,214,10],['stone',190,400,8]],
   (x, y) => (x < 210 && y > 290 && y < 540) || (x > 730 && y < 250) || near(x, y, ALF_NPCS.concat(ALF_SPAWNS, ALF_PLACES)) || pathDist(x, y, ROADS.alfheim) < 44,
   'elftree', [[0.55,'elftree',13],[0.75,'mushroom',11],[0.9,'crystal',10],[1,'rock',14]]).filter(o => !(o[0] === 'elftree' && o[1] > 744 && o[1] < 920 && o[2] > 130 && o[2] < 220));
 

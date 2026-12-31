@@ -149,7 +149,9 @@ const ELEMENTS = {
   fire:{ n:L('Fogo','Fire','Fuego'), c:'#ff8a3a' }, ice:{ n:L('Gelo','Ice','Hielo'), c:'#8fe0ff' }, bolt:{ n:L('Raio','Lightning','Rayo'), c:'#ffe14a' },
   holy:{ n:L('Sagrado','Holy','Sagrado'), c:'#fff3b0' }, shadow:{ n:L('Sombra','Shadow','Sombra'), c:'#c58aff' },
 };
-const ELEM_DROP = 0.3; // chance de uma arma Incomum ou melhor vir com elemento
+  const STONES = { fire:L('Pedra de Fogo','Fire Stone','Piedra de Fuego'), ice:L('Pedra de Gelo','Ice Stone','Piedra de Hielo'), bolt:L('Pedra Elétrica','Lightning Stone','Piedra Eléctrica'), holy:L('Pedra Sagrada','Holy Stone','Piedra Sagrada'), shadow:L('Pedra Sombria','Shadow Stone','Piedra Sombría') };
+  const STONE_BOSS_CHANCE = 0.035, STONE_SPECIAL_CHEST_CHANCE = 0.05;
+  const ELEM_DROP = 0.3; // chance de uma arma Incomum ou melhor vir com elemento
 const CLASS_ATTRS = { sword:['str','vit','dex'], mage:['int','vit','dex'], archer:['dex','agi','luk','vit'], thief:['agi','str','luk','vit'], acolyte:['int','vit','luk'] };
 // cls = classe de origem de quem recebe. Arma, armadura e acessório saem sempre dela; chapéus são livres.
 function makeItem(level, rarity, slot, rnd = Math.random, cls = 'novice') {

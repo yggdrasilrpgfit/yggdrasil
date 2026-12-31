@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 root = pathlib.Path(__file__).parent.parent
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(executable_path='/opt/pw-browsers/chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell')
         pg = await b.new_page(viewport={"width":400,"height":860})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type=="error" and errs.append(m.text))
         await pg.goto((root/"docs/index.html").as_uri())
