@@ -163,13 +163,13 @@ const CLASSES = {
              SK('aid', L('Primeiros Socorros','First Aid','Primeros Auxilios'), {cost:12, kind:'heal', tg:'self', pow:0.9, cd:2}) ] },
 
   sword: { from:'novice', n:L('Espadachim','Swordsman','Espadachín'), color:'#c0392b', hp:50, main:'str',
-    d:L('Resistente. Ganha PH ao apanhar.','Tough. Gains SP when hit.','Resistente. Gana PH al recibir daño.'),
+    d:L('Resistente. Ganha Mana ao apanhar.','Tough. Gains Mana when hit.','Resistente. Gana maná al recibir daño.'),
     skills:[ SK('cleave', L('Corte Amplo','Cleave','Tajo Amplio'), {cost:12, tg:'all', pow:0.95}),
              SK('shieldbash', L('Golpe de Escudo','Shield Bash','Golpe de Escudo'), {cost:10, pow:1.0, interrupt:true, st:['stun',1,0.45], cd:2}),
              SK('guardstance', L('Muralha','Bulwark','Muralla'), {cost:10, kind:'buff', tg:'self', st:['shield',3,1,0.3], taunt:true, cd:3}),
              SK('runeblade', L('Lâmina Rúnica','Rune Blade','Hoja Rúnica'), {cost:18, pow:2.3, elem:'holy', cd:2}) ] },
   mage: { from:'novice', n:L('Mago','Mage','Mago'), color:'#5b4bc4', hp:35, main:'int',
-    d:L('Elementos e área. Defender recupera muito PH.','Elements and area damage. Defending restores lots of SP.','Elementos y área. Defender recupera mucho PH.'),
+    d:L('Elementos e área. Defender recupera muito Mana.','Elements and area damage. Defending restores lots of Mana.','Elementos y área. Defender recupera mucho maná.'),
     skills:[ SK('fireball', L('Bola de Fogo','Fireball','Bola de Fuego'), {cost:12, kind:'mag', pow:2.1, elem:'fire', st:['burn',2,0.5]}),
              SK('frost', L('Lança de Gelo','Ice Lance','Lanza de Hielo'), {cost:11, kind:'mag', pow:1.4, elem:'ice', interrupt:true, st:['stun',1,0.3], cd:1}),
              SK('storm', L('Tempestade','Storm','Tormenta'), {cost:20, kind:'mag', tg:'all', pow:1.45, elem:'bolt', cd:2}),
@@ -181,7 +181,7 @@ const CLASSES = {
              SK('rain', L('Chuva de Flechas','Arrow Rain','Lluvia de Flechas'), {cost:15, tg:'all', pow:0.95, cd:1}),
              SK('pin', L('Flecha Certeira','Pinning Arrow','Flecha Certera'), {cost:12, pow:1.5, sure:true, interrupt:true, cd:2}) ] },
   thief: { from:'novice', n:L('Gatuno','Thief','Ladrón'), color:'#7f8c8d', hp:30, main:'agi',
-    d:L('Esquiva e críticos. Ganha PH ao esquivar.','Dodge and crits. Gains SP when dodging.','Esquiva y críticos. Gana PH al esquivar.'),
+    d:L('Esquiva e críticos. Ganha Mana ao esquivar.','Dodge and crits. Gains Mana when dodging.','Esquiva y críticos. Gana maná al esquivar.'),
     skills:[ SK('venom', L('Lâmina Venenosa','Venom Blade','Hoja Venenosa'), {cost:9, pow:1.2, st:['poison',3,0.9]}),
              SK('ambush', L('Emboscada','Ambush','Emboscada'), {cost:12, pow:1.7, crit:35}),
              SK('smoke', L('Cortina de Fumaça','Smoke Screen','Cortina de Humo'), {cost:10, kind:'buff', tg:'self', st:['evade',2,1,35], cd:3}),
@@ -248,19 +248,19 @@ const MONSTERS = {
   giant: M(L('Hrimgar, Gigante do Gelo','Hrimgar, Frost Giant','Hrimgar, Gigante de Hielo'), 'giant', ['#a9d8f5','#2f5f8f'], {hp:4.2, atk:1.3, weak:'fire', resist:'ice', boss:true, moves:['hit','charge','roar','hit','charge']}),
 };
 const DUNGEONS = [
-  { id:'roots', n:L('Clareira das Raízes','Root Glade','Claro de las Raíces'), realm:'Midgard', level:1, energy:15, bg:'forest',
+  { id:'roots', n:L('Clareira das Raízes','Root Glade','Claro de las Raíces'), realm:'Midgard', level:1, energy:10, bg:'forest',
     d:L('Curta. A seiva de Yggdrasil ganhou vida.','Short. Yggdrasil sap has come alive.','Corta. La savia de Yggdrasil cobró vida.'),
     rooms:[['slime'],['wolf','slime'],'chest',['alpha']] },
-  { id:'gnaw', n:L('Gruta da Raiz Roída','Gnawed Root Cave','Gruta de la Raíz Roída'), realm:'Midgard', level:4, energy:20, bg:'cave',
+  { id:'gnaw', n:L('Gruta da Raiz Roída','Gnawed Root Cave','Gruta de la Raíz Roída'), realm:'Midgard', level:4, energy:11, bg:'cave',
     d:L('Média. Algo está devorando as raízes de Yggdrasil.','Medium. Something is devouring the roots of Yggdrasil.','Media. Algo devora las raíces de Yggdrasil.'),
     rooms:[['worm'],['raven','slime'],'chest',['worm'],'shrine',['gnawer']] },
-  { id:'barrow', n:L('Túmulos de Draugr','Draugr Barrows','Túmulos Draugr'), realm:'Helheim', level:8, energy:25, bg:'crypt',
+  { id:'barrow', n:L('Túmulos de Draugr','Draugr Barrows','Túmulos Draugr'), realm:'Helheim', level:8, energy:12, bg:'crypt',
     d:L('Média. Os mortos não aceitam visitas.','Medium. The dead refuse visitors.','Media. Los muertos no aceptan visitas.'),
     rooms:[['draugr','raven'],'shrine',['draugr','wight'],'chest',['troll'],'shrine',['jarl']] },
-  { id:'thorns', n:L('Bosque dos Espinhos','Thornwood','Bosque de las Espinas'), realm:'Alfheim', level:13, energy:30, bg:'alf',
+  { id:'thorns', n:L('Bosque dos Espinhos','Thornwood','Bosque de las Espinas'), realm:'Alfheim', level:13, energy:13, bg:'alf',
     d:L('Média. A floresta dos elfos está sendo estrangulada.','Medium. The elven forest is being strangled.','Media. El bosque de los elfos está siendo estrangulado.'),
     rooms:[['wisp','thorn'],'shrine',['darkelf','wisp'],'chest',['stag','thorn'],'shrine',['thornking']] },
-  { id:'pass', n:L('Passo de Jotunheim','Jotunheim Pass','Paso de Jotunheim'), realm:'Jotunheim', level:18, energy:40, bg:'snow',
+  { id:'pass', n:L('Passo de Jotunheim','Jotunheim Pass','Paso de Jotunheim'), realm:'Jotunheim', level:18, energy:13, bg:'snow',
     d:L('Longa. Um gigante guarda a Runa Partida.','Long. A giant guards the Broken Rune.','Larga. Un gigante guarda la Runa Rota.'),
     rooms:[['frost','frost'],'shrine',['troll','raven'],'chest',['frost','wight'],'shrine',['troll','troll'],'chest','shrine',['giant']] },
 ];
@@ -270,7 +270,7 @@ const RARITY = [
   { n:L('Raro','Rare','Raro'), c:'#5aa9ff', m:1.45 }, { n:L('Épico','Epic','Épico'), c:'#c07bff', m:1.75 },
   { n:L('Lendário','Legendary','Legendario'), c:'#ffb13d', m:2.1 }, { n:L('Mítico','Mythic','Mítico'), c:'#ff5d73', m:2.5 },
 ];
-const SLOTS = { weapon:L('Arma','Weapon','Arma'), hat:L('Cabeça (alto)','Head (top)','Cabeza (alto)'), mid:L('Cabeça (médio)','Head (mid)','Cabeza (medio)'), armor:L('Armadura/Casaco','Armor/Coat','Armadura/Abrigo'), cape:L('Capa','Cape','Capa'), glove:L('Luva','Gloves','Guantes'), boot:L('Bota','Boots','Botas'), acc:L('Acessório','Accessory','Accesorio') };
+const SLOTS = { weapon:L('Arma','Weapon','Arma'), hat:L('Cabeça (alto)','Head (top)','Cabeza (alto)'), mid:L('Cabeça (médio)','Head (mid)','Cabeza (medio)'), armor:L('Corpo','Body','Cuerpo'), cape:L('Capa','Cape','Capa'), glove:L('Luva','Gloves','Guantes'), boot:L('Bota','Boots','Botas'), acc:L('Acessório','Accessory','Accesorio') };
 const BASES = {
   weapon:[ {n:L('Faca','Knife','Cuchillo')}, {n:L('Espada','Sword','Espada'),cls:'sword'}, {n:L('Cajado','Staff','Bastón'),cls:'mage'}, {n:L('Arco','Bow','Arco'),cls:'archer'}, {n:L('Adaga','Dagger','Daga'),cls:'thief'}, {n:L('Maça','Mace','Maza'),cls:'acolyte'} ],
   armor:[ {n:L('Túnica','Tunic','Túnica')}, {n:L('Cota de Malha','Chain Mail','Cota de Malla')}, {n:L('Manto','Cloak','Manto')},
@@ -286,7 +286,7 @@ const BASES = {
         {n:L('Capuz de Lobo','Wolf Hood','Capucha de Lobo'),look:'wolfhood'}, {n:L('Tiara Alada','Winged Tiara','Tiara Alada'),look:'wings'}, {n:L('Coroa do Gigante','Giant Crown','Corona del Gigante'),look:'crown'} ],
 };
 const PERKS = { leech:L('Rouba 8% do dano como vida','Heals 8% of damage dealt','Roba 8% del daño como vida'),
-  focus:L('+3 PH por turno','+3 SP per turn','+3 PH por turno'), thorns:L('Devolve 15% do dano','Reflects 15% damage','Devuelve 15% del daño') };
+  focus:L('+3 Mana por turno','+3 Mana per turn','+3 maná por turno'), thorns:L('Devolve 15% do dano','Reflects 15% damage','Devuelve 15% del daño') };
 
 const ELEMENTS = {
   fire:{ n:L('Fogo','Fire','Fuego'), c:'#ff8a3a' }, ice:{ n:L('Gelo','Ice','Hielo'), c:'#8fe0ff' }, bolt:{ n:L('Raio','Lightning','Rayo'), c:'#ffe14a' },
@@ -335,10 +335,10 @@ const itemPrice = it => Math.round((8 + it.level * 3) * RARITY[it.rarity].m ** 2
 // Economia: ouro e venda
 const sellPrice = it => Math.max(1, Math.round(itemPrice(it) / 2));
 const enchantPrice = it => 60 + it.level * 8;
-const roomGold = (l, n, boss) => Math.round((6 + l * 2) * n * (boss ? 3 : 1) / 3);
-const chestGold = l => Math.round((10 + l * 3) / 3);
+const roomGold = (l, n, boss) => Math.round((6 + l * 2) * n * (boss ? 3 : 1) / 6);
+const chestGold = l => Math.round((10 + l * 3) / 6);
 const shrineGold = l => Math.round((20 + l * 6) / 3);
-const NORMAL_DROP = 0.1; // salas comuns e monstros do mapa
+const NORMAL_DROP = 0.05; // salas comuns e monstros do mapa
 
 const GUIDE = {
   sword: ['str vit', 'Aguenta muito dano e atordoa. Bom para quem quer ficar na frente; causa menos dano em grupos.', 'Takes heavy hits and stuns. A frontliner, weaker against groups.', 'Aguanta mucho daño y aturde. Va al frente; pega menos a grupos.'],
@@ -527,8 +527,8 @@ const TX = {
   welcome:['Os portais aguardam. Treine no seu mundo para crescer neste.','The portals await. Train in your world to grow in this one.','Los portales esperan. Entrena en tu mundo para crecer en este.'],
   pointsFree:['Você tem {0} pontos para distribuir.','You have {0} points to spend.','Tienes {0} puntos para repartir.'], canClass:['Escolha seu caminho na tela Herói.','Choose your path on the Hero screen.','Elige tu camino en la pantalla Héroe.'],
   str:['FOR','STR','FUE'], agi:['AGI','AGI','AGI'], vit:['VIT','VIT','VIT'], int:['INT','INT','INT'], dex:['DES','DEX','DES'], luk:['SOR','LUK','SUE'],
-  str_d:['Dano físico','Physical damage','Daño físico'], agi_d:['Esquiva e iniciativa','Dodge and initiative','Esquiva e iniciativa'], vit_d:['Vida, defesa, resistência','Health, defense, resistance','Vida, defensa, resistencia'], int_d:['Magia, cura e PH','Magic, healing, SP','Magia, cura y PH'], dex_d:['Precisão; dano de arco','Accuracy; bow damage','Precisión; daño de arco'], luk_d:['Crítico e loot','Crits and loot','Crítico y botín'],
-  hp:['Vida','HP','Vida'], sp:['PH','SP','PH'], atk:['Ataque','Attack','Ataque'], matk:['Ataque mágico','Magic attack','Ataque mágico'], def:['Defesa','Defense','Defensa'], mdef:['Defesa mágica','Magic defense','Defensa mágica'], acc:['Precisão','Accuracy','Precisión'], flee:['Esquiva','Dodge','Esquiva'], crit:['Crítico %','Crit %','Crítico %'], init:['Iniciativa','Initiative','Iniciativa'], res:['Resistência %','Resistance %','Resistencia %'],
+  str_d:['Dano físico','Physical damage','Daño físico'], agi_d:['Esquiva e iniciativa','Dodge and initiative','Esquiva e iniciativa'], vit_d:['Vida, defesa, resistência','Health, defense, resistance','Vida, defensa, resistencia'], int_d:['Magia, cura e Mana','Magic, healing, Mana','Magia, cura y maná'], dex_d:['Precisão; dano de arco','Accuracy; bow damage','Precisión; daño de arco'], luk_d:['Crítico e loot','Crits and loot','Crítico y botín'],
+  hp:['Vida','HP','Vida'], sp:['Mana','Mana','Maná'], atk:['Ataque','Attack','Ataque'], matk:['Ataque mágico','Magic attack','Ataque mágico'], def:['Defesa','Defense','Defensa'], mdef:['Defesa mágica','Magic defense','Defensa mágica'], acc:['Precisão','Accuracy','Precisión'], flee:['Esquiva','Dodge','Esquiva'], crit:['Crítico %','Crit %','Crítico %'], init:['Iniciativa','Initiative','Iniciativa'], res:['Resistência %','Resistance %','Resistencia %'],
   respec:['Redistribuir pontos','Reset points','Reiniciar puntos'], path:['Caminho','Path','Camino'], choose:['Escolher','Choose','Elegir'], sure:['Toque de novo para confirmar','Tap again to confirm','Toca otra vez para confirmar'],
   atLevel:['no nível {0}','at level {0}','en el nivel {0}'], skills:['Habilidades','Skills','Habilidades'], cd:['recarga {0}','cooldown {0}','recarga {0}'],
   equip:['Equipar','Equip','Equipar'], unequip:['Tirar','Remove','Quitar'], sell:['Vender {0}','Sell {0}','Vender {0}'], empty:['Vazio. Explore os portais.','Empty. Explore the portals.','Vacío. Explora los portales.'], needLv:['Requer nível {0}','Requires level {0}','Requiere nivel {0}'], only:['Só {0}','{0} only','Solo {0}'],
@@ -536,7 +536,7 @@ const TX = {
   enter:['Entrar','Enter','Entrar'], heroic:['Heroico','Heroic','Heroico'], rec:['Nível {0}','Level {0}','Nivel {0}'], noEnergy:['Energia insuficiente.','Not enough energy.','Energía insuficiente.'], rooms:['{0} salas','{0} rooms','{0} salas'],
   room:['Sala {0} de {1}','Room {0} of {1}','Sala {0} de {1}'], go:['Avançar','Advance','Avanzar'], flee2:['Voltar à cidade com o saque','Return to town with loot','Volver a la ciudad con el botín'], loot:['Saque ainda não garantido','Loot not yet secured','Botín aún no asegurado'],
   camp:['Um momento de calma.','A moment of calm.','Un momento de calma.'], chest:['Você encontrou um baú.','You found a chest.','Encontraste un cofre.'], open:['Abrir','Open','Abrir'],
-  shrine:['Um santuário rúnico. Escolha uma bênção.','A runic shrine. Choose a blessing.','Un santuario rúnico. Elige una bendición.'], sHeal:['Curar 40%','Heal 40%','Curar 40%'], sSp:['Restaurar PH','Restore SP','Restaurar PH'], sGold:['Arriscar: ouro, mas perde 15% de vida','Risk it: gold, but lose 15% HP','Arriesgar: oro, pero pierdes 15% de vida'],
+  shrine:['Um santuário rúnico. Escolha uma bênção.','A runic shrine. Choose a blessing.','Un santuario rúnico. Elige una bendición.'], sHeal:['Curar 40%','Heal 40%','Curar 40%'], sSp:['Restaurar Mana','Restore Mana','Restaurar Mana'], sGold:['Arriscar: ouro, mas perde 15% de vida','Risk it: gold, but lose 15% HP','Arriesgar: oro, pero pierdes 15% de vida'],
   attack:['Atacar','Attack','Atacar'], defend:['Defender','Defend','Defender'], target:['Toque num inimigo para mirar.','Tap an enemy to aim.','Toca un enemigo para apuntar.'],
   i_hit:['vai atacar','will attack','va a atacar'], i_bite:['vai causar sangramento','will cause bleeding','va a causar sangrado'], i_curse:['vai amaldiçoar','will curse','va a maldecir'], i_roar:['vai se enfurecer','will enrage','se va a enfurecer'], i_charge:['vai preparar um golpe','will wind up','va a preparar un golpe'], i_smash:['GOLPE DEVASTADOR! Interrompa ou defenda','DEVASTATING BLOW! Interrupt or defend','¡GOLPE DEVASTADOR! Interrumpe o defiende'],
   l_act:['{0} usa {1}','{0} uses {1}','{0} usa {1}'], l_dmg:['{0}: -{1}','{0}: -{1}','{0}: -{1}'], l_heal:['{0}: +{1}','{0}: +{1}','{0}: +{1}'], l_miss:['{0} esquivou','{0} dodged','{0} esquivó'], l_stun:['{0} está atordoado','{0} is stunned','{0} está aturdido'], l_int:['{0} foi interrompido!','{0} was interrupted!','¡{0} fue interrumpido!'],
@@ -573,6 +573,10 @@ const TX = {
   log_respec:['Pontos redistribuídos','Points reassigned','Puntos reasignados'],
   equipWin:['Equipamento','Equipment','Equipamiento'], accL:['Acessório esq.','Left acc.','Acc. izq.'], accR:['Acessório dir.','Right acc.','Acc. der.'],
   youGot:['Você encontrou!','You found!','¡Encontraste!'], goOn:['Continuar','Continue','Continuar'],
+  showing:['Mostrando: {0}','Showing: {0}','Mostrando: {0}'], showAll:['Mostrar tudo','Show all','Ver todo'],
+  noneHere:['Você ainda não tem item para esse espaço.','You have no item for this slot yet.','Aún no tienes objetos para este espacio.'],
+  sellTitle:['Vender equipamentos','Sell equipment','Vender equipo'], nothingSell:['Nada para vender.','Nothing to sell.','Nada que vender.'],
+  sellHint:['Para vender, visite a Brokka na vila.','To sell, visit Brokka in the village.','Para vender, visita a Brokka en la aldea.'],
   weekRule:['Contam os treinos de 30 min ou mais, um por dia, desde a semana em que o personagem nasceu.','Workouts of 30+ minutes count, one per day, from the week your character was created.','Cuentan entrenamientos de 30 min o más, uno al día, desde la semana en que nació tu personaje.'],
   thisWeek:['Esta semana','This week','Esta semana'], none:['Nenhum treino contado ainda.','No workouts counted yet.','Aún no hay entrenamientos.'], nth:['{0}º treino da semana','Workout {0} of the week','Entrenamiento {0} de la semana'],
   habits:['Hábitos de hoje','Today\'s habits','Hábitos de hoy'], habitRule:['Teto de {0} por dia e {1} por semana: a academia vem primeiro.','Cap of {0} a day and {1} a week: the gym comes first.','Máximo {0} al día y {1} a la semana: el gimnasio va primero.'], done:['feito','done','hecho'],
@@ -663,7 +667,7 @@ const OUTFIT = {
 };
 const HAIRS = [[0, 2, 6, 7], [1, 3, 4, 5]]; // masculino, feminino
 function heroSprite(look, cls, hat) {
-  return cached(['h', look.sex || 0, look.skin, look.hair, look.hairColor, cls, hat].join(), () => {
+  return cached(['h', look.sex || 0, look.mid || 0, look.skin, look.hair, look.hairColor, cls, hat].join(), () => {
     const o = OUTFIT[cls], s = Sprite(72, 80), skin = SKINS[look.skin], hair = HAIR_COLORS[look.hairColor], fem = look.sex === 1;
     if (o.cape) s.part(o.cape, P([25, 36], [47, 36], [57, 70], [50, 67], [45, 74], [36, 68], [27, 74], [22, 67], [15, 71]));
     if (o.quiver) { s.part(LEATHER, P([44, 26], [52, 30], [42, 52], [36, 48])); for (const [x, y] of [[47, 20], [51, 23], [54, 27]]) s.part('#d8d2c0', P([x, y + 6], [x + 2, y], [x + 5, y + 2])); }
@@ -707,6 +711,9 @@ function heroSprite(look, cls, hat) {
     if (look.hair === 3) s.part('#d6405a', Rr(46, 13, 4, 6));
     if (look.hair === 4) s.part('#d6405a', [Rr(22, 17, 4, 5), Rr(46, 17, 4, 5)]);
     if (look.hair === 5) s.part(hair, [P([22, 19], [27, 19], [28, 34], [21, 33]), P([45, 19], [50, 19], [51, 33], [44, 34])]);
+    if (look.mid === 1) { for (const x of [27, 39]) s.dot('#1c1c28', x, 22, 7, 1).dot('#1c1c28', x, 27, 7, 1).dot('#1c1c28', x, 22, 1, 6).dot('#1c1c28', x + 6, 22, 1, 6); s.dot('#1c1c28', 34, 24, 5, 1); }
+    if (look.mid === 2) { s.dot('#15101c', 24, 21, 24, 1).dot('#15101c', 39, 22, 7, 6); }
+    if (look.mid === 3) { s.part('#3a3550', P([26, 27], [46, 27], [43, 34], [36, 37], [29, 34])); s.dot('#58d6ff', 35, 30, 3, 3); }
     // cobertura da classe (o chapéu equipado substitui)
     if (!hat) {
       if (o.head === 'helm') { s.part(o.armor, P([22, 26], [23, 12], [30, 7], [42, 7], [49, 12], [50, 26], [45, 27], [44, 19], [28, 19], [27, 27])); s.part(GOLD, Rr(28, 17, 16, 3)); s.part(o.plume, P([34, 8], [33, 1], [46, 0], [56, 10], [46, 7], [40, 9])); }
@@ -946,7 +953,7 @@ function drawScene(g, kind, t) {
 }
 
 // MAPAS: tocar para andar. Mundo 960x640, janela 384x288.
-const WORLD = { w:960, h:640, vw:384, vh:288, cell:16, start:{ x:200, y:470 }, fightEnergy:3, respawnMin:10 };
+const WORLD = { w:960, h:640, vw:384, vh:288, cell:16, start:{ x:200, y:470 }, fightEnergy:2, respawnMin:10 };
 const MID_NPCS = [
   { id:'seer', x:196, y:300, cls:'seer', look:{ skin:1, sex:1, hair:1, hairColor:4 }, n:L('Vala, a vidente','Vala the seer','Vala, la vidente') },
   { id:'smith', x:92, y:428, cls:'smith', look:{ skin:2, sex:1, hair:2, hairColor:1 }, n:L('Brokka, a ferreira','Brokka the smith','Brokka, la herrera') },
@@ -1056,8 +1063,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
-let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:null, hair:0, hairColor:0, skin:0, lang:0 };
-let reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
+let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:0, hair:0, hairColor:0, skin:0, lang:0 };
+let slotSel = null, reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
 const tr = arr => arr[lang()];
@@ -1214,6 +1221,7 @@ function talkPanel() {
   let body = '';
   if (id === 'smith') body = `<p>${T('smith')}</p>${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
   if (id === 'elf') body = `<p>${T('elf')}</p><p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${RARITY[it.rarity].c}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
   if (id === 'vendor') body = `<p>${T('vendor')}</p><p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'seer') body = q.step === 0 ? `<p>${T('q0', esc(S.char.name))}</p>${btn('quest', T('q0b'), 'class="main"')}`
     : q.step === 1 ? `<p>${T('q1', Math.min(3, q.kills))}</p>${q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : ''}`
@@ -1249,7 +1257,7 @@ const dungeonCard = (d, i, extra = '') => `<div class="panel"><h2>${tr(d.n)}</h2
 function equipWindow() {
   const cell = (pos, col, row) => { const it = S.inv.find(i => i.uid === S.equip[pos]), key = pos === 'acc2' ? 'acc' : pos;
     const name = pos === 'acc' ? T('accL') : pos === 'acc2' ? T('accR') : tr(SLOTS[key]);
-    return `<button class="slot" style="grid-area:${row}/${col}" ${it ? `data-act="equip:${it.uid}" title="${esc(T('unequip') + ': ' + itemName(it))}"` : 'aria-disabled="true"'}><small>${name}</small>${it ? `<b style="color:${RARITY[it.rarity].c}">${tr(BASES[it.slot][it.base].n)}</b>` : '<span class="dim">—</span>'}</button>`; };
+    return `<button class="slot" style="grid-area:${row}/${col}" data-act="slot:${pos}" aria-pressed="${slotSel === pos}"><small>${name}</small>${it ? `<b style="color:${RARITY[it.rarity].c}">${tr(BASES[it.slot][it.base].n)}</b>` : '<span class="dim">—</span>'}</button>`; };
   return `<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><canvas id="doll" width="72" height="80"></canvas>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
 }
 // Abertura do baú: suspense e depois o prêmio
@@ -1275,11 +1283,11 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `${equipWindow()}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
-    ${S.inv.length ? S.inv.slice().sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
+    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    ${S.inv.length ? S.inv.filter(i => !slotSel || i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)).sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
       const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
       return `<div class="panel"><b style="color:${RARITY[it.rarity].c}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
-      <div class="row">${btn('equip:' + it.uid, on ? T('unequip') : T('equip'), why && !on ? 'disabled' : '')}${on ? '' : btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}<span class="dim">${why}</span></div></div>`; }).join('') : `<div class="panel">${T('empty')}</div>`}`;
+      <div class="row">${btn('equip:' + it.uid, on ? T('unequip') : T('equip'), why && !on ? 'disabled' : '')}<span class="dim">${why}</span></div></div>`; }).join('') : `<div class="panel">${T('empty')}</div>`}`;
   },
   altar: () => {
     const all = rewardedWorkouts(S.workouts, S.since ?? S.created, now()), wk = weekKey(now()), today = S.habits[dayKey(now())] || {};
@@ -1458,6 +1466,7 @@ function frame() {
 }
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? header() + viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]();
+  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; }
   $('#app').innerHTML = html + lootBox(); frame();
 }
 
@@ -1487,8 +1496,8 @@ function action(act) {
     const need = S.char.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     if (CLASSES[b].from === S.char.cls && lv().level >= need && confirmed()) { S.char.cls = b; log('class', CLASSES[b].n); save(); }
   } else if (a === 'buy' && S.char.gold >= 30 && S.potions < 9) { S.char.gold -= 30; S.potions++; save(); }
-  else if (a === 'equip') { const it = S.inv.find(i => i.uid === b), at = Object.keys(S.equip).find(k => S.equip[k] === b);
-    if (at) delete S.equip[at]; else { S.equip[it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot] = b; log('equip', itemName(it)); } save(); }
+  else if (a === 'equip') { const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
+    if (at) delete S.equip[at]; else { S.equip[pick || (it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot)] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
   else if (a === 'habit' && !testMode) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
@@ -1497,6 +1506,7 @@ function action(act) {
   else if (a === 'target') selected = +b;
   else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { drop('chest'); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: run.items[run.items.length - 1] }; roomCleared(); }
   else if (a === 'okloot') reveal = null;
+  else if (a === 'slot') slotSel = slotSel === b ? null : b;
   else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { const u = run.unit; if (b === 'heal') u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * 0.4)); else if (b === 'sp') u.sp = u.maxSp; else { u.hp = Math.max(1, Math.round(u.hp - u.maxHp * 0.15)); run.gold += shrineGold(run.d.level); } roomCleared(); }
   else if (a === 'retreat') finish('retreat');
   else if (a === 'leave') { run = null; screen = 'town'; msg = ''; mp.talk = null; }

@@ -20,13 +20,13 @@ const CLASSES = {
              SK('aid', L('Primeiros Socorros','First Aid','Primeros Auxilios'), {cost:12, kind:'heal', tg:'self', pow:0.9, cd:2}) ] },
 
   sword: { from:'novice', n:L('Espadachim','Swordsman','Espadachín'), color:'#c0392b', hp:50, main:'str',
-    d:L('Resistente. Ganha PH ao apanhar.','Tough. Gains SP when hit.','Resistente. Gana PH al recibir daño.'),
+    d:L('Resistente. Ganha Mana ao apanhar.','Tough. Gains Mana when hit.','Resistente. Gana maná al recibir daño.'),
     skills:[ SK('cleave', L('Corte Amplo','Cleave','Tajo Amplio'), {cost:12, tg:'all', pow:0.95}),
              SK('shieldbash', L('Golpe de Escudo','Shield Bash','Golpe de Escudo'), {cost:10, pow:1.0, interrupt:true, st:['stun',1,0.45], cd:2}),
              SK('guardstance', L('Muralha','Bulwark','Muralla'), {cost:10, kind:'buff', tg:'self', st:['shield',3,1,0.3], taunt:true, cd:3}),
              SK('runeblade', L('Lâmina Rúnica','Rune Blade','Hoja Rúnica'), {cost:18, pow:2.3, elem:'holy', cd:2}) ] },
   mage: { from:'novice', n:L('Mago','Mage','Mago'), color:'#5b4bc4', hp:35, main:'int',
-    d:L('Elementos e área. Defender recupera muito PH.','Elements and area damage. Defending restores lots of SP.','Elementos y área. Defender recupera mucho PH.'),
+    d:L('Elementos e área. Defender recupera muito Mana.','Elements and area damage. Defending restores lots of Mana.','Elementos y área. Defender recupera mucho maná.'),
     skills:[ SK('fireball', L('Bola de Fogo','Fireball','Bola de Fuego'), {cost:12, kind:'mag', pow:2.1, elem:'fire', st:['burn',2,0.5]}),
              SK('frost', L('Lança de Gelo','Ice Lance','Lanza de Hielo'), {cost:11, kind:'mag', pow:1.4, elem:'ice', interrupt:true, st:['stun',1,0.3], cd:1}),
              SK('storm', L('Tempestade','Storm','Tormenta'), {cost:20, kind:'mag', tg:'all', pow:1.45, elem:'bolt', cd:2}),
@@ -38,7 +38,7 @@ const CLASSES = {
              SK('rain', L('Chuva de Flechas','Arrow Rain','Lluvia de Flechas'), {cost:15, tg:'all', pow:0.95, cd:1}),
              SK('pin', L('Flecha Certeira','Pinning Arrow','Flecha Certera'), {cost:12, pow:1.5, sure:true, interrupt:true, cd:2}) ] },
   thief: { from:'novice', n:L('Gatuno','Thief','Ladrón'), color:'#7f8c8d', hp:30, main:'agi',
-    d:L('Esquiva e críticos. Ganha PH ao esquivar.','Dodge and crits. Gains SP when dodging.','Esquiva y críticos. Gana PH al esquivar.'),
+    d:L('Esquiva e críticos. Ganha Mana ao esquivar.','Dodge and crits. Gains Mana when dodging.','Esquiva y críticos. Gana maná al esquivar.'),
     skills:[ SK('venom', L('Lâmina Venenosa','Venom Blade','Hoja Venenosa'), {cost:9, pow:1.2, st:['poison',3,0.9]}),
              SK('ambush', L('Emboscada','Ambush','Emboscada'), {cost:12, pow:1.7, crit:35}),
              SK('smoke', L('Cortina de Fumaça','Smoke Screen','Cortina de Humo'), {cost:10, kind:'buff', tg:'self', st:['evade',2,1,35], cd:3}),
@@ -105,19 +105,19 @@ const MONSTERS = {
   giant: M(L('Hrimgar, Gigante do Gelo','Hrimgar, Frost Giant','Hrimgar, Gigante de Hielo'), 'giant', ['#a9d8f5','#2f5f8f'], {hp:4.2, atk:1.3, weak:'fire', resist:'ice', boss:true, moves:['hit','charge','roar','hit','charge']}),
 };
 const DUNGEONS = [
-  { id:'roots', n:L('Clareira das Raízes','Root Glade','Claro de las Raíces'), realm:'Midgard', level:1, energy:15, bg:'forest',
+  { id:'roots', n:L('Clareira das Raízes','Root Glade','Claro de las Raíces'), realm:'Midgard', level:1, energy:10, bg:'forest',
     d:L('Curta. A seiva de Yggdrasil ganhou vida.','Short. Yggdrasil sap has come alive.','Corta. La savia de Yggdrasil cobró vida.'),
     rooms:[['slime'],['wolf','slime'],'chest',['alpha']] },
-  { id:'gnaw', n:L('Gruta da Raiz Roída','Gnawed Root Cave','Gruta de la Raíz Roída'), realm:'Midgard', level:4, energy:20, bg:'cave',
+  { id:'gnaw', n:L('Gruta da Raiz Roída','Gnawed Root Cave','Gruta de la Raíz Roída'), realm:'Midgard', level:4, energy:11, bg:'cave',
     d:L('Média. Algo está devorando as raízes de Yggdrasil.','Medium. Something is devouring the roots of Yggdrasil.','Media. Algo devora las raíces de Yggdrasil.'),
     rooms:[['worm'],['raven','slime'],'chest',['worm'],'shrine',['gnawer']] },
-  { id:'barrow', n:L('Túmulos de Draugr','Draugr Barrows','Túmulos Draugr'), realm:'Helheim', level:8, energy:25, bg:'crypt',
+  { id:'barrow', n:L('Túmulos de Draugr','Draugr Barrows','Túmulos Draugr'), realm:'Helheim', level:8, energy:12, bg:'crypt',
     d:L('Média. Os mortos não aceitam visitas.','Medium. The dead refuse visitors.','Media. Los muertos no aceptan visitas.'),
     rooms:[['draugr','raven'],'shrine',['draugr','wight'],'chest',['troll'],'shrine',['jarl']] },
-  { id:'thorns', n:L('Bosque dos Espinhos','Thornwood','Bosque de las Espinas'), realm:'Alfheim', level:13, energy:30, bg:'alf',
+  { id:'thorns', n:L('Bosque dos Espinhos','Thornwood','Bosque de las Espinas'), realm:'Alfheim', level:13, energy:13, bg:'alf',
     d:L('Média. A floresta dos elfos está sendo estrangulada.','Medium. The elven forest is being strangled.','Media. El bosque de los elfos está siendo estrangulado.'),
     rooms:[['wisp','thorn'],'shrine',['darkelf','wisp'],'chest',['stag','thorn'],'shrine',['thornking']] },
-  { id:'pass', n:L('Passo de Jotunheim','Jotunheim Pass','Paso de Jotunheim'), realm:'Jotunheim', level:18, energy:40, bg:'snow',
+  { id:'pass', n:L('Passo de Jotunheim','Jotunheim Pass','Paso de Jotunheim'), realm:'Jotunheim', level:18, energy:13, bg:'snow',
     d:L('Longa. Um gigante guarda a Runa Partida.','Long. A giant guards the Broken Rune.','Larga. Un gigante guarda la Runa Rota.'),
     rooms:[['frost','frost'],'shrine',['troll','raven'],'chest',['frost','wight'],'shrine',['troll','troll'],'chest','shrine',['giant']] },
 ];
@@ -127,7 +127,7 @@ const RARITY = [
   { n:L('Raro','Rare','Raro'), c:'#5aa9ff', m:1.45 }, { n:L('Épico','Epic','Épico'), c:'#c07bff', m:1.75 },
   { n:L('Lendário','Legendary','Legendario'), c:'#ffb13d', m:2.1 }, { n:L('Mítico','Mythic','Mítico'), c:'#ff5d73', m:2.5 },
 ];
-const SLOTS = { weapon:L('Arma','Weapon','Arma'), hat:L('Cabeça (alto)','Head (top)','Cabeza (alto)'), mid:L('Cabeça (médio)','Head (mid)','Cabeza (medio)'), armor:L('Armadura/Casaco','Armor/Coat','Armadura/Abrigo'), cape:L('Capa','Cape','Capa'), glove:L('Luva','Gloves','Guantes'), boot:L('Bota','Boots','Botas'), acc:L('Acessório','Accessory','Accesorio') };
+const SLOTS = { weapon:L('Arma','Weapon','Arma'), hat:L('Cabeça (alto)','Head (top)','Cabeza (alto)'), mid:L('Cabeça (médio)','Head (mid)','Cabeza (medio)'), armor:L('Corpo','Body','Cuerpo'), cape:L('Capa','Cape','Capa'), glove:L('Luva','Gloves','Guantes'), boot:L('Bota','Boots','Botas'), acc:L('Acessório','Accessory','Accesorio') };
 const BASES = {
   weapon:[ {n:L('Faca','Knife','Cuchillo')}, {n:L('Espada','Sword','Espada'),cls:'sword'}, {n:L('Cajado','Staff','Bastón'),cls:'mage'}, {n:L('Arco','Bow','Arco'),cls:'archer'}, {n:L('Adaga','Dagger','Daga'),cls:'thief'}, {n:L('Maça','Mace','Maza'),cls:'acolyte'} ],
   armor:[ {n:L('Túnica','Tunic','Túnica')}, {n:L('Cota de Malha','Chain Mail','Cota de Malla')}, {n:L('Manto','Cloak','Manto')},
@@ -143,7 +143,7 @@ const BASES = {
         {n:L('Capuz de Lobo','Wolf Hood','Capucha de Lobo'),look:'wolfhood'}, {n:L('Tiara Alada','Winged Tiara','Tiara Alada'),look:'wings'}, {n:L('Coroa do Gigante','Giant Crown','Corona del Gigante'),look:'crown'} ],
 };
 const PERKS = { leech:L('Rouba 8% do dano como vida','Heals 8% of damage dealt','Roba 8% del daño como vida'),
-  focus:L('+3 PH por turno','+3 SP per turn','+3 PH por turno'), thorns:L('Devolve 15% do dano','Reflects 15% damage','Devuelve 15% del daño') };
+  focus:L('+3 Mana por turno','+3 Mana per turn','+3 maná por turno'), thorns:L('Devolve 15% do dano','Reflects 15% damage','Devuelve 15% del daño') };
 
 const ELEMENTS = {
   fire:{ n:L('Fogo','Fire','Fuego'), c:'#ff8a3a' }, ice:{ n:L('Gelo','Ice','Hielo'), c:'#8fe0ff' }, bolt:{ n:L('Raio','Lightning','Rayo'), c:'#ffe14a' },
@@ -192,10 +192,10 @@ const itemPrice = it => Math.round((8 + it.level * 3) * RARITY[it.rarity].m ** 2
 // Economia: ouro e venda
 const sellPrice = it => Math.max(1, Math.round(itemPrice(it) / 2));
 const enchantPrice = it => 60 + it.level * 8;
-const roomGold = (l, n, boss) => Math.round((6 + l * 2) * n * (boss ? 3 : 1) / 3);
-const chestGold = l => Math.round((10 + l * 3) / 3);
+const roomGold = (l, n, boss) => Math.round((6 + l * 2) * n * (boss ? 3 : 1) / 6);
+const chestGold = l => Math.round((10 + l * 3) / 6);
 const shrineGold = l => Math.round((20 + l * 6) / 3);
-const NORMAL_DROP = 0.1; // salas comuns e monstros do mapa
+const NORMAL_DROP = 0.05; // salas comuns e monstros do mapa
 
 const GUIDE = {
   sword: ['str vit', 'Aguenta muito dano e atordoa. Bom para quem quer ficar na frente; causa menos dano em grupos.', 'Takes heavy hits and stuns. A frontliner, weaker against groups.', 'Aguanta mucho daño y aturde. Va al frente; pega menos a grupos.'],
