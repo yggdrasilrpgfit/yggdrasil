@@ -89,7 +89,7 @@ function viewCreate() {
 function header() {
   const l = lv();
   return `${testMode ? `<div class="test">${T('testBar')} ${btn('testLv', T('testLv'))} ${btn('testOff', T('testOff'))}</div>` : ''}
-  <div class="panel"><div class="row"><b class="gold grow">${esc(S.char.name)} · ${tr(CLASSES[S.char.cls].n)} · ${T('level')} ${l.level}</b><span>⚡${testMode ? '∞' : Math.floor(energy()) + '/' + RULES.energyMax}</span><span>🪙${S.char.gold}</span></div>
+  <div class="panel hero-header"><div class="row"><b class="gold grow">${esc(S.char.name)} · ${tr(CLASSES[S.char.cls].n)} · ${T('level')} ${l.level}</b><span>⚡${testMode ? '∞' : Math.floor(energy()) + '/' + RULES.energyMax}</span><span>🪙${S.char.gold}</span></div>
   ${bar(l.into, l.need)}<div class="dim">${T('xp')} ${l.into}/${l.need}</div></div>`;
 }
 const nav = () => ['bag','hero'].includes(screen) ? `<nav class="character-tabs" aria-label="Navegação principal">${[['town','← ' + T('town')],['bag',T('equipWin')],['hero',T('hero')]].map(([key,label]) => btn('go:' + key, label, screen === key ? 'class="selected-tab" aria-current="page"' : '')).join('')}</nav>` : '';
