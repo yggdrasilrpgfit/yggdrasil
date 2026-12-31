@@ -4,7 +4,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:0, hair:0, hairColor:0, skin:0, lang:0 };
-let habitPending = false, slotSel = null, reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
+let dialogueStart = 0, dialogueRevealed = false;
+  let habitPending = false, slotSel = null, reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
 const tr = arr => arr[lang()];
@@ -166,14 +167,18 @@ function talkPanel() {
   if (type === 'place') { const p = region().places.find(q => q.id === id), i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${T(p.id)}</p>`)}${x}`; }
   const n = region().npcs.find(p => p.id === id), q = quest();
   let body = '';
-  if (id === 'smith') body = `<p>${T('smith')}</p>${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
-  if (id === 'elf') body = `<p>${T('elf')}</p><p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
+  if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
-  if (id === 'vendor') body = `<p>${T('vendor')}</p><p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'vendor') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'seer') body = q.step === 0 ? `<p>${T('q0', esc(S.char.name))}</p>${btn('quest', T('q0b'), 'class="main"')}`
     : q.step === 1 ? `<p>${T('q1', Math.min(3, q.kills))}</p>${q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : ''}`
     : q.step === 2 ? `<p>${T('q2')}</p>${S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : ''}` : `<p>${T(q.step === 3 ? 'q4' : 'q4')}</p>`;
-  return `<div class="panel"><h3>${tr(n.n)}</h3>${body}${x}</div>`;
+  const first = id === 'smith' ? T('smith') : id === 'elf' ? T('elf') : id === 'vendor' ? T('vendor') : id === 'seer' ? (q.step === 0 ? T('q0', esc(S.char.name)) : q.step === 1 ? T('q1', Math.min(3,q.kills)) : q.step === 2 ? T('q2') : T('q4')) : '';
+    return `<section class="dialogue-box" role="dialog" aria-label="${esc(tr(n.n))}">
+      <div class="dialogue-head"><canvas id="dialogue-portrait" width="72" height="80" aria-hidden="true"></canvas><div class="dialogue-copy"><h3>${esc(tr(n.n))}</h3><p class="dialogue-text" data-full="${esc(first)}" aria-live="polite"></p><button type="button" data-act="dialogueNext" class="dialogue-next">${dialogueRevealed ? '▼' : '▶'} ${['Continuar','Continue','Continuar'][lang()]}</button></div></div>
+      <div class="dialogue-actions" ${dialogueRevealed ? '' : 'hidden'}>${body}${x}</div>
+    </section>`;
 }
 function enchantPanel() {
   const w = gear().find(i => i.slot === 'weapon');
@@ -215,7 +220,7 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}</div>${talkPanel()}`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -396,6 +401,16 @@ function frame() {
   const dl = $('#doll'); if (dl) { const g = dl.getContext('2d'), h = gear().find(i => i.slot === 'hat'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
   for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
+    const portrait = $('#dialogue-portrait'); if (portrait && mp.talk && mp.talk[0] === 'npc') {
+      const n = region().npcs.find(n => n.id === mp.talk[1]);
+      if (n) { const g = portrait.getContext('2d'); g.clearRect(0,0,72,80); drawHero(g,36,77,n.look,n.cls,null); }
+    }
+    const text = $('.dialogue-text'); if (text) {
+      const full = text.dataset.full || '';
+      const length = dialogueRevealed ? full.length : Math.min(full.length, Math.floor((now()-dialogueStart)/28));
+      if (text.textContent !== full.slice(0,length)) text.textContent = full.slice(0,length);
+      if (length === full.length && !dialogueRevealed) { dialogueRevealed = true; const actions = $('.dialogue-actions'); if (actions) actions.hidden = false; }
+    }
   const mm = $('#minimap'); if (mm) {
     const g = mm.getContext('2d'), R = region(), sx = mm.width / WORLD.w, sy = mm.height / WORLD.h;
     g.clearRect(0,0,mm.width,mm.height); g.fillStyle = S.region === 'alfheim' ? '#28565a' : '#34572e'; g.fillRect(0,0,mm.width,mm.height);
@@ -449,6 +464,7 @@ function action(act) {
     if (!draft.name.trim()) { msg = T('needName'); return; }
     draft.name = draft.name.trim(); msg = ''; S = newState(false); resetMap(); log('born'); screen = 'town'; save();
   } else if (a === 'closeTalk') mp.talk = null;
+    else if (a === 'dialogueNext') { dialogueRevealed = true; }
   else if (a === 'wild') fightWild(b);
   else if (a === 'quest') { turnIn(); save(); }
   else if (a === 'forge') { const w = wares().find(x => x.slot === b); if (S.char.gold >= w.price) { S.char.gold -= w.price; const it = Object.assign({}, w.it, { uid: now().toString(36) + Math.random().toString(36).slice(2, 6) }); S.inv.push(it); log('item', itemName(it)); msg = T('bought'); save(); } }
