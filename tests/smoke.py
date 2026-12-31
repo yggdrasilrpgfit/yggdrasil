@@ -9,7 +9,7 @@ async def main():
         await pg.goto((root/"docs/index.html").as_uri())
         await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name", "Teste <b>"); await pg.screenshot(path="/tmp/s1.png")
         await pg.click('[data-act="sex:0"]'); await pg.click('[data-act="create"]'); await pg.screenshot(path="/tmp/s2.png")
-        for s in ["altar","hero","bag","chron","conf","portal"]:
+        for s in ["altar","hero","chron","conf","portal"]:
             await pg.click(f'[data-act="go:{s}"]')
         await pg.click('[data-act="go:conf"]'); await pg.click('[data-act="testOn"]')
         for _ in range(4): await pg.click('[data-act="testLv"]')
@@ -25,7 +25,7 @@ async def main():
                     await pg.click(sel); break
             await pg.wait_for_timeout(250 if i % 4 else 1000)
         await pg.screenshot(path="/tmp/s5.png", full_page=True)
-        await pg.click('[data-act="leave"]'); await pg.click('[data-act="go:bag"]'); await pg.screenshot(path="/tmp/s6.png")
+        await pg.click('[data-act="leave"]'); await pg.keyboard.press("Alt+KeyQ"); await pg.screenshot(path="/tmp/s6.png")
         await pg.click('[data-act="testOff"]')
         await pg.click('[data-act="go:altar"]')
         t = datetime.datetime.now(); f = "%d %b %Y, %H:%M"

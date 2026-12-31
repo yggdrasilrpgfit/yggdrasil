@@ -25,7 +25,7 @@ async def main():
         for _ in range(20): await pg.click('[data-act="attr:str"]')
         for _ in range(15): await pg.click('[data-act="attr:vit"]')
         await pg.click('[data-act="go:town"]'); await tap(92,400)
-        await pg.click('[data-act="forge:weapon"]'); await pg.click('[data-act="go:bag"]'); await pg.click('[data-act^="equip:"]')
+        await pg.click('[data-act="forge:weapon"]'); await pg.keyboard.press("Alt+KeyQ"); await pg.click('[data-act^="equip:"]')
         await pg.click('[data-act="go:town"]'); await tap(92,400)
         await pg.click('[data-act="enchant:fire"]'); await pg.click('[data-act="enchant:fire"]')
         print("aviso:", await pg.inner_text(".toast") if await pg.locator(".toast").count() else await pg.locator("h3").all_inner_texts())

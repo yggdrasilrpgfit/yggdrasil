@@ -89,7 +89,7 @@ function header() {
   <div class="panel"><div class="row"><b class="gold grow">${esc(S.char.name)} · ${tr(CLASSES[S.char.cls].n)} · ${T('level')} ${l.level}</b><span>⚡${Math.floor(energy())}/${RULES.energyMax}</span><span>🪙${S.char.gold}</span></div>
   ${bar(l.into, l.need)}<div class="dim">${T('xp')} ${l.into}/${l.need}</div></div>`;
 }
-const nav = () => `<nav>${['town','portal','hero','bag','altar','chron','conf'].map(s => btn('go:' + s, T(s), screen === s ? 'class="on"' : '')).join('')}</nav>`;
+const nav = () => `<nav>${['town','portal','hero','altar','chron','conf'].map(s => btn('go:' + s, T(s), screen === s ? 'class="on"' : '')).join('')}</nav>`;
 
 /* ---------- Mapa ---------- */
 const mp = { x:WORLD.start.x, y:WORLD.start.y, path:[], goal:null, talk:null, last:0 };
@@ -101,6 +101,7 @@ function resetMap() { const at = region().start; mp.x = at.x; mp.y = at.y; mp.pa
 function camera() { return { x: Math.round(Math.max(0, Math.min(WORLD.w - WORLD.vw, mp.x - WORLD.vw / 2))), y: Math.round(Math.max(0, Math.min(WORLD.h - WORLD.vh, mp.y - WORLD.vh / 2 - 20))) }; }
 function tapMap(wx, wy) {
   const npc = region().npcs.find(n => Math.abs(n.x - wx) < 28 && wy > n.y - 66 && wy < n.y + 12);
+  if (!npc && Math.abs(mp.x - wx) < 28 && wy > mp.y - 66 && wy < mp.y + 12) { mp.path = []; mp.goal = null; mp.talk = null; msg = ''; screen = 'bag'; slotSel = null; scrollTo(0, 0); render(); return; }
   const mob = !npc && region().spawns.find(s => alive(s) && Math.abs(s.x - wx) < 34 && wy > s.y - 66 && wy < s.y + 14);
   const place = !npc && !mob && region().places.find(p => wx > p.hit[0] && wx < p.hit[2] && wy > p.hit[1] && wy < p.hit[3]);
   const t = npc ? { x:npc.x + 36, y:npc.y + 6 } : mob ? { x:mob.x - 30, y:mob.y + 4 } : place ? { x:place.x, y:place.y } : { x:wx, y:wy };
@@ -152,7 +153,7 @@ function wares() {
     const it = makeItem(l, 0, slot, rnd, base); return { slot, it, price: itemPrice(it) * 3 }; });
 }
 function talkPanel() {
-  if (!mp.talk) return `<p class="dim">${T('tap')}</p>`;
+  if (!mp.talk) return `<p class="dim">${T('tap')}<br>${T('tapSelf')}</p>`;
   const [type, id] = mp.talk, x = btn('closeTalk', T('close'));
   if (type === 'mob') { const s = region().spawns.find(m => m.id === id);
     return `<div class="panel"><h3>${T('wild')} · ${T('level')} ${s.lv}</h3>${[...new Set(s.foes)].map(k => `<p>${tr(MONSTERS[k].n)}<br><span class="dim">${weakText(MONSTERS[k])}</span></p>`).join('')}<div class="row">${btn('wild:' + id, T('fight', WORLD.fightEnergy), `class="main" ${energy() < WORLD.fightEnergy ? 'disabled' : ''}`)}${x}</div></div>`; }
@@ -367,7 +368,7 @@ function viewRun() {
   const u = run.unit, r = run.d.rooms[run.room];
   const status = `<div class="panel"><div class="row"><b class="grow">${esc(u.name)}</b><span class="dim">${statusText(u)}</span></div>${bar(u.hp, u.maxHp, 'hp')}<div class="dim">${T('hp')} ${u.hp}/${u.maxHp}</div>${bar(u.sp, u.maxSp, 'sp')}<div class="dim">${T('sp')} ${u.sp}/${u.maxSp}</div></div>`;
   const head = `<div class="row"><h2 class="grow">${tr(run.d.n)}</h2><span class="dim">${T('room', run.room + 1, run.d.rooms.length)}</span></div>${scene(run.d.bg)}`;
-  if (battle) return `${head}<div class="panel">${battle.foes.map((f, i) => f.hp > 0 ? `<button data-act="target:${i}" class="${i === selected ? 'on' : ''}"><div class="row"><b class="grow">${tr(f.name)}</b><span class="dim">${f.hp}/${f.maxHp} ${statusText(f)}</span></div>${bar(f.hp, f.maxHp, 'hp')}<div class="dim">${weakText(f)}</div><div class="${f.intent === 'smash' ? 'gold' : 'dim'}">${T('i_' + f.intent)}</div></button>` : '').join('')}</div>
+  if (battle) return `${head.replace(scene(run.d.bg), '')}<div class="stage">${scene(run.d.bg)}<div class="mini"><span>${T('hp')} ${u.hp}/${u.maxHp}</span>${bar(u.hp, u.maxHp, 'hp')}<span>${T('sp')} ${u.sp}/${u.maxSp}</span>${bar(u.sp, u.maxSp, 'sp')}</div></div><div class="panel">${battle.foes.map((f, i) => f.hp > 0 ? `<button data-act="target:${i}" class="${i === selected ? 'on' : ''}"><div class="row"><b class="grow">${tr(f.name)}</b><span class="dim">${f.hp}/${f.maxHp} ${statusText(f)}</span></div>${bar(f.hp, f.maxHp, 'hp')}<div class="dim">${weakText(f)}</div><div class="${f.intent === 'smash' ? 'gold' : 'dim'}">${T('i_' + f.intent)}</div></button>` : '').join('')}</div>
     ${status}<div class="acts">${btn('attack', T('attack') + (u.elem ? '<span class="dim">' + elemTag(u.elem) + '</span>' : ''))}${btn('defend', T('defend'))}${u.skills.map(s => btn('skill:' + s.id, `${tr(s.n)}<span class="dim">${u.cds[s.id] > 0 ? T('cd', u.cds[s.id]) : T('sp') + ' ' + s.cost}${s.kind === 'phys' || s.kind === 'mag' ? (s.elem || u.elem ? ' · ' + elemTag(s.elem || u.elem) : '') : ''}</span>`, `data-tip="${s.id}"` + (battle.canUse(u, s) ? '' : ' aria-disabled="true"'))).join('')}${btn('potion', T('potion') + ' (' + S.potions + ')', S.potions ? '' : 'disabled')}</div>
     <div class="panel log">${logLines.slice(0, 12).map(l => `<div>${l}</div>`).join('')}</div>`;
   const body = r === 'chest' ? `<p>${T('chest')}</p>${btn('chest', T('open'), 'class="main"')}`
