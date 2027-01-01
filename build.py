@@ -3,7 +3,7 @@
 import pathlib
 root = pathlib.Path(__file__).parent
 read = lambda f: (root / "src" / f).read_text(encoding="utf-8")
-js = "\n".join(read(f) for f in ["rules.js", "data.js", "combat.js", "i18n.js", "art.js", 'map.js', 'quests.js', "app.js"])
+js = "\n".join(read(f) for f in ["rules.js", "data.js", "combat.js", "i18n.js", "art.js", 'map.js', 'quests.js', 'party.js', "app.js"])
 page = (f'<title>Yggdrasil RPG</title>\n<style>\n{read("style.css")}</style>\n'
         f'<main id="app"></main>\n<script>\n(() => {{\n"use strict";\n{js}\n}})();\n</script>\n')
 (root / "docs").mkdir(exist_ok=True)
