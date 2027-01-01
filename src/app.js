@@ -96,7 +96,6 @@ const nav = () => ['bag','hero'].includes(screen) ? `<nav class="character-tabs"
 
 /* ---------- Mapa ---------- */
 const mp = { x:WORLD.start.x, y:WORLD.start.y, path:[], goal:null, talk:null, last:0 };
-const grounds = new Map();
 const alive = s => now() - ((S.mapKills || {})[s.id] || 0) > WORLD.respawnMin * 60000;
 const quest = () => S.quest || { step:0, kills:0 };
 const questReady = () => { const q = quest(); return q.step === 0 || (q.step === 1 && q.kills >= 3) || (q.step === 2 && S.cleared.gnaw); };
@@ -121,7 +120,8 @@ function travelRealm(destination) {
 }
 function arrive() {
   const g = mp.goal; mp.goal = null; if (!g) return;
-  if (g[0] === 'place' && g[1] === 'portal') { travelRealm('alfheim'); } else if (g[0] === 'place' && g[1] === 'returnPortal') { travelRealm('midgard'); } else mp.talk = g;
+  const p = g[0] === 'place' && region().places.find(q => q.id === g[1]);
+  if (p && p.to) travelRealm(p.to); else mp.talk = g;
   render();
 }
 function walk(dt) {
@@ -140,26 +140,28 @@ function hiRes(cv) {
 }
 function drawMap(cv, t) {
   walk(Math.min(0.1, (t - (mp.last || t)) / 1000)); mp.last = t;
-  const R = region(); let ground = grounds.get(R);
-  if (!ground) { ground = document.createElement('canvas'); ground.width = WORLD.w; ground.height = WORLD.h; R.paint(ground.getContext('2d')); grounds.set(R, ground); }
-  const g = hiRes(cv), c = camera();
-  g.save(); g.translate(-c.x, -c.y); g.drawImage(ground, 0, 0);
+  const R = region(), g = hiRes(cv), c = camera();
+  const seen = (o, m = 130) => o.x > c.x - m && o.x < c.x + WORLD.vw + m && o.y > c.y - m && o.y < c.y + WORLD.vh + m;
+  g.save(); g.translate(-c.x, -c.y); drawGround(g, R, c);
   if (mp.tap && t - mp.tap.t < 500) { g.strokeStyle = '#ffd45c'; g.lineWidth = 2; g.beginPath(); g.ellipse(mp.tap.x, mp.tap.y, 4 + (t - mp.tap.t) / 50, 3 + (t - mp.tap.t) / 80, 0, 0, 7); g.stroke(); }
-  const list = R.decor.map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
+  const list = decorNear(R, c).map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
   const tags = [], label = (...a) => tags.push(a), paint = (text, x, y, color) => { g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
   particles(g, c, t);
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
   for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
-  for (const s of R.spawns) if (alive(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
+  for (const s of R.spawns) if (alive(s) && seen(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
     s.foes.slice().reverse().forEach((k, i) => { const m = monsterSprite(k), x = s.x + (s.foes.length - 1 - i) * 30; shadow(g, x, s.y, m.w / 3); m.draw(g, x - m.w * 0.4, s.y - m.h * 0.8 + bob, 0.8); });
     label(T('level') + ' ' + s.lv, s.x + 6, s.y + 12, s.lv > lv().level + 2 ? '#ff7a8a' : '#fff'); } });
   const hat = gear().find(i => i.slot === 'hat'), step = mp.path.length ? Math.abs(Math.sin(t / 90)) * 3 : 0;
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  for (const p of R.places) if ((p.to || p.dungeon) && seen(p)) label(placeName(p), p.x, Math.min(p.base, Math.max(p.hit[1] - 2, c.y + 32)), p.to ? '#c8b4ff' : '#ffd45c');
   playerBars(g, Math.round(mp.x), Math.round(mp.y));
   tags.forEach(a => paint(...a));
   g.restore();
+  paint(tr(R.zone(mp.x, mp.y).n), WORLD.vw / 2, 16, '#fff3c4');
 }
+const placeName = p => p.to ? tr(REGIONS[p.to].n) : tr(DUNGEONS.find(d => d.id === p.dungeon).n);
 function wares() {
   const l = lv().level, base = myBase();
   return ['weapon', 'armor', 'hat'].map((slot, i) => { let s = l * 31 + i * 7 + 1; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -170,7 +172,7 @@ function talkPanel() {
   const [type, id] = mp.talk, x = btn('closeTalk', T('close'));
   if (type === 'quest') return questPanel(id);
   if (type === 'mob') return '';
-  if (type === 'place') { const p = region().places.find(q => q.id === id), i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${T(p.id)}</p>`)}${partyInvite(i)}${x}`; }
+  if (type === 'place') { const p = region().places.find(q => q.id === id), i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${p.text ? tr(p.text) : T(p.id)}</p>`)}${partyInvite(i)}${x}`; }
   const n = region().npcs.find(p => p.id === id), q = quest();
   let body = '';
   if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
@@ -423,12 +425,11 @@ function frame() {
     }
   const mm = $('#minimap'); if (mm) {
     const g = mm.getContext('2d'), R = region(), sx = mm.width / WORLD.w, sy = mm.height / WORLD.h;
-    g.clearRect(0,0,mm.width,mm.height); g.fillStyle = S.region === 'alfheim' ? '#28565a' : '#34572e'; g.fillRect(0,0,mm.width,mm.height);
-    g.strokeStyle = '#b6a47c'; g.lineWidth = 2; g.beginPath();
-    ROADS[S.region === 'alfheim' ? 'alfheim' : 'midgard'].forEach((pt,i) => i ? g.lineTo(pt[0]*sx,pt[1]*sy) : g.moveTo(pt[0]*sx,pt[1]*sy)); g.stroke();
+    g.clearRect(0,0,mm.width,mm.height); g.drawImage(miniGround(R, mm.width, mm.height), 0, 0);
     const mark = (x,y,color) => {g.fillStyle=color;g.fillRect(x*sx-2,y*sy-2,4,4);};
     R.npcs.forEach(n=>mark(n.x,n.y,'#f9d26c'));
-    R.places.forEach(n=>mark(n.x,n.y,'#b795ff'));
+    R.places.forEach(n=>mark(n.x,n.y,n.to?'#b795ff':'#ff7a5c'));
+    const cam = camera(); g.strokeStyle = '#ffffffaa'; g.lineWidth = 1; g.strokeRect(cam.x*sx, cam.y*sy, WORLD.vw*sx, WORLD.vh*sy);
     mark(mp.x,mp.y,'#ffffff');
   }
   const cv = $('#cv'), t = now();

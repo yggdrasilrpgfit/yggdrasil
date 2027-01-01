@@ -7,10 +7,16 @@ function nearestFree(x, y) {
   }
   return R.start;
 }
-function savedPos() { const p = S && S.pos && S.pos[regionId()]; return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? nearestFree(p.x, p.y) : region().start; }
+function migratePos() {
+  if (!S || S.mapV === 2) return;
+  for (const p of Object.values(S.pos || {})) { p.x += OLD.x; p.y += OLD.y; }
+  S.mapV = 2;
+}
+function savedPos() { migratePos(); const p = S && S.pos && S.pos[regionId()]; return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? nearestFree(p.x, p.y) : region().start; }
 let posKey = '';
 function savePos() {
   if (!S || testMode) return;
+  migratePos();
   const x = Math.round(mp.x), y = Math.round(mp.y), key = regionId() + x + ',' + y;
   if (key === posKey) return;
   posKey = key; (S.pos || (S.pos = {}))[regionId()] = { x, y }; save();

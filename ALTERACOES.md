@@ -28,3 +28,17 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Posição salva por reino; itens da Sigrun viraram equipamentos de Cabeça (alto); poções usáveis na mochila; botão de mochila no mapa; baú não desloca; PWA ligado pelo build.py.
 - Parte 2: mochila em grade com ícones, filtros, ordenação, dica e comparação.
 - Pendente: cinco dungeons acessíveis, entrada de dungeon dentro do mapa, ritmo das animações.
+
+## v0.9.3 (mapas 4320×2880)
+- Quatro reinos andáveis (Midgard, Alfheim, Helheim, Jotunheim), 4320×2880, cada um com 8 regiões com terreno, cenário e nome próprios.
+- As 5 dungeons têm entrada no mapa (isto cobre a antiga "parte 3" da v0.9). Portais na vila de Midgard para os outros três reinos.
+- Níveis para atravessar: Helheim 8, Alfheim 10, Jotunheim 18.
+- Helheim e Jotunheim ganharam 6 pontos de combate cada, com monstros que já existiam.
+- Velocidade de caminhada mantida; sem viagem rápida.
+- Save antigo: a posição salva é deslocada junto com a vila (S.mapV = 2).
+- Pendente: parte 4 (intervalo visual entre os ataques).
+
+### Para quem continuar o código
+- src/map.js: conteúdo por reino (NPCS, SPAWNS, PLACES), regiões em ZONES, estradas em ROADS. Não voltar a pintar o mapa inteiro num canvas só: o chão é desenhado em blocos de 512×512 e o cenário só perto da câmera.
+- Lugar clicável: portalTo(reino, x, y) ou door(dungeon, desenho, x, y, texto).
+- Teste: python3 tests/mapa.py. Os testes tests/map.py e tests/alf.py são do mapa antigo e já falhavam na v0.9.2.

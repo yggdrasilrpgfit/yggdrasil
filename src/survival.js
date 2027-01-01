@@ -21,11 +21,11 @@ const cosmeticBag = () => { const own = Object.keys(S.owned || {}); return own.l
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function particles(g, c, t) {
   if (calm.matches) return;
-  const elf = region() !== REGIONS.midgard, w = WORLD.vw, h = WORLD.vh, wrap = (v, m) => ((v % m) + m) % m;
+  const id = region().id, elf = id !== 'midgard', w = WORLD.vw, h = WORLD.vh, wrap = (v, m) => ((v % m) + m) % m;
   for (let i = 0; i < 28; i++) {
-    const x = c.x + wrap(i * 137 + t * (0.006 + i % 4 * 0.004) - c.x, w), y = c.y + wrap(i * 71 + (elf ? -t * 0.008 : t * 0.01) + Math.sin(t / 700 + i) * 9 - c.y, h);
+    const x = c.x + wrap(i * 137 + t * (0.006 + i % 4 * 0.004) - c.x, w), y = c.y + wrap(i * 71 + (id === 'alfheim' || id === 'helheim' ? -t * 0.008 : t * 0.01) + Math.sin(t / 700 + i) * 9 - c.y, h);
     g.globalAlpha = 0.35 + 0.35 * Math.abs(Math.sin(t / 600 + i));
-    g.fillStyle = elf ? ['#9ff', '#f9f', '#ffd'][i % 3] : i % 3 ? '#8fd14f' : '#ffe9a0';
+    g.fillStyle = elf ? (id === 'helheim' ? ['#7dffb0', '#b9a7e8', '#889'] : id === 'jotunheim' ? ['#fff', '#dff', '#bdf'] : ['#9ff', '#f9f', '#ffd'])[i % 3] : i % 3 ? '#8fd14f' : '#ffe9a0';
     g.fillRect(x | 0, y | 0, !elf && i % 3 ? 3 : 2, 2);
   }
   g.globalAlpha = 1;
