@@ -42,3 +42,13 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - src/map.js: conteúdo por reino (NPCS, SPAWNS, PLACES), regiões em ZONES, estradas em ROADS. Não voltar a pintar o mapa inteiro num canvas só: o chão é desenhado em blocos de 512×512 e o cenário só perto da câmera.
 - Lugar clicável: portalTo(reino, x, y) ou door(dungeon, desenho, x, y, texto).
 - Teste: python3 tests/mapa.py. Os testes tests/map.py e tests/alf.py são do mapa antigo e já falhavam na v0.9.2.
+
+## v0.9.4 (reinos em sequência e mapa compartilhado)
+- Caminho: Midgard → Helheim → Alfheim → Jotunheim. O portal de avanço fica no fim do reino (canto nordeste); o de volta, no começo.
+- Nornas (Urd, Verdandi, Skuld) avisam o nível recomendado (8, 10, 18). Nenhum portal, dungeon ou modo Heroico barra por nível.
+- Host/Join: os amigos aparecem no mesmo mapa (e no minimapa) e podem entrar a qualquer momento.
+- Batalha no mapa: quem chega primeiro ao monstro abre a sala; os outros vão até lá e tocam em "Entrar na batalha"; quem abriu toca em "Iniciar batalha". Sozinho, é a luta normal.
+- Várias lutas em grupo ao mesmo tempo. Dungeon em grupo continua, puxando quem está livre.
+- GAME_VER 0.9.4: todos precisam da mesma versão.
+- Testes: tests/mapa.py e tests/mundo.py (este pede peer@1 e peerjs@1.5.5 em /tmp/ps).
+- Pendente: intervalo visual entre os ataques. TURN_URL (party.js) vazio: a conexão pode falhar entre redes diferentes.

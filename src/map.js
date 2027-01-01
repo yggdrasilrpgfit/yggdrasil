@@ -25,7 +25,7 @@ const MID_SPAWNS = [
   mob('g', 3380, 2120, 5, 'worm'), mob('h', 3700, 900, 7, 'worm', 'raven'),
 ];
 const MID_PLACES = [
-  portalTo('alfheim', at(200, 0).x, at(0, 200).y, 'portal'), portalTo('helheim', at(345, 0).x, at(0, 200).y), portalTo('jotunheim', at(460, 0).x, at(0, 200).y),
+  portalTo('helheim', 3780, 560, 'next'),
   door('roots', 'rootgate', 2430, 1930, L('Raízes grossas formam um arco. A seiva ainda se mexe lá dentro.','Thick roots form an arch. The sap still stirs inside.','Gruesas raíces forman un arco. La savia aún se mueve dentro.')),
   door('gnaw', 'cave', 2860, 560, null, 'cave'),
 ];
@@ -35,7 +35,7 @@ const ALF_SPAWNS = [
   mob('m', 3650, 800, 13, 'darkelf'), mob('n', 2850, 680, 14, 'thorn', 'wisp'), mob('o', 1650, 780, 15, 'stag', 'darkelf'), mob('p', 700, 800, 16, 'darkelf', 'thorn'),
 ];
 const ALF_PLACES = [
-  portalTo('midgard', at(160, 0).x, at(0, 366).y, 'returnPortal'),
+  portalTo('helheim', at(160, 0).x, at(0, 366).y, 'back'), portalTo('jotunheim', 3780, 560, 'next'),
   door('thorns', 'thicket', 2560, 560, null, 'thicket'),
 ];
 const HEL_SPAWNS = [
@@ -43,7 +43,7 @@ const HEL_SPAWNS = [
   mob('u', 2700, 900, 12, 'troll'), mob('v', 760, 900, 13, 'wight', 'draugr'),
 ];
 const HEL_PLACES = [
-  portalTo('midgard', 1400, 2150),
+  portalTo('midgard', 1400, 2150, 'back'), portalTo('alfheim', 3780, 560, 'next'),
   door('barrow', 'barrow', 1640, 600, L('Uma porta de pedra entreaberta. O frio que sai dela não é do vento.','A stone door ajar. The cold coming out is no wind.','Una puerta de piedra entreabierta. El frío que sale no es del viento.')),
 ];
 const JOT_SPAWNS = [
@@ -51,9 +51,16 @@ const JOT_SPAWNS = [
   mob('aa', 1650, 900, 21, 'wight', 'frost'), mob('bb', 2700, 780, 22, 'troll', 'frost'),
 ];
 const JOT_PLACES = [
-  portalTo('midgard', 1400, 2150),
+  portalTo('alfheim', 1400, 2150, 'back'),
   door('pass', 'passgate', 3780, 560, L('Um desfiladeiro coberto de gelo. Algo enorme respira do outro lado.','An ice-covered gorge. Something huge breathes on the other side.','Un desfiladero cubierto de hielo. Algo enorme respira al otro lado.')),
 ];
+
+// As Nornas guardam os portais de avanço: avisam o nível recomendado, sem barrar ninguém.
+const NORN_LOOK = { skin:0, sex:1, hair:5, hairColor:6 };
+const norn = (to, level, name) => Object.assign(npc('norn', 3706, 568, 'norn', NORN_LOOK, L(name + ', a Norna', name + ' the Norn', name + ', la Norna')), { warn:{ to, level } });
+MID_NPCS.push(norn('helheim', 8, 'Urd'));
+const HEL_NPCS = [norn('alfheim', 10, 'Verdandi')];
+ALF_NPCS.push(norn('jotunheim', 18, 'Skuld'));
 
 /* ---------- Regiões: [linha norte: 0..3], [linha sul: 0..3] ---------- */
 // base, tufos [escuro, claro], flores, cenário [chance acumulada, desenho, raio], densidade, água [dx, dy, rx, ry] em relação ao centro
@@ -120,9 +127,9 @@ const TRUNK = [
   [[2700,2160],[2760,1700],[2620,1250],[2700,720]], [[3780,2160],[3700,1650],[3820,1200],[3780,720]],
 ];
 const ROADS = {
-  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]]]),
-  alfheim:TRUNK.concat([[[2700,720],[2560,574]], [[1300,2220],[1300,2180]]]),
-  helheim:TRUNK.concat([[[1620,720],[1640,614]], [[1340,2200],[1400,2164]]]),
+  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]], [[3780,720],[3780,574]]]),
+  alfheim:TRUNK.concat([[[2700,720],[2560,574]], [[1300,2220],[1300,2180]], [[3780,720],[3780,574]]]),
+  helheim:TRUNK.concat([[[1620,720],[1640,614]], [[1340,2200],[1400,2164]], [[3780,720],[3780,574]]]),
   jotunheim:TRUNK.concat([[[3780,720],[3780,574]], [[1340,2200],[1400,2164]]]),
 };
 function pathDist(x, y, p) {
@@ -259,14 +266,14 @@ function miniGround(R, w, h) {
   minis.set(R.id, c); return c;
 }
 
-function realm(id, seed, n, level, bg, start, npcs, spawns, places) {
+function realm(id, seed, n, bg, start, npcs, spawns, places) {
   const water = waterOf(id), decor = buildDecor(id, seed, npcs, spawns, places, water), buckets = new Map();
   for (const d of decor) { const k = (d[1] >> 8) + ',' + (d[2] >> 8); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(d); }
-  return { id, seed, n, level, bg, start, npcs, spawns, places, water, decor, buckets, blocked:blockMap(decor, water), zone:(x, y) => ZONES[id][zoneIndex(x, y)] };
+  return { id, seed, n, bg, start, npcs, spawns, places, water, decor, buckets, blocked:blockMap(decor, water), zone:(x, y) => ZONES[id][zoneIndex(x, y)] };
 }
 const REGIONS = {
-  midgard:realm('midgard', 5, L('Midgard','Midgard','Midgard'), 1, 'forest', WORLD.start, MID_NPCS, MID_SPAWNS, MID_PLACES),
-  alfheim:realm('alfheim', 17, L('Alfheim','Alfheim','Alfheim'), 10, 'alf', at(160, 440), ALF_NPCS, ALF_SPAWNS, ALF_PLACES),
-  helheim:realm('helheim', 29, L('Helheim','Helheim','Helheim'), 8, 'crypt', { x:1400, y:2230 }, [], HEL_SPAWNS, HEL_PLACES),
-  jotunheim:realm('jotunheim', 41, L('Jotunheim','Jotunheim','Jotunheim'), 18, 'snow', { x:1400, y:2230 }, [], JOT_SPAWNS, JOT_PLACES),
+  midgard:realm('midgard', 5, L('Midgard','Midgard','Midgard'), 'forest', WORLD.start, MID_NPCS, MID_SPAWNS, MID_PLACES),
+  alfheim:realm('alfheim', 17, L('Alfheim','Alfheim','Alfheim'), 'alf', at(160, 440), ALF_NPCS, ALF_SPAWNS, ALF_PLACES),
+  helheim:realm('helheim', 29, L('Helheim','Helheim','Helheim'), 'crypt', { x:1400, y:2230 }, HEL_NPCS, HEL_SPAWNS, HEL_PLACES),
+  jotunheim:realm('jotunheim', 41, L('Jotunheim','Jotunheim','Jotunheim'), 'snow', { x:1400, y:2230 }, [], JOT_SPAWNS, JOT_PLACES),
 };

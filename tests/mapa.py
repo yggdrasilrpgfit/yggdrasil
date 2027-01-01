@@ -24,11 +24,20 @@ async def main():
             await ev(f"(()=>{{S.region='{realm}';const p=REGIONS['{realm}'].places.find(p=>p.id==='{pid}');mp.x=p.x;mp.y=p.y+60;mp.path=[];mp.talk=null;msg='';render()}})()")
             await pg.wait_for_timeout(100); v = await ev(f"(()=>{{const p=region().places.find(p=>p.id==='{pid}');return [p.x,p.base-40]}})()")
             await tap(*v); await pg.wait_for_timeout(1200)
-        # nível baixo não atravessa o portal
-        await goto_place('midgard','to_jotunheim'); assert await ev("S.region!=='jotunheim'")
+        # nível baixo atravessa: a Norna só avisa
+        await goto_place('midgard','next'); assert await ev("S.region==='helheim'")
+        assert await ev("Math.hypot(mp.x-REGIONS.helheim.places.find(p=>p.to==='midgard').x, mp.y-REGIONS.helheim.places.find(p=>p.to==='midgard').y)<20")
+        for realm, nxt, lvl in [('midgard','Helheim',8),('helheim','Alfheim',10),('alfheim','Jotunheim',18)]:
+            await ev(f"(()=>{{S.region='{realm}';const n=region().npcs.find(n=>n.warn);mp.x=n.x;mp.y=n.y+60;mp.path=[];mp.talk=null;render()}})()")
+            await pg.wait_for_timeout(150); n = await ev("(()=>{const n=region().npcs.find(n=>n.warn);return [n.x,n.y-30]})()"); await tap(*n)
+            await pg.wait_for_selector('[data-act="dialogueNext"]'); txt = await pg.locator('.dialogue-text').get_attribute('data-full'); assert nxt in txt and str(lvl) in txt, txt
+            await pg.click('[data-act="dialogueNext"]'); await pg.click(f'[data-act="cross:{nxt.lower()}"]'); assert await ev("S.region") == nxt.lower()
+        await ev("S.region='midgard'; mp.talk=null; render()")
+        assert await ev("lv().level") == 1
+        await goto_place('jotunheim','back'); await goto_place('jotunheim','pass'); assert await pg.locator('[data-act="enter:4:0"]:not([disabled])').count() == 1
         await ev("S.testLv=1; levelFromXp=()=>({level:30,into:0,next:1})")
         assert await ev("lv().level") == 30
-        for realm, portal, dest in [('midgard','portal','alfheim'),('alfheim','returnPortal','midgard'),('midgard','to_helheim','helheim'),('helheim','to_midgard','midgard'),('midgard','to_jotunheim','jotunheim'),('jotunheim','to_midgard','midgard')]:
+        for realm, portal, dest in [('midgard','next','helheim'),('helheim','next','alfheim'),('alfheim','next','jotunheim'),('jotunheim','back','alfheim'),('alfheim','back','helheim'),('helheim','back','midgard')]:
             await goto_place(realm, portal); got = await ev("S.region"); assert got == dest, (realm, portal, got)
         for realm, pid, i in [('midgard','roots',0),('midgard','cave',1),('helheim','barrow',2),('alfheim','thicket',3),('jotunheim','pass',4)]:
             await goto_place(realm, pid); assert await pg.locator(f'[data-act="enter:{i}:0"]').count() == 1, pid

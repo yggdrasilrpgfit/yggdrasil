@@ -105,7 +105,7 @@ function tapMap(wx, wy) {
   const npc = region().npcs.find(n => Math.abs(n.x - wx) < 28 && wy > n.y - 66 && wy < n.y + 12);
   const spot = !npc && questPoints().find(p => Math.abs(p.x - wx) < 24 && Math.abs(p.y - 16 - wy) < 30);
   if (spot) { mp.goal = ['quest', spot.id]; mp.path = findPath(mp, spot, region().blocked); mp.talk = null; msg = ''; if (!mp.path.length) arrive(); else render(); return; }
-  const mob = !npc && region().spawns.find(s => alive(s) && Math.abs(s.x - wx) < 34 && wy > s.y - 66 && wy < s.y + 14);
+  const mob = !npc && region().spawns.find(s => (alive(s) || mpRoom(s.id)) && Math.abs(s.x - wx) < 34 && wy > s.y - 66 && wy < s.y + 14);
   const place = !npc && !mob && region().places.find(p => wx > p.hit[0] && wx < p.hit[2] && wy > p.hit[1] && wy < p.hit[3]);
   const t = npc ? { x:npc.x + 36, y:npc.y + 6 } : mob ? { x:mob.x - 30, y:mob.y + 4 } : place ? { x:place.x, y:place.y } : { x:wx, y:wy };
   mp.goal = npc ? ['npc', npc.id] : mob ? ['mob', mob.id] : place ? ['place', place.id] : null;
@@ -115,8 +115,10 @@ function tapMap(wx, wy) {
 }
 function travelRealm(destination) {
   if (!REGIONS[destination]) return;
-  if (lv().level < REGIONS[destination].level) { msg = T('needLv', REGIONS[destination].level); return; }
-  savePos(); S.region = destination; resetMap(); msg = ''; save();
+  const from = region().id; savePos();
+  const p = REGIONS[destination].places.find(q => q.to === from);   // chega ao lado do portal que leva de volta
+  S.region = destination; if (p) (S.pos || (S.pos = {}))[destination] = { x:p.x, y:p.y };
+  resetMap(); posKey = ''; msg = ''; save();
 }
 function arrive() {
   const g = mp.goal; mp.goal = null; if (!g) return;
@@ -148,10 +150,12 @@ function drawMap(cv, t) {
   const tags = [], label = (...a) => tags.push(a), paint = (text, x, y, color) => { g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
   particles(g, c, t);
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
-  for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
-  for (const s of R.spawns) if (alive(s) && seen(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
+  for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
+  for (const s of R.spawns) if ((alive(s) || mpRoom(s.id)) && seen(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
     s.foes.slice().reverse().forEach((k, i) => { const m = monsterSprite(k), x = s.x + (s.foes.length - 1 - i) * 30; shadow(g, x, s.y, m.w / 3); m.draw(g, x - m.w * 0.4, s.y - m.h * 0.8 + bob, 0.8); });
-    label(T('level') + ' ' + s.lv, s.x + 6, s.y + 12, s.lv > lv().level + 2 ? '#ff7a8a' : '#fff'); } });
+    label(T('level') + ' ' + s.lv, s.x + 6, s.y + 12, s.lv > lv().level + 2 ? '#ff7a8a' : '#fff');
+    const room = mpRoom(s.id); if (room) label('⚔ ' + room.members.map(m => m.name).join(' + '), s.x + 6, s.y - 62, '#9be7ff'); } });
+  for (const o of mpPeers(R.id, t)) if (seen(o)) list.push({ y:o.y, draw: () => { shadow(g, o.x, o.y, 16); drawHero(g, o.x, o.y - (o.walking ? Math.abs(Math.sin(t / 90)) * 3 : 0), o.look, o.cls, o.hat); label((o.busy ? '⚔ ' : '') + o.name + ' · ' + T('level') + ' ' + o.level, o.x, o.y + 12, '#9be7ff'); } });
   const hat = gear().find(i => i.slot === 'hat'), step = mp.path.length ? Math.abs(Math.sin(t / 90)) * 3 : 0;
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
@@ -166,6 +170,11 @@ function wares() {
   const l = lv().level, base = myBase();
   return ['weapon', 'armor', 'hat'].map((slot, i) => { let s = l * 31 + i * 7 + 1; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
     const it = makeItem(l, 0, slot, rnd, base); return { slot, it, price: itemPrice(it) * 3 }; });
+}
+const startLabel = () => tr(L('Iniciar batalha','Start battle','Iniciar batalla')) + ' (⚡' + WORLD.fightEnergy + ')';
+function mobButtons(id) {
+  const off = energy() < WORLD.fightEnergy ? 'disabled' : '';
+  return mpOn() ? mpButtons(id, off) : btn('wild:' + id, startLabel(), off);
 }
 function talkPanel() {
   if (!mp.talk) return '';
@@ -184,7 +193,8 @@ function talkPanel() {
     : q.step === 1 ? (q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : '')
     : q.step === 2 ? (S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : '') : '';
   if (id === 'seer') body += valaQuest();
-  const first = id === 'sigrun' ? tr(L('Quer um chapéu novo? Só aceito Tickets Rúnicos.','Fancy a new hat? I only take Runic Tickets.','¿Un sombrero nuevo? Solo acepto Tickets Rúnicos.')) : id === 'smith' ? T('smith') : id === 'elf' ? T('elf') : id === 'vendor' ? T('vendor') : id === 'seer' ? (q.step === 0 ? T('q0', esc(S.char.name)) : q.step === 1 ? T('q1', Math.min(3,q.kills)) : q.step === 2 ? T('q2') : T('q4')) : '';
+  if (n.warn) body = btn('cross:' + n.warn.to, tr(L('Atravessar','Cross over','Cruzar')), 'class="main"');
+  const first = n.warn ? tr(L('Cuidado, viajante. Em {0} vivem criaturas mais fortes. O nível recomendado é {1} e você está no {2}. O fio é seu: atravesse quando quiser.','Careful, traveller. Stronger creatures live in {0}. The recommended level is {1} and you are level {2}. The thread is yours: cross whenever you like.','Cuidado, viajero. En {0} viven criaturas más fuertes. El nivel recomendado es {1} y tú estás en el {2}. El hilo es tuyo: cruza cuando quieras.')).replace('{0}', tr(REGIONS[n.warn.to].n)).replace('{1}', n.warn.level).replace('{2}', lv().level) : id === 'sigrun' ? tr(L('Quer um chapéu novo? Só aceito Tickets Rúnicos.','Fancy a new hat? I only take Runic Tickets.','¿Un sombrero nuevo? Solo acepto Tickets Rúnicos.')) : id === 'smith' ? T('smith') : id === 'elf' ? T('elf') : id === 'vendor' ? T('vendor') : id === 'seer' ? (q.step === 0 ? T('q0', esc(S.char.name)) : q.step === 1 ? T('q1', Math.min(3,q.kills)) : q.step === 2 ? T('q2') : T('q4')) : '';
     return `<section class="dialogue-box" role="dialog" aria-label="${esc(tr(n.n))}">
       <div class="dialogue-head"><canvas id="dialogue-portrait" width="72" height="80" aria-hidden="true"></canvas><div class="dialogue-copy"><h3>${esc(tr(n.n))}</h3><p class="dialogue-text" data-full="${esc(first)}" aria-live="polite"></p><button type="button" data-act="dialogueNext" class="dialogue-next">${dialogueRevealed ? '▼' : '▶'} ${['Continuar','Continue','Continuar'][lang()]}</button></div></div>
       <div class="dialogue-actions" ${dialogueRevealed ? '' : 'hidden'}>${body}${x}</div>
@@ -207,14 +217,14 @@ function turnIn() {
 }
 function fightWild(id) {
   const s = region().spawns.find(m => m.id === id);
-  if (!s || !alive(s) || energy() < WORLD.fightEnergy) return;
+  if (!s || !(alive(s) || mpRoom(id)) || energy() < WORLD.fightEnergy) return;
   setEnergy(energy() - WORLD.fightEnergy);
   run = { d:{ id:'map', n:TX.wild, level:s.lv, energy:WORLD.fightEnergy, bg:region().bg, rooms:[s.foes] }, extra:0, room:0, unit:restedUnit(), gold:0, items:[], stones:{}, over:null, spawn:id };
   log('start', run.d.n, WORLD.fightEnergy); mp.talk = null; msg = ''; save(); screen = 'run'; startRoom();
 }
 const dungeonCard = (d, i, extra = '') => `<div class="panel"><h2>${tr(d.n)}</h2><div class="dim">${d.realm} · ${T('rec', d.level)} · ${T('rooms', d.rooms.length)} · ⚡${d.energy}</div><p>${tr(d.d)}</p>${extra}
-    <div class="row">${btn('enter:' + i + ':0', T('enter'), `class="main" ${lv().level < d.level ? 'disabled' : ''}`)}${S.cleared[d.id] ? btn('enter:' + i + ':8', T('heroic') + ' (' + T('rec', d.level + 8) + ')', lv().level < d.level + 8 ? 'disabled' : '') : ''}
-    ${lv().level < d.level ? `<span class="dim">${T('needLv', d.level)}</span>` : ''}</div></div>`;
+    <div class="row">${btn('enter:' + i + ':0', T('enter'), 'class="main"')}${S.cleared[d.id] ? btn('enter:' + i + ':8', T('heroic') + ' (' + T('rec', d.level + 8) + ')') : ''}
+    ${lv().level < d.level ? `<span class="dim">⚠️ ${tr(L('Acima do seu nível. Entre por sua conta e risco.','Above your level. Enter at your own risk.','Por encima de tu nivel. Entra bajo tu propio riesgo.'))}</span>` : ''}</div></div>`;
 
 // Janela de equipamento, no estilo do Alt+Q
 function equipWindow() {
@@ -230,7 +240,7 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${reveal.pot ? `<h3>🧪 ${tr(reveal.pot === 'potions' ? L('Poção de Vida','Health Potion','Poción de Vida') : L('Poção de Mana','Mana Potion','Poción de Maná'))}</h3>` : ''}${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -430,6 +440,7 @@ function frame() {
     R.npcs.forEach(n=>mark(n.x,n.y,'#f9d26c'));
     R.places.forEach(n=>mark(n.x,n.y,n.to?'#b795ff':'#ff7a5c'));
     const cam = camera(); g.strokeStyle = '#ffffffaa'; g.lineWidth = 1; g.strokeRect(cam.x*sx, cam.y*sy, WORLD.vw*sx, WORLD.vh*sy);
+    for (const o of mpPeers(R.id)) mark(o.x,o.y,'#5ee7ff');
     mark(mp.x,mp.y,'#ffffff');
   }
   const cv = $('#cv'), t = now();
@@ -478,6 +489,8 @@ function action(act) {
   } else if (a === 'closeTalk') mp.talk = null;
     else if (a === 'dialogueNext') { dialogueRevealed = true; }
   else if (a === 'wild') fightWild(b);
+  else if (a === 'cross') travelRealm(b);
+  else if (a === 'mproom') mpRoomAct(b);
   else if (a === 'quest') { turnIn(); save(); }
   else if (a === 'forge') { const w = wares().find(x => x.slot === b); if (S.char.gold >= w.price) { S.char.gold -= w.price; const it = Object.assign({}, w.it, { uid: now().toString(36) + Math.random().toString(36).slice(2, 6) }); S.inv.push(it); log('item', itemName(it)); msg = T('bought'); save(); } }
   else if (a === 'enchant') { const w = gear().find(i => i.slot === 'weapon'); if (w && ELEMENTS[b] && S.char.gold >= enchantPrice(w) && (S.stones || {})[b] > 0 && confirmed()) { S.stones[b]--; S.char.gold -= enchantPrice(w); w.elem = b; log('enchant', itemName(w)); msg = T('enchanted', itemName(w)); save(); } }

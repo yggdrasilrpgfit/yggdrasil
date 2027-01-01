@@ -56,6 +56,7 @@ const OUTFIT = {
   smith:    { top:'#6b4a2f', pants:'#2e2a30', cape:null, weapon:'mace', fur:'#5a4a3a', scarf:'#b3262c' },
   vendor:   { top:'#2f6b5a', pants:'#3f3550', cape:'#8c2f5e', weapon:'none', robe:true, stole:'#e0a526', head:'band' },
   seer:     { top:'#4a3a6e', pants:'#2a2240', cape:'#2a1f4a', weapon:'staff', orb:'#9df6ff', head:'hood', hat:'#4a3a6e', robe:true },
+  norn:     { top:'#d9d4ea', pants:'#4a4466', cape:'#2f2a55', weapon:'none', robe:true, stole:'#c9a227', head:'hood', hat:'#8a84b8' },
   elfguide: { top:'#2f8a7a', pants:'#2a3f55', cape:'#7a5ab8', weapon:'bow', head:'circlet', robe:true, stole:'#e0a526' },
   monk:     { top:'#c4641a', pants:'#3f2c22', cape:null, weapon:'fists', scarf:'#e0a526', head:'band' },
 };

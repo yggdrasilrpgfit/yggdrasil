@@ -10,7 +10,7 @@ MONSTERS.r_add = M(L('Raiz Faminta','Hungry Root','Raíz Hambrienta'), 'thorn', 
 const raidOpen = (d = new Date(now())) => [4, 5, 6, 0].includes(d.getDay());
 const raidWeek = () => Math.round(weekStart(now()) / 6048e5);
 const raidNow = () => RAIDS[raidWeek() % RAIDS.length];
-const dgOf = v => v.raid ? { n:raidNow().n, bg:DUNGEONS[DUNGEONS.length - 1].bg, energy:0, level:1, rooms:[[raidNow().key]] } : DUNGEONS[v.dg];
+const dgOf = v => v.map ? { id:'map', n:TX.wild, bg:REGIONS[v.map.r].bg, energy:WORLD.fightEnergy, level:mapSpawn(v.map).lv, rooms:[mapSpawn(v.map).foes] } : v.raid ? { n:raidNow().n, bg:DUNGEONS[DUNGEONS.length - 1].bg, energy:0, level:1, rooms:[[raidNow().key]] } : DUNGEONS[v.dg];
 function raidFoe(units) {
   const n = units.length, avg = k => units.reduce((a, u) => a + u[k], 0) / n;
   const f = monsterUnit(raidNow().key, Math.round(avg('level') || 10));
