@@ -26,4 +26,5 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 
 ## v0.9 (parte 1)
 - Posição salva por reino; itens da Sigrun viraram equipamentos de Cabeça (alto); poções usáveis na mochila; botão de mochila no mapa; baú não desloca; PWA ligado pelo build.py.
-- Pendente: mochila em grade com ícones, comparação, cinco dungeons acessíveis, entrada de dungeon dentro do mapa, ritmo das animações.
+- Parte 2: mochila em grade com ícones, filtros, ordenação, dica e comparação.
+- Pendente: cinco dungeons acessíveis, entrada de dungeon dentro do mapa, ritmo das animações.

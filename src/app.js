@@ -242,11 +242,8 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${potionPanel()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}</div></div>
-    ${S.inv.length ? S.inv.filter(i => !slotSel || i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)).sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
-      const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
-      return `<div class="panel"><b style="color:${itemColor(it)}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
-      <div class="row">${btn('equip:' + it.uid, on ? T('unequip') : T('equip'), why && !on ? 'disabled' : '')}<span class="dim">${why}</span></div></div>`; }).join('') : `<div class="panel">${T('empty')}</div>`}`;
+    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${potionPanel()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row">${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    ${bagGrid()}${bagSel ? '<div style="height:45vh"></div>' : ''}`;
   },
   altar: () => {
     const all = rewardedWorkouts(S.workouts, S.since ?? S.created, now()), wk = weekKey(now()), today = S.habits[dayKey(now())] || {};
@@ -362,8 +359,9 @@ let tipTimer = 0, held = false, downAt = null;
 const tipBox = () => $('#tip') || document.body.appendChild(Object.assign(document.createElement('div'), { id:'tip', hidden:true }));
 const hideTip = () => { clearTimeout(tipTimer); tipBox().hidden = true; };
 function showTip(el) {
-  const sk = Object.values(CLASSES).flatMap(c => c.skills).find(s => s.id === el.dataset.tip); if (!sk) return;
-  const box = tipBox(); box.innerHTML = skillText(sk); box.hidden = false;
+  const item = el.dataset.tip.startsWith('it:') && S.inv.find(i => i.uid === el.dataset.tip.slice(3));
+  const sk = Object.values(CLASSES).flatMap(c => c.skills).find(s => s.id === el.dataset.tip); if (!sk && !item) return;
+  const box = tipBox(); box.innerHTML = item ? itemCard(item) : skillText(sk); box.hidden = false;
   const r = el.getBoundingClientRect(), top = r.top - box.offsetHeight - 8;
   box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, r.left + r.width / 2 - box.offsetWidth / 2)) + 'px';
   box.style.top = (top < 8 ? r.bottom + 8 : top) + 'px';
@@ -371,7 +369,7 @@ function showTip(el) {
 const tipOf = e => e.target.closest && e.target.closest('[data-tip]');
 document.addEventListener('pointerover', e => { const el = tipOf(e); if (el && e.pointerType === 'mouse') showTip(el); });
 document.addEventListener('pointerout', e => { if (tipOf(e) && e.pointerType === 'mouse') hideTip(); });
-document.addEventListener('pointerdown', e => { held = false; hideTip(); const el = tipOf(e); if (!el || e.pointerType === 'mouse') return; downAt = [e.clientX, e.clientY]; tipTimer = setTimeout(() => { held = true; showTip(el); }, 400); });
+document.addEventListener('pointerdown', e => { held = false; hideTip(); const el = tipOf(e); if (!el || e.pointerType === 'mouse') return; downAt = [e.clientX, e.clientY]; tipTimer = setTimeout(() => { held = true; showTip(el); }, el.dataset.tip.startsWith('it:') ? 500 : 400); });
 document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 10) hideTip(); });
 for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, e => { if (e.pointerType !== 'mouse') hideTip(); });
 document.addEventListener('contextmenu', e => { if (tipOf(e)) e.preventDefault(); });
@@ -494,7 +492,7 @@ function action(act) {
     const need = S.char.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     if (CLASSES[b].from === S.char.cls && lv().level >= need && confirmed()) { S.char.cls = b; log('class', CLASSES[b].n); save(); }
   } else if (a === 'buy' && S.char.gold >= 15 && S.potions < 9) { S.char.gold -= 15; S.potions++; save(); }
-  else if (a === 'equip') { const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
+  else if (a === 'equip') { bagSel = null; const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
     if (at) delete S.equip[at]; else { S.equip[pick || (it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot)] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
   else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
@@ -507,6 +505,9 @@ function action(act) {
     if (pot) S[pot] = (S[pot] || 0) + 1; else drop('chest'); if (run.extra > 0) rollStone(STONE_SPECIAL_CHEST_CHANCE); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: pot ? null : run.items[run.items.length - 1], pot }; roomCleared(); }
   else if (a === 'q') questAction(b, c, act.split(':')[3]);
   else if (a === 'drink') drink(b);
+  else if (a === 'pick') bagSel = b || null;
+  else if (a === 'cat') bagCat = b;
+  else if (a === 'sort') bagSort = b;
   else if (a === 'okloot') reveal = null;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;
   else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { const u = run.unit; if (b === 'heal') u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * 0.4)); else if (b === 'sp') u.sp = u.maxSp; else { u.hp = Math.max(1, Math.round(u.hp - u.maxHp * 0.15)); run.gold += shrineGold(run.d.level); } roomCleared(); }
