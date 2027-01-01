@@ -14,8 +14,8 @@ async def main():
         g = await player(b, "Bia", e); await g.fill('#pcode', code); await g.click('[data-mp="join"]')
         await h.wait_for_selector('text=2/8'); await h.click('[data-mp="start"]'); await g.wait_for_selector('[data-mp="do:attack"]')
         await h.click('[data-mp="do:attack"]'); await g.wait_for_timeout(400)
-        assert "turno 1" in await g.locator('.pwin h3').inner_text()   # espera o segundo jogador
-        await g.click('[data-mp="do:attack"]'); await h.wait_for_selector('text=turno 2'); await g.screenshot(path="/tmp/p.png")
+        assert await h.locator('#pcv').count() == 1; assert "turno 1" in await g.locator('.pwin h3').inner_text()   # espera o segundo jogador
+        await g.click('[data-mp="do:attack"]'); await h.wait_for_selector('text=turno 2'); await g.wait_for_timeout(350); await g.screenshot(path="/tmp/p.png")
         for _ in range(60):
             for pg in (h, g):
                 if await pg.locator('[data-mp="do:attack"]').count(): await pg.click('[data-mp="do:attack"]')

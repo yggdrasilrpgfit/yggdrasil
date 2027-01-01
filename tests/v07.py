@@ -17,6 +17,7 @@ async def main():
         m = await ev("heroUnit(hero()).maxHp"); assert await ev("resNow().hp") == 10 + 2 * -(-m * 5 // 100)
         await ev("S.res={hp:20,sp:5,at:now()-1000}; run={d:DUNGEONS[0],extra:0,room:0,unit:restedUnit(),gold:0,items:[],stones:{},over:null}; screen='run'; startRoom(); render()")
         await pg.wait_for_timeout(1500); assert await ev("run.unit.hp <= 20 && run.unit.sp <= 8 && playing.name === 'batalha'")
+        await ev("battle=null; run.room=2"); await pg.wait_for_timeout(300); assert await ev("playing.name") == "batalha"
         await ev("finish('lose'); run=null; screen='town'; render()"); assert await ev("resNow().hp < resNow().maxHp")
         await ev("const d=DUNGEONS[0]; run={d,extra:0,room:d.rooms.length-1,unit:restedUnit(),gold:0,items:[],stones:{},over:null}; screen='run'; startRoom(); render()")
         await pg.wait_for_timeout(1500); assert await ev("playing.name") == "chefe"

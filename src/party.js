@@ -11,12 +11,13 @@ async function peerNew(id) {
   if (TURN_URL) try { opt.config = { iceServers:[{ urls:'stun:stun.l.google.com:19302' }, ...await (await fetch(TURN_URL)).json()] }; } catch (e) {}
   return new Promise((ok, no) => { const peer = id ? new Peer(id, opt) : new Peer(opt); peer.on('open', () => ok(peer)); peer.on('error', no); });
 }
-const myHello = () => ({ t:'hello', unit:heroUnit(hero()), level:lv().level, energy:energy() });
-async function hostGame() {
+const myHello = () => ({ t:'hello', unit:Object.assign(heroUnit(hero()), { look:S.char, cls:S.char.cls, hat:partyHat() }), level:lv().level, energy:energy() });
+const partyHat = () => { const h = gear().find(i => i.slot === 'hat'); return h ? BASES.hat[h.base].look : null; };
+async function hostGame(dg = 0) {
   GRP = { host:true, wait:true }; draw();
   try {
     const code = Math.random().toString(36).slice(2, 8).toUpperCase(), peer = await peerNew('ygg-' + code);
-    GRP = { host:true, me:'h', code, peer, conns:{}, players:{ h:myHello() }, dg:0, phase:'lobby' };
+    GRP = { host:true, me:'h', code, peer, conns:{}, players:{ h:myHello() }, dg, phase:'lobby' };
     peer.on('connection', c => c.on('open', () => {
       c.on('data', m => hostGet(c.peer, m, c));
       c.on('close', () => { delete GRP.conns[c.peer]; delete GRP.players[c.peer]; const u = GRP.battle && GRP.battle.party.find(x => x.pid === c.peer); if (u) u.hp = 0; tryRound(); sync(); });
@@ -48,7 +49,7 @@ function startDungeon() {
   const d = DUNGEONS[GRP.dg], ids = Object.keys(GRP.players);
   if (ids.some(i => GRP.players[i].energy < d.energy)) { GRP.note = P3('Alguém está sem energia.','Someone lacks energy.','Alguien no tiene energía.'); return sync(); }
   GRP.units = ids.map(i => Object.assign(GRP.players[i].unit, { pid:i, st:{}, cds:{}, taunt:0 }));
-  GRP.phase = 'fight'; GRP.room = 0; GRP.log = []; GRP.note = ''; ids.forEach(i => send(i, { t:'loot', energy:d.energy })); nextRoom();
+  GRP.fx = null; GRP.phase = 'fight'; GRP.room = 0; GRP.log = []; GRP.note = ''; ids.forEach(i => send(i, { t:'loot', energy:d.energy })); nextRoom();
 }
 const send = (id, m) => id === 'h' ? takeLoot(m) : GRP.conns[id] && GRP.conns[id].send(m);
 function nextRoom() {
@@ -79,6 +80,7 @@ function tryRound() {
       if (b.act(u, { type:sk ? 'skill' : a.type === 'skill' ? 'attack' : a.type, skill:sk, target:tg }) === false) b.act(u, { type:'attack', target:tg });
     }
   }
+  GRP.fx = partyFx(b);
   GRP.log = b.events.filter(e => e.type === 'dmg' || e.type === 'heal').slice(-12).map(e => `${Array.isArray(e.u.name) ? tr(e.u.name) : e.u.name} ${e.type === 'heal' ? '+' : '-'}${e.v}`);
   b.round++; GRP.acts = {}; b.checkEnd();
   if (b.result === 'lose') { GRP.phase = 'lose'; GRP.battle = null; GRP.units.forEach(u => send(u.pid, { t:'loot', end:'lose' })); }
@@ -98,9 +100,9 @@ function takeLoot(m) {
 function sync() {
   if (!GRP || !GRP.host || !GRP.peer) return draw();
   const b = GRP.battle;
-  const view = { phase:GRP.phase, dg:GRP.dg, room:GRP.room, note:GRP.note || '', log:GRP.log || [], round:b ? b.round : 0,
-    heroes:(b ? b.party : Object.entries(GRP.players).map(([pid, p]) => ({ ...p.unit, pid }))).map(u => ({ pid:u.pid, name:u.name, level:GRP.players[u.pid] && GRP.players[u.pid].level, hp:u.hp, maxHp:u.maxHp, sp:u.sp, maxSp:u.maxSp, cds:u.cds || {}, skills:u.skills.map(s => ({ id:s.id, n:s.n, cost:s.cost, tg:s.tg })), ready:!!(GRP.acts || {})[u.pid] })),
-    foes:b ? b.foes.map(f => ({ name:f.name, hp:f.hp, maxHp:f.maxHp, intent:f.intent })) : [] };
+  const view = { phase:GRP.phase, dg:GRP.dg, room:GRP.room, note:GRP.note || '', fx:GRP.fx || null, log:GRP.log || [], round:b ? b.round : 0,
+    heroes:(b ? b.party : Object.entries(GRP.players).map(([pid, p]) => ({ ...p.unit, pid }))).map(u => ({ pid:u.pid, name:u.name, look:u.look, cls:u.cls, hat:u.hat, level:GRP.players[u.pid] && GRP.players[u.pid].level, hp:u.hp, maxHp:u.maxHp, sp:u.sp, maxSp:u.maxSp, cds:u.cds || {}, skills:u.skills.map(s => ({ id:s.id, n:s.n, cost:s.cost, tg:s.tg })), ready:!!(GRP.acts || {})[u.pid] })),
+    foes:b ? b.foes.map(f => ({ key:f.key, name:f.name, hp:f.hp, maxHp:f.maxHp, intent:f.intent })) : [] };
   Object.values(GRP.conns).forEach(c => c.send({ t:'view', view })); GRP.view = view; draw();
 }
 function choose(type, id) {
@@ -121,9 +123,9 @@ function draw() {
   else if (!v) h = '<p>…</p>';
   else if (v.phase === 'lobby') h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${GRP.host ? DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar','Start','Empezar'), 'class="main"') : `<p>${tr(DUNGEONS[v.dg].n)} · ${P3('aguarde o anfitrião','waiting for host','espera al anfitrión')}</p>`}<p>${esc(v.note)}</p>`;
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0;
-    h = `<h3>${tr(DUNGEONS[v.dg].n)} · ${P3('turno','turn','turno')} ${v.round}</h3>${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
+    h = `<h3>${tr(DUNGEONS[v.dg].n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
     ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, me.sp < s.cost || me.cds[s.id] > 0 ? 'disabled' : '')).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
-  else h = `<h3>${v.phase === 'win' ? P3('Vitória!','Victory!','¡Victoria!') : P3('O grupo caiu.','The party fell.','El grupo cayó.')}</h3>${GRP.result ? `<p>🪙 +${GRP.result.gold}</p>${GRP.result.items.map(it => `<p>${itemName(it)}</p>`).join('')}` : ''}`;
+  else h = `<div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div><h3>${v.phase === 'win' ? P3('Vitória!','Victory!','¡Victoria!') : P3('O grupo caiu.','The party fell.','El grupo cayó.')}</h3>${GRP.result ? `<p>🪙 +${GRP.result.gold}</p>${GRP.result.items.map(it => `<p>${itemName(it)}</p>`).join('')}` : ''}`;
   pBox.innerHTML = `<div class="pwin"><div class="panel">${h}${b('quit', T('close'))}</div></div>`;
 }
 pBox.addEventListener('click', e => {
@@ -141,3 +143,38 @@ pBox.addEventListener('click', e => {
   draw();
 });
 setInterval(() => { if (!GRP) draw(); }, 500);
+
+/* Cena animada do grupo: heróis pequenos em duas fileiras, monstros grandes */
+let act3 = null, seenSeq = 0;
+function partyFx(b) {
+  const ref = u => !u ? null : u.side === 'e' ? 'f' + b.foes.indexOf(u) : u.pid;
+  return { seq:Date.now(), foes:b.foes.map(f => f.key), ev:b.events.filter(e => e.type === 'dmg' || e.type === 'heal').map(e => ({ a:ref(e.src), t:ref(e.u), v:e.v, h:e.type === 'heal' })) };
+}
+function paintParty(t) {
+  requestAnimationFrame(paintParty);
+  const cv = $('#pcv'), v = GRP && GRP.view; if (!cv || !v) return;
+  if (v.fx && v.fx.seq !== seenSeq) { seenSeq = v.fx.seq; act3 = { ...v.fx, start:t, step:Math.min(600, 6000 / Math.max(1, v.fx.ev.length)) }; }
+  const n = act3 ? Math.floor((t - act3.start) / act3.step) : 0, e = act3 && act3.ev[n];
+  if (act3 && !e) act3 = null;
+  const part = e ? ((t - act3.start) % act3.step) / act3.step : 0, jump = id => e && e.a === id ? Math.sin(part * Math.PI) * 30 : 0;
+  const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216); drawScene(g, DUNGEONS[v.dg].bg, t);
+  v.heroes.forEach((u, i) => {
+    const row = Math.floor(i / 4), x = 26 + (i % 4) * 40 + row * 20, y = 158 + row * 45; pos[u.pid] = [x, y];
+    g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); g.scale(0.6, 0.6); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
+    g.font = 'bold 8px system-ui'; g.textAlign = 'center'; g.fillStyle = u.pid === GRP.me ? '#ffd45c' : '#fff'; g.fillText(u.name.slice(0, 8), x, y + 8);
+  });
+  const keys = act3 ? act3.foes : v.foes.map(f => f.key);
+  keys.forEach((k, i) => {
+    const m = monsterSprite(k), s = MONSTERS[k].boss ? 1.6 : keys.length > 2 ? 1 : 1.3, x = 300 - (i % 2) * 85, y = keys.length > 1 ? 160 + i * 22 : 196;
+    pos['f' + i] = [x, y]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
+    shadow(g, x, y, m.w * s / 3); m.draw(g, x - m.w * s / 2 - jump('f' + i), y - m.h * s, s);
+  });
+  if (e && pos[e.t]) { const [x, y] = pos[e.t]; g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; const txt = (e.h ? '+' : '-') + e.v; g.strokeText(txt, x, y - 40 - part * 14); g.fillStyle = e.h ? '#7affc8' : '#ff8a8a'; g.fillText(txt, x, y - 40 - part * 14); }
+}
+requestAnimationFrame(paintParty);
+/* Convite a partir da dungeon no mapa */
+const partyInvite = i => `<button class="main" data-party="${i}">👥 ${P3('Convidar grupo','Invite party','Invitar grupo')}</button>`;
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-party]'); if (!el) return; const i = +el.dataset.party;
+  if (GRP && GRP.host && GRP.peer) { GRP.dg = i; sync(); } else hostGame(i);
+});
