@@ -2,7 +2,7 @@
 const q3 = (pt, en, es) => tr(L(pt, en, es));
 MONSTERS.guardian = M(L('Guardião das Lágrimas','Guardian of Tears','Guardián de las Lágrimas'), 'thorn', ['#5a4a8a','#1f1a33'], { hp:2.1, atk:0.85, weak:'holy', resist:'ice', boss:true, moves:['roots','curse','hit','ward','charge'] });
 const vendorNpc = REGIONS.midgard.npcs.find(n => n.id === 'vendor');
-REGIONS.midgard.npcs.push(Object.assign({}, vendorNpc, { id:'sigrun', y:vendorNpc.y + 120, n:L('Sigrun, dos adornos','Sigrun, keeper of adornments','Sigrun, de los adornos') }));
+REGIONS.midgard.npcs.push(Object.assign({}, vendorNpc, { id:'sigrun', x:vendorNpc.x - 55, y:vendorNpc.y + 95, n:L('Sigrun, dos adornos','Sigrun, keeper of adornments','Sigrun, de los adornos') }));
 const RUNES = [['💧','Água','Water','Agua'], ['☀️','Sol','Sun','Sol'], ['🌿','Bétula','Birch','Abedul']];
 const ROOTS = [[0,2,1], [1,0,2], [2,0,1]];
 const CLUES = [
@@ -52,12 +52,12 @@ function questAction(kind, i, r) {
   if (kind === 'boss' && f && !f.done && f.root.every(Boolean)) {
     if (energy() < 10) { msg = T('noEnergy'); return; }
     setEnergy(energy() - 10); const d = { ...DUNGEONS[0], id:'q_tears', n:MONSTERS.guardian.n, level:5, rooms:[['guardian']] };
-    run = { d, extra:0, room:0, unit:heroUnit(hero()), gold:0, items:[], over:null, quest:true };
+    run = { d, extra:0, room:0, unit:restedUnit(), gold:0, items:[], over:null, quest:true };
     if (f.spirit) run.unit.elem = 'holy';
     screen = 'run'; mp.talk = null; startRoom();
     const boss = battle.foes[0], k = 1 + 0.2 * f.fail.filter(Boolean).length; boss.maxHp = boss.hp = Math.round(boss.hp * k); boss.atk = boss.matk = Math.round(boss.atk * k);
   }
-  if (kind === 'buy') { const price = COSMETICS[i][2], own = S.owned || (S.owned = {}); if (!own[i] && (S.tickets || 0) >= price) { S.tickets -= price; own[i] = 1; S.cos = +i + 1; log('cosmetic', tr(COSMETICS[i][0])); } }
+  if (kind === 'buy') { const price = COSMETICS[i][2], own = S.owned || (S.owned = {}); if (!own[i] && (S.tickets || 0) >= price) { S.tickets -= price; own[i] = 1; log('cosmetic', tr(COSMETICS[i][0])); } }
   if (kind === 'wear' && (S.owned || {})[i]) S.cos = S.cos === +i + 1 ? 0 : +i + 1;
   save();
 }

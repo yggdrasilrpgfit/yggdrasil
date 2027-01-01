@@ -610,7 +610,8 @@ class Battle {
     let tg = a.target && a.target.hp > 0 ? a.target : this.alive(this.foes)[0];
     if (a.type === 'attack') this.strike(u, tg, { pow:1, kind: u.base === 'mage' ? 'mag' : 'phys' });
     else if (a.type === 'defend') { u.st.guard = { turns:9 }; u.sp = Math.min(u.maxSp, u.sp + (u.base === 'mage' ? 14 : 8)); this.emit('status', { u, key:'guard' }); }
-    else if (a.type === 'potion') this.heal(u, u.maxHp * 0.45);
+    else if (a.type === 'potion') this.heal(u, u.maxHp * 0.4);
+    else if (a.type === 'mpotion') u.sp = Math.min(u.maxSp, u.sp + Math.round(u.maxSp * 0.4));
     else {
       const sk = a.skill;
       if (!this.canUse(u, sk)) return false;
@@ -1209,7 +1210,7 @@ const REGIONS = {
 const q3 = (pt, en, es) => tr(L(pt, en, es));
 MONSTERS.guardian = M(L('Guardião das Lágrimas','Guardian of Tears','Guardián de las Lágrimas'), 'thorn', ['#5a4a8a','#1f1a33'], { hp:2.1, atk:0.85, weak:'holy', resist:'ice', boss:true, moves:['roots','curse','hit','ward','charge'] });
 const vendorNpc = REGIONS.midgard.npcs.find(n => n.id === 'vendor');
-REGIONS.midgard.npcs.push(Object.assign({}, vendorNpc, { id:'sigrun', y:vendorNpc.y + 120, n:L('Sigrun, dos adornos','Sigrun, keeper of adornments','Sigrun, de los adornos') }));
+REGIONS.midgard.npcs.push(Object.assign({}, vendorNpc, { id:'sigrun', x:vendorNpc.x - 55, y:vendorNpc.y + 95, n:L('Sigrun, dos adornos','Sigrun, keeper of adornments','Sigrun, de los adornos') }));
 const RUNES = [['💧','Água','Water','Agua'], ['☀️','Sol','Sun','Sol'], ['🌿','Bétula','Birch','Abedul']];
 const ROOTS = [[0,2,1], [1,0,2], [2,0,1]];
 const CLUES = [
@@ -1259,12 +1260,12 @@ function questAction(kind, i, r) {
   if (kind === 'boss' && f && !f.done && f.root.every(Boolean)) {
     if (energy() < 10) { msg = T('noEnergy'); return; }
     setEnergy(energy() - 10); const d = { ...DUNGEONS[0], id:'q_tears', n:MONSTERS.guardian.n, level:5, rooms:[['guardian']] };
-    run = { d, extra:0, room:0, unit:heroUnit(hero()), gold:0, items:[], over:null, quest:true };
+    run = { d, extra:0, room:0, unit:restedUnit(), gold:0, items:[], over:null, quest:true };
     if (f.spirit) run.unit.elem = 'holy';
     screen = 'run'; mp.talk = null; startRoom();
     const boss = battle.foes[0], k = 1 + 0.2 * f.fail.filter(Boolean).length; boss.maxHp = boss.hp = Math.round(boss.hp * k); boss.atk = boss.matk = Math.round(boss.atk * k);
   }
-  if (kind === 'buy') { const price = COSMETICS[i][2], own = S.owned || (S.owned = {}); if (!own[i] && (S.tickets || 0) >= price) { S.tickets -= price; own[i] = 1; S.cos = +i + 1; log('cosmetic', tr(COSMETICS[i][0])); } }
+  if (kind === 'buy') { const price = COSMETICS[i][2], own = S.owned || (S.owned = {}); if (!own[i] && (S.tickets || 0) >= price) { S.tickets -= price; own[i] = 1; log('cosmetic', tr(COSMETICS[i][0])); } }
   if (kind === 'wear' && (S.owned || {})[i]) S.cos = S.cos === +i + 1 ? 0 : +i + 1;
   save();
 }
@@ -1413,6 +1414,77 @@ pBox.addEventListener('click', e => {
   draw();
 });
 setInterval(() => { if (!GRP) draw(); }, 500);
+
+/* Trilha sonora. Para trocar uma música, substitua o arquivo em audio/ (ou mude a lista). */
+const TRACKS = { midgard:['audio/midgard.wav'], batalha:['audio/batalha.wav'], chefe:['audio/chefe.wav'] };
+let au = { on:true, vol:25, sfx:25 }, actx = null, playing = null, wanted = null;
+try { Object.assign(au, JSON.parse(localStorage.getItem('ygg.audio'))); } catch (e) {}
+const buffers = {};
+const loadTrack = name => buffers[name] || (buffers[name] = (async () => {
+  for (const url of TRACKS[name]) try { const r = await fetch(url); if (r.ok) return await actx.decodeAudioData(await r.arrayBuffer()); } catch (e) {}
+  return null; })());
+function fadeOut(p) { const t = actx.currentTime; p.gain.gain.cancelScheduledValues(t); p.gain.gain.setValueAtTime(p.gain.gain.value, t); p.gain.gain.linearRampToValueAtTime(0, t + 0.7); p.src.stop(t + 0.75); }
+async function music(name) {
+  wanted = name; if (!actx || playing && playing.name === name) return;
+  if (playing) { fadeOut(playing); playing = null; }
+  if (!name) return;
+  const buf = await loadTrack(name); if (!buf || wanted !== name || playing) return;
+  const src = actx.createBufferSource(), gain = actx.createGain(), t = actx.currentTime;
+  src.buffer = buf; src.loop = true; src.connect(gain).connect(actx.destination);
+  gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(au.vol / 100, t + 0.9); src.start();
+  playing = { name, src, gain };
+}
+function currentTheme() {
+  if (!au.on || document.hidden) return null;
+  if (GRP && GRP.view && GRP.view.phase === 'fight') return 'batalha';
+  if (!run || !battle || run.over || battle.result) return 'midgard';
+  const last = run.d.rooms.slice(run.room + 1).every(r => !Array.isArray(r));
+  return last && battle.foes.some(f => f.boss) ? 'chefe' : 'batalha';
+}
+function wakeAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); } catch (e) {} }
+wakeAudio();
+for (const ev of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(ev, wakeAudio, true);
+setInterval(() => music(currentTheme()), 300);
+const audioPanel = () => `<div class="panel"><h3>🎵 ${tr(L('Áudio','Audio','Audio'))}</h3><label><input type="checkbox" data-au="on" ${au.on ? 'checked' : ''}> ${tr(L('Música','Music','Música'))}</label>${[['vol', L('Volume da música','Music volume','Volumen de música')], ['sfx', L('Volume dos efeitos (em breve)','Effects volume (soon)','Volumen de efectos (pronto)')]].map(([k, n]) => `<label>${tr(n)} <input type="range" min="0" max="100" value="${au[k]}" data-au="${k}"></label>`).join('')}</div>`;
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.au; if (!k) return;
+  au[k] = k === 'on' ? e.target.checked : +e.target.value;
+  if (k === 'vol' && playing) { playing.gain.gain.cancelScheduledValues(actx.currentTime); playing.gain.gain.value = au.vol / 100; }
+  try { localStorage.setItem('ygg.audio', JSON.stringify(au)); } catch (err) {}
+});
+
+/* Vida e Mana persistentes, regeneração de 5% a cada 30 s fora de combate, poções e partículas */
+const REGEN_MS = 30000;
+function resNow() {
+  const m = heroUnit(hero()), r = S.res || (S.res = { hp:m.maxHp, sp:m.maxSp, at:now() });
+  if (run && !run.over) { r.hp = run.unit.hp; r.sp = run.unit.sp; r.at = now(); }
+  else {
+    const n = Math.floor((now() - r.at) / REGEN_MS);
+    if (n > 0) { r.hp += Math.ceil(m.maxHp * 0.05) * n; r.sp += Math.ceil(m.maxSp * 0.05) * n; r.at += n * REGEN_MS; }
+  }
+  r.hp = Math.max(1, Math.min(m.maxHp, r.hp)); r.sp = Math.max(0, Math.min(m.maxSp, r.sp));
+  return { ...r, maxHp:m.maxHp, maxSp:m.maxSp };
+}
+function restedUnit() { const r = resNow(), u = heroUnit(hero()); u.hp = r.hp; u.sp = r.sp; return u; }
+function vitals() {
+  const r = resNow(), regen = r.hp < r.maxHp || r.sp < r.maxSp;
+  return `<div class="mini" id="vitals"><span>${T('hp')} ${r.hp}/${r.maxHp}</span>${bar(r.hp, r.maxHp, 'hp')}<span>${T('sp')} ${r.sp}/${r.maxSp}</span>${bar(r.sp, r.maxSp, 'sp')}</div>${regen ? `<p class="dim">${tr(L('Recuperando 5% a cada 30 s','Recovering 5% every 30 s','Recuperando 5% cada 30 s'))}</p>` : ''}`;
+}
+setInterval(() => { const el = $('#vitals'); if (el && S && !run) { const d = document.createElement('div'); d.innerHTML = vitals(); el.replaceWith(d.firstChild); save(); } }, REGEN_MS / 3);
+const manaShop = () => `<p class="dim">${tr(L('Poções de Mana','Mana Potions','Pociones de Maná'))}: ${S.manaPotions || 0}</p>${btn('buymp', tr(L('Comprar poção de Mana (30 ouro)','Buy Mana potion (30 gold)','Comprar poción de Maná (30 oro)')), S.char.gold < 30 || S.manaPotions >= 9 ? 'disabled' : '')}`;
+const cosmeticBag = () => { const own = Object.keys(S.owned || {}); return own.length ? `<div class="panel"><h3>${tr(L('Aparência (sem atributos)','Appearance (no stats)','Apariencia'))}</h3>${own.map(i => `<div class="row"><span class="grow">${tr(COSMETICS[i][0])}</span>${btn('q:wear:' + i, S.cos === +i + 1 ? T('unequip') : T('equip'))}</div>`).join('')}</div>` : ''; };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function particles(g, c, t) {
+  if (calm.matches) return;
+  const elf = region() !== REGIONS.midgard, w = WORLD.vw, h = WORLD.vh, wrap = (v, m) => ((v % m) + m) % m;
+  for (let i = 0; i < 28; i++) {
+    const x = c.x + wrap(i * 137 + t * (0.006 + i % 4 * 0.004) - c.x, w), y = c.y + wrap(i * 71 + (elf ? -t * 0.008 : t * 0.01) + Math.sin(t / 700 + i) * 9 - c.y, h);
+    g.globalAlpha = 0.35 + 0.35 * Math.abs(Math.sin(t / 600 + i));
+    g.fillStyle = elf ? ['#9ff', '#f9f', '#ffd'][i % 3] : i % 3 ? '#8fd14f' : '#ffe9a0';
+    g.fillRect(x | 0, y | 0, !elf && i % 3 ? 3 : 2, 2);
+  }
+  g.globalAlpha = 1;
+}
 
 // INTERFACE, SALVAMENTO E INTEGRAÇÕES
 const $ = s => document.querySelector(s);
@@ -1563,7 +1635,8 @@ function drawMap(cv, t) {
   g.save(); g.translate(-c.x, -c.y); g.drawImage(ground, 0, 0);
   if (mp.tap && t - mp.tap.t < 500) { g.strokeStyle = '#ffd45c'; g.lineWidth = 2; g.beginPath(); g.ellipse(mp.tap.x, mp.tap.y, 4 + (t - mp.tap.t) / 50, 3 + (t - mp.tap.t) / 80, 0, 0, 7); g.stroke(); }
   const list = R.decor.map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
-  const label = (text, x, y, color) => { g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
+  const tags = [], label = (...a) => tags.push(a), paint = (text, x, y, color) => { g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
+  particles(g, c, t);
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
   for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
   for (const s of R.spawns) if (alive(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
@@ -1572,6 +1645,7 @@ function drawMap(cv, t) {
   const hat = gear().find(i => i.slot === 'hat'), step = mp.path.length ? Math.abs(Math.sin(t / 90)) * 3 : 0;
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  tags.forEach(a => paint(...a));
   g.restore();
 }
 function wares() {
@@ -1591,7 +1665,7 @@ function talkPanel() {
   if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
   if (id === 'sigrun') body = shop();
-  if (id === 'vendor') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'vendor') body = manaShop() + `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'seer') body = q.step === 0 ? btn('quest', T('q0b'), 'class="main"')
     : q.step === 1 ? (q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : '')
     : q.step === 2 ? (S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : '') : '';
@@ -1621,7 +1695,7 @@ function fightWild(id) {
   const s = region().spawns.find(m => m.id === id);
   if (!s || !alive(s) || energy() < WORLD.fightEnergy) return;
   setEnergy(energy() - WORLD.fightEnergy);
-  run = { d:{ id:'map', n:TX.wild, level:s.lv, energy:WORLD.fightEnergy, bg:region().bg, rooms:[s.foes] }, extra:0, room:0, unit:heroUnit(hero()), gold:0, items:[], stones:{}, over:null, spawn:id };
+  run = { d:{ id:'map', n:TX.wild, level:s.lv, energy:WORLD.fightEnergy, bg:region().bg, rooms:[s.foes] }, extra:0, room:0, unit:restedUnit(), gold:0, items:[], stones:{}, over:null, spawn:id };
   log('start', run.d.n, WORLD.fightEnergy); mp.talk = null; msg = ''; save(); screen = 'run'; startRoom();
 }
 const dungeonCard = (d, i, extra = '') => `<div class="panel"><h2>${tr(d.n)}</h2><div class="dim">${d.realm} · ${T('rec', d.level)} · ${T('rooms', d.rooms.length)} · ⚡${d.energy}</div><p>${tr(d.d)}</p>${extra}
@@ -1639,7 +1713,7 @@ function equipWindow() {
 function lootBox() {
   if (!reveal) return '';
   const it = reveal.item;
-  return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
+  return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${reveal.pot ? `<h3>🧪 ${tr(reveal.pot === 'potions' ? L('Poção de Vida','Health Potion','Poción de Vida') : L('Poção de Mana','Mana Potion','Poción de Maná'))}</h3>` : ''}${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
   town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
@@ -1656,7 +1730,7 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${cosmeticBag()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
     ${S.inv.length ? S.inv.filter(i => !slotSel || i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)).sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
       const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
       return `<div class="panel"><b style="color:${itemColor(it)}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
@@ -1675,7 +1749,7 @@ const views = {
       return btn('habit:' + h.id, `${tr(h.n)} · ${got !== undefined ? T('done') + ' +' + got : '+' + can}`, got !== undefined || !can || testMode ? 'disabled' : ''); }).join('')}</div></div>`;
   },
   chron: () => `<div class="panel"><h2>${T('chron')}</h2>${S.log.slice(0, 80).map(e => `<div class="row"><span class="dim">${new Date(e.at).toLocaleString(['pt-BR','en-US','es-ES'][lang()], { dateStyle:'short', timeStyle:'short' })}</span><span class="grow">${esc(TX['log_' + e.k] ? T('log_' + e.k, ...e.a.map(x => Array.isArray(x) ? tr(x) : x)) : e.k)}</span></div>`).join('')}</div>`,
-  conf: () => `<div class="bag-tools">${btn('go:town', '← ' + T('town'))}${btn('go:bag', T('equipWin'))}</div><div class="panel"><label>${T('lang')} ${select('setlang', ['Português', 'English', 'Español'], lang())}</label>
+  conf: () => `<div class="bag-tools">${btn('go:town', '← ' + T('town'))}${btn('go:bag', T('equipWin'))}</div>${audioPanel()}<div class="panel"><label>${T('lang')} ${select('setlang', ['Português', 'English', 'Español'], lang())}</label>
     <p class="dim">${T('local')}</p>
     ${testMode ? '' : `${btn('backup', T('backup'))}${backupText ? `<p class="dim">${T('backupCopy')}</p><textarea rows="4" readonly>${esc(backupText)}</textarea>` : ''}<label class="dim">${T('restore')} <input type="file" id="restore" accept=".json"></label>
     <h3>${T('test')}</h3><p class="dim">${T('testD')}</p>${btn('testOn', T('testOn'))}
@@ -1725,6 +1799,7 @@ function roomCleared() {
   else startRoom();
 }
 function finish(result) {
+  S.res = { hp:Math.max(1, run.unit.hp), sp:run.unit.sp, at:now() };
   const gold = result === 'lose' ? Math.floor(run.gold / 2) : run.gold, items = result === 'lose' ? [] : run.items;
   S.char.gold += gold;
   if (result !== 'lose') { S.stones = S.stones || {}; for (const [e,n] of Object.entries(run.stones || {})) { S.stones[e] = (S.stones[e] || 0) + n; log('stone', tr(STONES[e]), n); } }
@@ -1794,6 +1869,7 @@ function play(type, id) {
   if (!battle || battle.result || busy) return;
   const u = run.unit, target = battle.foes[selected] && battle.foes[selected].hp > 0 ? battle.foes[selected] : battle.alive(battle.foes)[0];
   if (type === 'potion') { if (!S.potions) return; S.potions--; }
+ if (type === 'mpotion') { if (!S.manaPotions) return; S.manaPotions--; }
   const skill = u.skills.find(s => s.id === id);
   if (battle.act(u, { type, skill, target }) === false) return;
   battle.next(); consume();
@@ -1810,7 +1886,7 @@ function viewRun() {
   const u = run.unit, r = run.d.rooms[run.room];
   const status = '';
   if (battle) return `<div class="stage"><div class="battle-title">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}</div><div class="panel">${battle.foes.map((f, i) => f.hp > 0 ? `<button data-act="target:${i}" class="${i === selected ? 'on' : ''}"><div class="row"><b class="grow">${tr(f.name)}</b><span class="dim">${f.hp}/${f.maxHp} ${statusText(f)}</span></div><div class="dim">${weakText(f)}</div><div class="${f.intent === 'smash' ? 'gold' : 'dim'}">${T('i_' + f.intent)}</div></button>` : '').join('')}</div>
-    <div class="acts">${btn('attack', T('attack') + (u.elem ? '<span class="dim">' + elemTag(u.elem) + '</span>' : ''))}${btn('defend', T('defend'))}${u.skills.map(s => btn('skill:' + s.id, `${tr(s.n)}<span class="dim">${u.cds[s.id] > 0 ? T('cd', u.cds[s.id]) : T('sp') + ' ' + s.cost}${s.kind === 'phys' || s.kind === 'mag' ? (s.elem || u.elem ? ' · ' + elemTag(s.elem || u.elem) : '') : ''}</span>`, `data-tip="${s.id}"` + (battle.canUse(u, s) ? '' : ' aria-disabled="true"'))).join('')}${btn('potion', T('potion') + ' (' + S.potions + ')', S.potions ? '' : 'disabled')}</div>
+    <div class="acts">${btn('attack', T('attack') + (u.elem ? '<span class="dim">' + elemTag(u.elem) + '</span>' : ''))}${btn('defend', T('defend'))}${u.skills.map(s => btn('skill:' + s.id, `${tr(s.n)}<span class="dim">${u.cds[s.id] > 0 ? T('cd', u.cds[s.id]) : T('sp') + ' ' + s.cost}${s.kind === 'phys' || s.kind === 'mag' ? (s.elem || u.elem ? ' · ' + elemTag(s.elem || u.elem) : '') : ''}</span>`, `data-tip="${s.id}"` + (battle.canUse(u, s) ? '' : ' aria-disabled="true"'))).join('')}${btn('potion', T('potion') + ' (' + S.potions + ')', S.potions ? '' : 'disabled')}${btn('mpotion', tr(L('Poção de Mana','Mana Potion','Poción de Maná')) + ' (' + (S.manaPotions || 0) + ')', S.manaPotions ? '' : 'disabled')}</div>
     <div class="panel log">${logLines.slice(0, 12).map(l => `<div>${l}</div>`).join('')}</div>`;
   const head = `<div class="stage chest-stage"><div class="battle-title">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}${r === 'chest' ? btn('chest', '🎁', 'class="scene-chest" aria-label="' + T('open') + '"') : ''}</div>`;
   const body = r === 'chest' ? ''
@@ -1875,7 +1951,8 @@ function frame() {
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; S.char.cos = S.cos || 0; }
-  $('#app').innerHTML = html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
+  if (S) resNow();
+  $('#app').innerHTML = (S && !run ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -1910,10 +1987,12 @@ function action(act) {
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
   else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
-  else if (a === 'attack' || a === 'defend' || a === 'potion') play(a);
+  else if (a === 'attack' || a === 'defend' || a === 'potion' || a === 'mpotion') play(a);
+  else if (a === 'buymp') { if (S.char.gold >= 30 && !(S.manaPotions >= 9)) { S.char.gold -= 30; S.manaPotions = (S.manaPotions || 0) + 1; save(); } }
   else if (a === 'skill') play('skill', b);
   else if (a === 'target') selected = +b;
-  else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { drop('chest'); if (run.extra > 0) rollStone(STONE_SPECIAL_CHEST_CHANCE); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: run.items[run.items.length - 1] }; roomCleared(); }
+  else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { const roll = Math.random(), pot = roll < 0.4 ? 'potions' : roll < 0.75 ? 'manaPotions' : null;
+    if (pot) S[pot] = (S[pot] || 0) + 1; else drop('chest'); if (run.extra > 0) rollStone(STONE_SPECIAL_CHEST_CHANCE); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: pot ? null : run.items[run.items.length - 1], pot }; roomCleared(); }
   else if (a === 'q') questAction(b, c, act.split(':')[3]);
   else if (a === 'okloot') reveal = null;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;

@@ -19,7 +19,7 @@ async def main():
         r = await ev("ev(\"battle.foes[0].hp=0; const g=S.char.gold, n=S.inv.length; roomCleared(); render(); questWin(); [S.tickets, S.freya.done, S.char.gold-g, S.inv.length-n]\")")
         assert r == [1,1,0,0], r
         await ev("ev(\"run=null; screen='town'; questAction('buy',0); questAction('buy',0); mp.talk=['npc','sigrun']; render()\")")
-        assert await ev("ev('S.tickets===0 && S.cos===1 && !!S.owned[0]')")
+        assert await ev("ev('S.tickets===0 && !S.cos && !!S.owned[0]')")
         await pg.locator('.cos').first.scroll_into_view_if_needed(); await pg.screenshot(path="/tmp/q2.png")
         assert not e, e
         print("Missão de Freya e loja: OK"); await b.close()

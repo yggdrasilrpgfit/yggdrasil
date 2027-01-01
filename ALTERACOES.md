@@ -19,3 +19,7 @@ Interface V4: removido painel inferior de pontos; barra superior agora mostra ap
 V5: engrenagem posicionada sobre o canto superior direito do mapa; Altar transferido para o painel de personagem; botão voltar ao mapa em Ajustes e Altar; navegação superior removida.
 
 V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; seleção destacada em azul claro; botões redundantes de navegação removidos. Engrenagem sobre o mapa mantida.
+
+## v0.7 (parcial)
+- Trilha sonora (audio.js, pasta audio/), vida e mana persistentes com regeneração, poções de mana, novo baú 40/35/25, cosméticos não equipam sozinhos, Sigrun reposicionada, partículas.
+- Pendente: Midgard 4320×2880 com oito regiões e renderização por regiões; vida persistente na luta em grupo.

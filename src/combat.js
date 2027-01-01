@@ -107,7 +107,8 @@ class Battle {
     let tg = a.target && a.target.hp > 0 ? a.target : this.alive(this.foes)[0];
     if (a.type === 'attack') this.strike(u, tg, { pow:1, kind: u.base === 'mage' ? 'mag' : 'phys' });
     else if (a.type === 'defend') { u.st.guard = { turns:9 }; u.sp = Math.min(u.maxSp, u.sp + (u.base === 'mage' ? 14 : 8)); this.emit('status', { u, key:'guard' }); }
-    else if (a.type === 'potion') this.heal(u, u.maxHp * 0.45);
+    else if (a.type === 'potion') this.heal(u, u.maxHp * 0.4);
+    else if (a.type === 'mpotion') u.sp = Math.min(u.maxSp, u.sp + Math.round(u.maxSp * 0.4));
     else {
       const sk = a.skill;
       if (!this.canUse(u, sk)) return false;
