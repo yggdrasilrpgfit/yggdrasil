@@ -4,10 +4,11 @@ const read = f => fs.readFileSync(__dirname + '/../src/' + f, 'utf8');
 const party = read('party.js'), cut = (a, b) => party.slice(party.indexOf(a), party.indexOf(b));
 const ctx = { Math, Date, console }; vm.createContext(ctx);
 vm.runInContext(['rules.js', 'data.js', 'combat.js'].map(read).join('\n') + `
-let GRP; const tr = x => x, sync = () => {}, send = () => {}, nextRoom = () => {};
+let GRP; const partyFx = () => null, tr = x => x, sync = () => {}, send = () => {}, nextRoom = () => {};
 ${cut('function groupFoes', 'function startDungeon')}
 ${cut('const waiting', '/* Cada jogador')}
-function rate(level, d, n, runs = 400) {
+const mu = monsterUnit; monsterUnit = (k, l) => { const f = mu(k, l); f.atk *= 1.14; f.matk *= 1.14; f.maxHp = f.hp = Math.round(f.hp * 1.14); return f; };
+function rate(level, d, n, runs = 1500) {
   let wins = 0;
   for (let i = 0; i < runs; i++) {
     const us = Array.from({ length:n }, (_, k) => Object.assign(heroUnit({ name:'h' + k, cls:'novice', level, attrs:{ str:level * 2, agi:0, vit:level, int:0, dex:0, luk:0 }, gear:[] }), { pid:'p' + k }));
@@ -27,5 +28,5 @@ function rate(level, d, n, runs = 400) {
   return Math.round(wins / runs * 100);
 }
 function round(b) { const keep = b.checkEnd; tryRound(); }
-for (const [i, lv] of [[0, 3], [1, 6], [2, 11]]) console.log('dungeon', i, 'nv', lv, [1, 2, 4, 8].map(n => n + 'j ' + rate(lv, DUNGEONS[i], n) + '%').join('  '));
+for (const [i, lv] of [[0, 3], [1, 9]]) console.log('dungeon', i, 'nv', lv, [1, 2, 3, 4, 5, 8].map(n => n + 'j ' + rate(lv, DUNGEONS[i], n) + '%').join('  '));
 `, ctx);

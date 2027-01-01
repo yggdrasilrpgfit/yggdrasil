@@ -157,6 +157,7 @@ function drawMap(cv, t) {
   const hat = gear().find(i => i.slot === 'hat'), step = mp.path.length ? Math.abs(Math.sin(t / 90)) * 3 : 0;
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  playerBars(g, Math.round(mp.x), Math.round(mp.y));
   tags.forEach(a => paint(...a));
   g.restore();
 }
@@ -174,10 +175,10 @@ function talkPanel() {
   const n = region().npcs.find(p => p.id === id), q = quest();
   let body = '';
   if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
-  if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
   if (id === 'sigrun') body = shop();
-  if (id === 'vendor') body = manaShop() + `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'vendor') body = manaShop() + `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'seer') body = q.step === 0 ? btn('quest', T('q0b'), 'class="main"')
     : q.step === 1 ? (q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : '')
     : q.step === 2 ? (S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : '') : '';
@@ -242,7 +243,7 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${cosmeticBag()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${cosmeticBag()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}</div></div>
     ${S.inv.length ? S.inv.filter(i => !slotSel || i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)).sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
       const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
       return `<div class="panel"><b style="color:${itemColor(it)}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
@@ -464,7 +465,7 @@ function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; S.char.cos = S.cos || 0; }
   if (S) resNow();
-  $('#app').innerHTML = (S && !run ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
+  $('#app').innerHTML = (S && !run && screen !== 'town' ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -493,14 +494,14 @@ function action(act) {
   else if (a === 'class') {
     const need = S.char.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     if (CLASSES[b].from === S.char.cls && lv().level >= need && confirmed()) { S.char.cls = b; log('class', CLASSES[b].n); save(); }
-  } else if (a === 'buy' && S.char.gold >= 30 && S.potions < 9) { S.char.gold -= 30; S.potions++; save(); }
+  } else if (a === 'buy' && S.char.gold >= 15 && S.potions < 9) { S.char.gold -= 15; S.potions++; save(); }
   else if (a === 'equip') { const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
     if (at) delete S.equip[at]; else { S.equip[pick || (it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot)] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
   else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
   else if (a === 'attack' || a === 'defend' || a === 'potion' || a === 'mpotion') play(a);
-  else if (a === 'buymp') { if (S.char.gold >= 30 && !(S.manaPotions >= 9)) { S.char.gold -= 30; S.manaPotions = (S.manaPotions || 0) + 1; save(); } }
+  else if (a === 'buymp') { if (S.char.gold >= 15 && !(S.manaPotions >= 9)) { S.char.gold -= 15; S.manaPotions = (S.manaPotions || 0) + 1; save(); } }
   else if (a === 'skill') play('skill', b);
   else if (a === 'target') selected = +b;
   else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { const roll = Math.random(), pot = roll < 0.4 ? 'potions' : roll < 0.75 ? 'manaPotions' : null;

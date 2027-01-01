@@ -1,8 +1,5 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" href="./yggdrasil_icon_192.png">
-<link rel="apple-touch-icon" href="./yggdrasil_icon_192.png">
 <title>Yggdrasil RPG</title>
 <style>
 /* Visual de "taverna rúnica": um único tema escuro, de jogo */
@@ -674,7 +671,7 @@ const TX = {
   respec:['Redistribuir pontos','Reset points','Reiniciar puntos'], path:['Caminho','Path','Camino'], choose:['Escolher','Choose','Elegir'], sure:['Toque de novo para confirmar','Tap again to confirm','Toca otra vez para confirmar'],
   atLevel:['no nível {0}','at level {0}','en el nivel {0}'], skills:['Habilidades','Skills','Habilidades'], cd:['recarga {0}','cooldown {0}','recarga {0}'],
   equip:['Equipar','Equip','Equipar'], unequip:['Tirar','Remove','Quitar'], sell:['Vender {0}','Sell {0}','Vender {0}'], empty:['Vazio. Explore os portais.','Empty. Explore the portals.','Vacío. Explora los portales.'], needLv:['Requer nível {0}','Requires level {0}','Requiere nivel {0}'], only:['Só {0}','{0} only','Solo {0}'],
-  potion:['Poção','Potion','Poción'], potions:['Poções: {0}','Potions: {0}','Pociones: {0}'], buy:['Comprar poção ({0} ouro)','Buy potion ({0} gold)','Comprar poción ({0} oro)'],
+  potion:['Poção de Vida','Health Potion','Poción de Vida'], potions:['Poções de Vida: {0}','Health Potions: {0}','Pociones de Vida: {0}'], buy:['Comprar poção de Vida ({0} ouro)','Buy Health potion ({0} gold)','Comprar poción de Vida ({0} oro)'],
   enter:['Entrar','Enter','Entrar'], heroic:['Heroico','Heroic','Heroico'], rec:['Nível {0}','Level {0}','Nivel {0}'], noEnergy:['Energia insuficiente.','Not enough energy.','Energía insuficiente.'], rooms:['{0} salas','{0} rooms','{0} salas'],
   room:['Sala {0} de {1}','Room {0} of {1}','Sala {0} de {1}'], go:['Avançar','Advance','Avanzar'], flee2:['Voltar à cidade com o saque','Return to town with loot','Volver a la ciudad con el botín'], loot:['Saque ainda não garantido','Loot not yet secured','Botín aún no asegurado'],
   camp:['Um momento de calma.','A moment of calm.','Un momento de calma.'], chest:['Você encontrou um baú.','You found a chest.','Encontraste un cofre.'], open:['Abrir','Open','Abrir'],
@@ -866,6 +863,10 @@ function heroSprite(look, cls, hat) {
     if (c === 4) { s.part('#cfe8ff', P([24, 17], [30, 13], [36, 7], [42, 13], [48, 17])); s.dot('#58d6ff', 35, 12, 3, 3); }
     if (c === 5) { s.part('#9aa3ad', P([23, 20], [26, 9], [46, 9], [49, 20])); s.part('#e8dcc0', [P([25, 14], [13, 2], [22, 17]), P([47, 14], [59, 2], [50, 17])]); }
     if (c === 6) { s.part('#ffcf3f', P([25, 16], [24, 5], [30, 11], [36, 2], [42, 11], [48, 5], [47, 16])); s.dot('#e0466a', 35, 11, 3, 3); }
+    if (c === 7) s.part('#3f8f5a', P([24, 17], [22, 3], [30, 11], [36, 1], [42, 11], [50, 3], [48, 17]));
+    if (c === 8) s.part('#55556a', [P([22, 36], [22, 13], [36, 5], [50, 13], [50, 36], [45, 20], [27, 20]), P([23, 14], [20, 1], [31, 9]), P([49, 14], [52, 1], [41, 9])]);
+    if (c === 9) s.part('#d9c9a0', [P([24, 16], [6, 12], [4, 0], [14, 8], [26, 10]), P([48, 16], [66, 12], [68, 0], [58, 8], [46, 10])]);
+    if (c === 10) s.part('#eef4ff', [P([26, 14], [12, 0], [32, 9]), P([46, 14], [60, 0], [40, 9]), P([32, 11], [36, 0], [40, 11])]);
     // cobertura da classe (o chapéu equipado substitui)
     if (!hat) {
       if (o.head === 'helm') { s.part(o.armor, P([22, 26], [23, 12], [30, 7], [42, 7], [49, 12], [50, 26], [45, 27], [44, 19], [28, 19], [27, 27])); s.part(GOLD, Rr(28, 17, 16, 3)); s.part(o.plume, P([34, 8], [33, 1], [46, 0], [56, 10], [46, 7], [40, 9])); }
@@ -1250,7 +1251,7 @@ const COSMETICS = [
   [L('Tiara de Alfheim','Alfheim Tiara','Tiara de Alfheim'), 2, 2], [L('Elmo do Jarl','Jarl Helm','Casco del Jarl'), 3, 3], [L('Coroa de Freya','Crown of Freya','Corona de Freya'), 3, 4] ];
 function shop() {
   const own = S.owned || {};
-  return `<p>🎟️ ${q3('Tickets Rúnicos','Runic Tickets','Tickets Rúnicos')}: <b>${S.tickets || 0}</b></p><p class="dim">${q3('Só aparência, sem atributos.','Looks only, no stats.','Solo apariencia.')}</p>${COSMETICS.map(([n, r, price], i) => `<div class="row"><canvas class="cos" data-i="${i + 1}" width="72" height="80" style="width:54px;flex:none"></canvas><span class="grow" style="color:${RARITY[r].c}">${tr(n)}<br>🎟️ ${price}</span>${own[i] ? btn('q:wear:' + i, S.cos === i + 1 ? q3('Tirar','Remove','Quitar') : q3('Usar','Wear','Usar')) : btn('q:buy:' + i, q3('Comprar','Buy','Comprar'), (S.tickets || 0) < price ? 'disabled' : '')}</div>`).join('')}`;
+  return `<p>🎟️ ${q3('Tickets Rúnicos','Runic Tickets','Tickets Rúnicos')}: <b>${S.tickets || 0}</b></p><p class="dim">${q3('Só aparência, sem atributos.','Looks only, no stats.','Solo apariencia.')}</p>${COSMETICS.filter(c => c[1] < 5).map(([n, r, price], i) => `<div class="row"><canvas class="cos" data-i="${i + 1}" width="72" height="80" style="width:54px;flex:none"></canvas><span class="grow" style="color:${RARITY[r].c}">${tr(n)}<br>🎟️ ${price}</span>${own[i] ? btn('q:wear:' + i, S.cos === i + 1 ? q3('Tirar','Remove','Quitar') : q3('Usar','Wear','Usar')) : btn('q:buy:' + i, q3('Comprar','Buy','Comprar'), (S.tickets || 0) < price ? 'disabled' : '')}</div>`).join('')}`;
 }
 function questAction(kind, i, r) {
   const f = freya();
@@ -1276,7 +1277,7 @@ function questAction(kind, i, r) {
 function questWin() { const f = freya(); if (f && !f.done) { f.done = 1; S.tickets = (S.tickets || 0) + 1; log('ticket'); } }
 
 /* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const GAME_VER = '0.8', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -1288,13 +1289,13 @@ async function peerNew(id) {
   if (TURN_URL) try { opt.config = { iceServers:[{ urls:'stun:stun.l.google.com:19302' }, ...await (await fetch(TURN_URL)).json()] }; } catch (e) {}
   return new Promise((ok, no) => { const peer = id ? new Peer(id, opt) : new Peer(opt); peer.on('open', () => ok(peer)); peer.on('error', no); });
 }
-const myHello = () => ({ t:'hello', unit:Object.assign(heroUnit(hero()), { look:S.char, cls:S.char.cls, hat:partyHat() }), level:lv().level, energy:energy() });
+const myHello = () => ({ t:'hello', ver:GAME_VER, unit:Object.assign(heroUnit(hero()), { look:S.char, cls:S.char.cls, hat:partyHat() }), level:lv().level, energy:energy() });
 const partyHat = () => { const h = gear().find(i => i.slot === 'hat'); return h ? BASES.hat[h.base].look : null; };
-async function hostGame(dg = 0) {
+async function hostGame(dg = 0, raid = false) {
   GRP = { host:true, wait:true }; draw();
   try {
     const code = Math.random().toString(36).slice(2, 8).toUpperCase(), peer = await peerNew('ygg-' + code);
-    GRP = { host:true, me:'h', code, peer, conns:{}, players:{ h:myHello() }, dg, phase:'lobby' };
+    GRP = { host:true, me:'h', code, peer, conns:{}, players:{ h:myHello() }, dg, raid, phase:'lobby' };
     peer.on('connection', c => c.on('open', () => {
       c.on('data', m => hostGet(c.peer, m, c));
       c.on('close', () => { delete GRP.conns[c.peer]; delete GRP.players[c.peer]; const u = GRP.battle && GRP.battle.party.find(x => x.pid === c.peer); if (u) u.hp = 0; tryRound(); sync(); });
@@ -1314,23 +1315,29 @@ async function joinGame(code) {
   } catch (e) { GRP = { error:1 }; draw(); }
 }
 function hostGet(id, m, c) {
-  if (m.t === 'hello') { if (GRP.phase !== 'lobby' || Object.keys(GRP.players).length >= PARTY_MAX) return c.send({ t:'full' }); GRP.conns[id] = c; GRP.players[id] = m; }
-  if (m.t === 'act' && GRP.battle) { const u = GRP.battle.party.find(x => x.pid === id); if (u && u.hp > 0 && m.round === GRP.battle.round) { GRP.acts[id] = m.a; tryRound(); } }
+  if (m.t === 'hello') { if (m.ver !== GAME_VER) { GRP.note = P3('Alguém tentou entrar com outra versão. Recarreguem o jogo.','Someone tried to join with another version. Reload the game.','Alguien intentó entrar con otra versión. Recarguen el juego.'); c.send({ t:'full' }); return sync(); }
+    if (GRP.phase !== 'lobby' || Object.keys(GRP.players).length >= PARTY_MAX) return c.send({ t:'full' }); GRP.conns[id] = c; GRP.players[id] = m; }
+  if (m.t === 'act' && GRP.battle) { const u = GRP.battle.party.find(x => x.pid === id); if (u && u.hp > 0 && m.round === GRP.battle.round) { if (u.loan && m.a.type in u.loan) { if (u.loan[m.a.type] <= 0) return; u.loan[m.a.type]--; } GRP.acts[id] = m.a; tryRound(); } }
   sync();
 }
-/* Grupo fica um pouco mais fácil que jogar sozinho: vida e ataques extras crescem menos que o grupo */
+/* Vida e ataques dos inimigos = jogadores × fator. Fatores calibrados por simulação (tests/party_balance.js)
+   para a chance de vitória subir, sobre o solo: +10 pontos em dupla, +20 em trio, +25 com 4, +30 a +37 de 5 a 8. */
 function groupFoes(keys, level, n) {
-  return keys.map(k => { const f = monsterUnit(k, level); f.maxHp = f.hp = Math.round(f.hp * (1 + 0.95 * (n - 1))); return f; });
+  return keys.map(k => { const f = monsterUnit(k, level); f.maxHp = f.hp = Math.round(f.hp * groupPower(n)); return f; });
 }
+const FACTOR = [0, 1, 0.96, 0.92, 0.92, 0.90, 0.89, 0.89, 0.88];
+const groupPower = n => n * FACTOR[n];
 function startDungeon() {
-  const d = DUNGEONS[GRP.dg], ids = Object.keys(GRP.players);
+  const d = dgOf(GRP), ids = Object.keys(GRP.players);
+  if (GRP.raid && (!raidOpen() || ids.length < RAID_MIN)) { GRP.note = P3('A raid precisa de 3 jogadores e abre de quinta a domingo.','The raid needs 3 players and opens Thursday to Sunday.','La raid necesita 3 jugadores y abre de jueves a domingo.'); return sync(); }
   if (ids.some(i => GRP.players[i].energy < d.energy)) { GRP.note = P3('Alguém está sem energia.','Someone lacks energy.','Alguien no tiene energía.'); return sync(); }
   GRP.units = ids.map(i => Object.assign(GRP.players[i].unit, { pid:i, st:{}, cds:{}, taunt:0 }));
-  GRP.fx = null; GRP.phase = 'fight'; GRP.room = 0; GRP.log = []; GRP.note = ''; ids.forEach(i => send(i, { t:'loot', energy:d.energy })); nextRoom();
+  GRP.fx = null; GRP.phase = 'fight'; GRP.room = 0; GRP.log = []; GRP.note = ''; ids.forEach(i => send(i, { t:'loot', energy:d.energy, start:true })); nextRoom();
+  if (GRP.raid) { GRP.battle.foes = [raidFoe(GRP.battle.party.map(u => Object.assign(u, { level:GRP.players[u.pid].level, loan:{ ...RAID_LOAN } })))]; GRP.st = { turn:0, phase:1 }; }
 }
 const send = (id, m) => id === 'h' ? takeLoot(m) : GRP.conns[id] && GRP.conns[id].send(m);
 function nextRoom() {
-  const d = DUNGEONS[GRP.dg], r = d.rooms[GRP.room];
+  const d = dgOf(GRP), r = d.rooms[GRP.room];
   if (r === undefined) { GRP.phase = 'win'; GRP.battle = null; return; }
   if (!Array.isArray(r)) { if (r === 'chest') GRP.units.forEach(u => send(u.pid, { t:'loot', level:d.level, source:'chest', gold:chestGold(d.level) })); GRP.room++; return nextRoom(); }
   GRP.units.forEach(u => { if (u.hp <= 0 && GRP.players[u.pid]) u.hp = Math.round(u.maxHp * 0.25); u.st = {}; u.cds = {}; });
@@ -1347,7 +1354,7 @@ function tryRound() {
     if (u.side === 'e') {
       if (stunned) { u.charging = false; u.turn++; b.plan(u); continue; }
       b.enemyTurn(u);
-      let extra = Math.floor(0.9 * (n - 1) + Math.random());
+      let extra = GRP.raid ? 0 : Math.floor(groupPower(n) - 1 + Math.random());
       while (extra-- > 0 && b.alive(b.party).length) { const h = b.alive(b.party); b.strike(u, h[Math.floor(Math.random() * h.length)], { pow:1, kind:'phys' }); }
     } else {
       u.sp = Math.min(u.maxSp, u.sp + (u.base === 'mage' ? 6 : 3)); if (u.base === 'acolyte') b.heal(u, u.maxHp * 0.02);
@@ -1357,19 +1364,22 @@ function tryRound() {
       if (b.act(u, { type:sk ? 'skill' : a.type === 'skill' ? 'attack' : a.type, skill:sk, target:tg }) === false) b.act(u, { type:'attack', target:tg });
     }
   }
+  if (GRP.raid && b.alive(b.party).length) raidTurn(b, GRP.st);
   GRP.fx = partyFx(b);
   GRP.log = b.events.filter(e => e.type === 'dmg' || e.type === 'heal').slice(-12).map(e => `${Array.isArray(e.u.name) ? tr(e.u.name) : e.u.name} ${e.type === 'heal' ? '+' : '-'}${e.v}`);
   b.round++; GRP.acts = {}; b.checkEnd();
   if (b.result === 'lose') { GRP.phase = 'lose'; GRP.battle = null; GRP.units.forEach(u => send(u.pid, { t:'loot', end:'lose' })); }
-  else if (b.result === 'win') {
-    const d = DUNGEONS[GRP.dg], boss = d.rooms[GRP.room].some(k => MONSTERS[k].boss), gold = roomGold(d.level, b.foes.length, boss);
+  else if (GRP.raid && b.foes[0].hp <= 0) { GRP.phase = 'win'; GRP.battle = null; GRP.units.forEach(u => { send(u.pid, { t:'loot', reward:true }); send(u.pid, { t:'loot', end:'win' }); }); }
+  else if (b.result === 'win' && !GRP.raid) {
+    const d = dgOf(GRP), boss = d.rooms[GRP.room].some(k => MONSTERS[k].boss), gold = roomGold(d.level, b.foes.length, boss);
     b.party.forEach(u => send(u.pid, { t:'loot', level:d.level, gold, source:boss ? 'boss' : Math.random() < NORMAL_DROP ? 'normal' : null }));
     GRP.room++; nextRoom(); if (GRP.phase === 'win') GRP.units.forEach(u => send(u.pid, { t:'loot', end:'win' }));
   }
 }
 /* Cada jogador guarda o próprio saque; só entra na mochila no fim */
 function takeLoot(m) {
-  if (m.energy) { setEnergy(energy() - m.energy); GRP.bag = { gold:0, items:[] }; save(); }
+  if (m.reward) GRP.bag.items.push(...raidReward());
+  if (m.start) { setEnergy(energy() - m.energy); GRP.bag = { gold:0, items:[] }; save(); }
   if (m.gold) GRP.bag.gold += m.gold;
   if (m.source) { const me = heroUnit(hero()); GRP.bag.items.push(makeItem(m.level, rollRarity(me.attrs.luk, m.source), undefined, Math.random, me.base)); }
   if (m.end) { const win = m.end === 'win', gold = win ? GRP.bag.gold : Math.floor(GRP.bag.gold / 2); S.char.gold += gold; if (win) GRP.bag.items.forEach(it => { S.inv.push(it); log('item', itemName(it)); }); GRP.result = { gold, items:win ? GRP.bag.items : [] }; save(); render(); draw(); }
@@ -1377,15 +1387,16 @@ function takeLoot(m) {
 function sync() {
   if (!GRP || !GRP.host || !GRP.peer) return draw();
   const b = GRP.battle;
-  const view = { phase:GRP.phase, dg:GRP.dg, room:GRP.room, note:GRP.note || '', fx:GRP.fx || null, log:GRP.log || [], round:b ? b.round : 0,
-    heroes:(b ? b.party : Object.entries(GRP.players).map(([pid, p]) => ({ ...p.unit, pid }))).map(u => ({ pid:u.pid, name:u.name, look:u.look, cls:u.cls, hat:u.hat, level:GRP.players[u.pid] && GRP.players[u.pid].level, hp:u.hp, maxHp:u.maxHp, sp:u.sp, maxSp:u.maxSp, cds:u.cds || {}, skills:u.skills.map(s => ({ id:s.id, n:s.n, cost:s.cost, tg:s.tg })), ready:!!(GRP.acts || {})[u.pid] })),
+  const view = { ver:GAME_VER, phase:GRP.phase, dg:GRP.dg, room:GRP.room, note:GRP.note || '', raid:GRP.raid, warn:GRP.raid && b ? raidWarn(GRP.st, b.party) : '', fx:GRP.fx || null, log:GRP.log || [], round:b ? b.round : 0,
+    heroes:(b ? b.party : Object.entries(GRP.players).map(([pid, p]) => ({ ...p.unit, pid }))).map(u => ({ pid:u.pid, name:u.name, look:u.look, cls:u.cls, hat:u.hat, level:GRP.players[u.pid] && GRP.players[u.pid].level, hp:u.hp, maxHp:u.maxHp, sp:u.sp, maxSp:u.maxSp, cds:u.cds || {}, loan:u.loan, skills:u.skills.map(s => ({ id:s.id, n:s.n, cost:s.cost, tg:s.tg })), ready:!!(GRP.acts || {})[u.pid] })),
     foes:b ? b.foes.map(f => ({ key:f.key, name:f.name, hp:f.hp, maxHp:f.maxHp, intent:f.intent })) : [] };
   Object.values(GRP.conns).forEach(c => c.send({ t:'view', view })); GRP.view = view; draw();
 }
 function choose(type, id) {
   const v = GRP.view, me = v.heroes.find(h => h.pid === GRP.me), sk = me.skills.find(s => s.id === id);
   const ally = sk && (sk.tg === 'ally');
-  if (type === 'potion') { if (!S.potions) return; S.potions--; save(); }
+  if (v.raid && me.loan && type in me.loan) { if (!me.loan[type]) return; const u = GRP.host && GRP.battle.party.find(x => x.pid === 'h'); if (u) u.loan[type]--; }
+  else if (type === 'potion') { if (!S.potions) return; S.potions--; save(); }
   const a = { type, id, target:ally ? v.foes.length + GRP.ally : GRP.foe };
   if (GRP.host) { GRP.acts.h = a; tryRound(); sync(); } else GRP.conn.send({ t:'act', a, round:v.round });
 }
@@ -1395,21 +1406,23 @@ function draw() {
   const v = GRP.view, b = (a, label, x = '') => `<button data-mp="${a}" ${x}>${label}</button>`, meter = (u, c) => `<progress class="${c}" max="${u.maxHp}" value="${u.hp}"></progress> ${u.hp}/${u.maxHp}`;
   let h = '';
   if (GRP.wait) h = `<p>${P3('Conectando…','Connecting…','Conectando…')}</p>`;
-  else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou já em luta.','Room full or already fighting.','Sala llena o en combate.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
-  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p>`;
+  else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia, em luta ou com outra versão do jogo.','Room full, fighting or on another game version.','Sala llena, en combate o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
+  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><h3>${P3('Raid semanal','Weekly raid','Raid semanal')}: ${tr(raidNow().n)}</h3>${raidOpen() ? b('raid', P3('Hospedar raid','Host raid','Crear raid')) : `<p class="dim">${P3('Fechada. Abre de quinta a domingo.','Closed. Opens Thursday to Sunday.','Cerrada. Abre de jueves a domingo.')}</p>`}`;
   else if (!v) h = '<p>…</p>';
-  else if (v.phase === 'lobby') h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${GRP.host ? DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar','Start','Empezar'), 'class="main"') : `<p>${tr(DUNGEONS[v.dg].n)} · ${P3('aguarde o anfitrião','waiting for host','espera al anfitrión')}</p>`}<p>${esc(v.note)}</p>`;
+  else if (v.phase === 'lobby') h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('3 a 8 jogadores · sem energia','3 to 8 players · no energy','3 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar','Start','Empezar'), 'class="main"') : `<p>${tr(dgOf(v).n)} · ${P3('aguarde o anfitrião','waiting for host','espera al anfitrión')}</p>`}<p>${esc(v.note)}</p>`;
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0;
-    h = `<h3>${tr(DUNGEONS[v.dg].n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
-    ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, me.sp < s.cost || me.cds[s.id] > 0 ? 'disabled' : '')).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
+    h = `<h3>${tr(dgOf(v).n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.warn ? `<p class="toast"><b>${esc(v.warn)}</b></p>` : ''}${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
+    ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${v.raid ? ['potion', 'mpotion'].map(k => b('do:' + k, `${k === 'potion' ? T('potion') : P3('Poção de Mana','Mana Potion','Poción de Maná')} (${me.loan[k]})`, me.loan[k] ? '' : 'disabled')).join('') : b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, me.sp < s.cost || me.cds[s.id] > 0 ? 'disabled' : '')).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
   else h = `<div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div><h3>${v.phase === 'win' ? P3('Vitória!','Victory!','¡Victoria!') : P3('O grupo caiu.','The party fell.','El grupo cayó.')}</h3>${GRP.result ? `<p>🪙 +${GRP.result.gold}</p>${GRP.result.items.map(it => `<p>${itemName(it)}</p>`).join('')}` : ''}`;
-  pBox.innerHTML = `<div class="pwin"><div class="panel">${h}${b('quit', T('close'))}</div></div>`;
+  const old = v && v.ver !== GAME_VER ? `<p class="toast">${P3('O anfitrião está com outra versão. Recarreguem o jogo nos dois aparelhos.','The host has another version. Reload the game on both devices.','El anfitrión tiene otra versión. Recarguen el juego en ambos.')}</p>` : '';
+  pBox.innerHTML = `<div class="pwin"><div class="panel">${old}${h}<p class="dim">v${GAME_VER}</p>${b('quit', T('close'))}</div></div>`;
 }
 pBox.addEventListener('click', e => {
   const el = e.target.closest('[data-mp]'); if (!el || el.disabled) return; e.stopPropagation();
   const [a, x, y] = el.dataset.mp.split(':');
   if (a === 'open') GRP = { menu:true };
   if (a === 'host') return hostGame();
+  if (a === 'raid') return hostGame(0, true);
   if (a === 'join') return joinGame($('#pcode').value);
   if (a === 'quit') { if (GRP.peer) GRP.peer.destroy(); GRP = null; }
   if (a === 'dg') { GRP.dg = +x; return sync(); }
@@ -1434,7 +1447,7 @@ function paintParty(t) {
   const n = act3 ? Math.floor((t - act3.start) / act3.step) : 0, e = act3 && act3.ev[n];
   if (act3 && !e) act3 = null;
   const part = e ? ((t - act3.start) % act3.step) / act3.step : 0, jump = id => e && e.a === id ? Math.sin(part * Math.PI) * 30 : 0;
-  const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216); drawScene(g, DUNGEONS[v.dg].bg, t);
+  const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216); drawScene(g, dgOf(v).bg, t);
   v.heroes.forEach((u, i) => {
     const row = Math.floor(i / 4), x = 26 + (i % 4) * 40 + row * 20, y = 158 + row * 45; pos[u.pid] = [x, y];
     g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); g.scale(0.6, 0.6); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
@@ -1455,6 +1468,61 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-party]'); if (!el) return; const i = +el.dataset.party;
   if (GRP && GRP.host && GRP.peer) { GRP.dg = i; sync(); } else hostGame(i);
 });
+
+/* Raid semanal (quinta a domingo): sem energia, 3 a 8 jogadores, um chefe por semana */
+const RAID_MIN = 3, RAID_LOAN = { potion:3, mpotion:2 };
+const RAIDS = [
+  { key:'r_jormun', mul:1, n:L('Jörmungandr','Jörmungandr','Jörmungandr'), base:'worm', color:['#3f8f5a','#12321f'], weak:'ice', tip:L('Envenena o grupo a cada fase.','Poisons the party each phase.','Envenena al grupo en cada fase.') },
+  { key:'r_fenrir', mul:1.35, n:L('Fenrir','Fenrir','Fenrir'), base:'wolf', color:['#55556a','#14141f'], weak:'holy', tip:L('Caça o jogador mais ferido.','Hunts the most wounded player.','Caza al jugador más herido.') },
+  { key:'r_troll', mul:1.2, n:L('Rei Troll da Montanha','Mountain Troll King','Rey Trol de la Montaña'), base:'troll', color:['#6f7f5f','#262e1f'], weak:'fire', tip:L('Endurece a pele de tempos em tempos.','Hardens its skin now and then.','Endurece la piel cada cierto tiempo.') },
+  { key:'r_hrae', mul:0.9, n:L('Hræsvelgr, a Águia dos Ventos','Hræsvelgr, the Wind Eagle','Hræsvelgr, el Águila de los Vientos'), base:'raven', color:['#dfe8f5','#4a5a7a'], weak:'lightning', tip:L('Suas rajadas atingem todos.','Its gusts hit everyone.','Sus ráfagas golpean a todos.') } ];
+RAIDS.forEach(r => { MONSTERS[r.key] = M(r.n, r.base, r.color, { hp:1, atk:1, weak:r.weak, boss:true, moves:['hit','hit','curse','hit','charge'] }); });
+MONSTERS.r_add = M(L('Raiz Faminta','Hungry Root','Raíz Hambrienta'), 'thorn', ['#7a5a3a','#2a1d10'], { hp:1, atk:0.5, weak:'fire', moves:['hit'] });
+const raidOpen = (d = new Date(now())) => [4, 5, 6, 0].includes(d.getDay());
+const raidWeek = () => Math.round(weekStart(now()) / 6048e5);
+const raidNow = () => RAIDS[raidWeek() % RAIDS.length];
+const dgOf = v => v.raid ? { n:raidNow().n, bg:DUNGEONS[DUNGEONS.length - 1].bg, energy:0, level:1, rooms:[[raidNow().key]] } : DUNGEONS[v.dg];
+function raidFoe(units) {
+  const n = units.length, avg = k => units.reduce((a, u) => a + u[k], 0) / n;
+  const f = monsterUnit(raidNow().key, Math.round(avg('level') || 10));
+  f.maxHp = f.hp = Math.round(units.reduce((a, u) => a + Math.max(u.atk, u.matk), 0) * 60 / (60 + (f.def || 0) * 1.5) * 12);
+  f.atk = f.matk = Math.round((0.028 + 0.0015 * n) * avg('maxHp') * (60 + avg('def') * 1.5) / 60 * raidNow().mul);
+  return f;
+}
+/* Mecânicas aplicadas ao fim de cada turno; devolve o aviso do próximo */
+function raidTurn(b, st) {
+  const boss = b.foes[0], heroes = () => b.alive(b.party), hurt = (u, pct) => { const v = Math.min(u.hp, Math.round(u.maxHp * pct * (u.st.guard ? 0.2 : 1))); u.hp -= v; b.events.push({ type:'dmg', u, v, src:boss }); };
+  if (boss.hp <= 0) return null;
+  const turn = ++st.turn, key = raidNow().key, pick = () => heroes()[Math.floor(Math.random() * heroes().length)];
+  if (st.warn === 'smash') heroes().forEach(u => hurt(u, 0.4));
+  if (st.warn === 'mark') { const t = heroes().find(u => u.taunt > 0) || heroes().find(u => u.pid === st.mark); if (t) hurt(t, 0.6); }
+  const add = b.foes[1];
+  if (add && add.hp > 0 && turn >= st.addAt + 2) boss.hp = Math.min(boss.maxHp, boss.hp + Math.round(boss.maxHp * 0.04));
+  const phase = boss.hp > boss.maxHp * 0.66 ? 1 : boss.hp > boss.maxHp * 0.33 ? 2 : 3;
+  if (phase > st.phase) { st.phase = phase; if (key === 'r_jormun') heroes().forEach(u => b.addStatus(u, 'poison', 3, Math.round(u.maxHp * 0.06))); }
+  for (let i = Math.floor(b.party.length / 4) + st.phase - 1; i > 0 && heroes().length; i--)
+    b.strike(boss, key === 'r_fenrir' ? heroes().sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0] : pick(), { pow:0.7, kind:'phys' });
+  if (key === 'r_troll' && turn % 6 === 0) b.addStatus(boss, 'shield', 2, Math.round(boss.maxHp * 0.06));
+  if (key === 'r_hrae' && turn % 4 === 0) heroes().forEach(u => hurt(u, 0.08));
+  if (turn > 30) boss.atk = boss.matk = Math.round(boss.atk * 1.06);
+  if (turn % 7 === 0 && !(add && add.hp > 0)) { const r = monsterUnit('r_add', boss.level); r.maxHp = r.hp = Math.round(boss.maxHp * 0.05); r.atk = r.matk = Math.round(boss.atk * 0.4); b.foes[1] = r; st.addAt = turn; }
+  st.warn = null; st.mark = null;
+  if (turn % 5 === 4 && heroes().length) st.warn = 'smash';
+  else if (turn % 5 === 2 && heroes().length) { st.warn = 'mark'; st.mark = pick().pid; }
+}
+const raidWarn = (st, heroes) => st.warn === 'smash' ? tr(L('⚠️ GOLPE DEVASTADOR! Todos: Defender.','⚠️ DEVASTATING BLOW! Everyone: Defend.','⚠️ ¡GOLPE DEVASTADOR! Todos: Defender.')) : st.warn === 'mark' ? tr(L('🎯 Marcado: ','🎯 Marked: ','🎯 Marcado: ')) + ((heroes.find(h => h.pid === st.mark) || {}).name || '') + tr(L(' — Defender (ou o tanque provoca).',' — Defend (or the tank taunts).',' — Defender (o el tanque provoca).')) : '';
+/* Prêmio (uma vez por semana): equipamento forte e 10% de cosmético Mítico */
+const MYTHIC = [L('Coroa da Serpente','Serpent Crown','Corona de la Serpiente'), L('Capuz de Fenrir','Fenrir Hood','Capucha de Fenrir'), L('Chifres do Rei Troll','Troll King Horns','Cuernos del Rey Trol'), L('Penas da Águia','Eagle Plumes','Plumas del Águila')];
+MYTHIC.forEach(n => COSMETICS.push([n, 5, 99]));
+function raidReward() {
+  if (S.raidWeek === raidWeek()) return [];
+  S.raidWeek = raidWeek();
+  const me = heroUnit(hero()), it = makeItem(lv().level + 5, Math.random() < 0.25 ? 4 : 3, undefined, Math.random, me.base);
+  for (const k in it.st) it.st[k] = Math.ceil(it.st[k] * 1.5);
+  const i = 6 + raidWeek() % RAIDS.length, own = S.owned || (S.owned = {});
+  if (!own[i] && Math.random() < 0.10) { own[i] = 1; log('cosmetic', tr(COSMETICS[i][0])); }
+  return [it];
+}
 
 /* Trilha sonora. Para trocar uma música, substitua o arquivo em audio/ (ou mude a lista). */
 const TRACKS = { midgard:['audio/midgard.wav'], batalha:['audio/batalha.wav'], chefe:['audio/chefe.wav'] };
@@ -1480,7 +1548,7 @@ function currentTheme() {
   if (!au.on || document.hidden) return null;
   const bossAt = (d, room) => d.rooms.slice(room + 1).every(r => !Array.isArray(r));
   const v = GRP && GRP.view;
-  if (v && v.phase === 'fight') return bossAt(DUNGEONS[v.dg], v.room) && v.foes.some(f => MONSTERS[f.key].boss) ? 'chefe' : 'batalha';
+  if (v && v.phase === 'fight') return bossAt(dgOf(v), v.room) && v.foes.some(f => MONSTERS[f.key].boss) ? 'chefe' : 'batalha';
   if (!run || run.over && !reveal) return 'midgard';
   return battle && bossAt(run.d, run.room) && battle.foes.some(f => f.boss) ? 'chefe' : 'batalha';
 }
@@ -1518,7 +1586,7 @@ function vitals() {
   return `<div class="mini" id="vitals"><span>${T('hp')} ${r.hp}/${r.maxHp}</span>${bar(r.hp, r.maxHp, 'hp')}<span>${T('sp')} ${r.sp}/${r.maxSp}</span>${bar(r.sp, r.maxSp, 'sp')}</div>${regen ? `<p class="dim">${tr(L('Recuperando 5% a cada 30 s','Recovering 5% every 30 s','Recuperando 5% cada 30 s'))}</p>` : ''}`;
 }
 setInterval(() => { const el = $('#vitals'); if (el && S && !run) { const d = document.createElement('div'); d.innerHTML = vitals(); el.replaceWith(d.firstChild); save(); } }, REGEN_MS / 3);
-const manaShop = () => `<p class="dim">${tr(L('Poções de Mana','Mana Potions','Pociones de Maná'))}: ${S.manaPotions || 0}</p>${btn('buymp', tr(L('Comprar poção de Mana (30 ouro)','Buy Mana potion (30 gold)','Comprar poción de Maná (30 oro)')), S.char.gold < 30 || S.manaPotions >= 9 ? 'disabled' : '')}`;
+const manaShop = () => `<p class="dim">${tr(L('Poções de Mana','Mana Potions','Pociones de Maná'))}: ${S.manaPotions || 0}</p>${btn('buymp', tr(L('Comprar poção de Mana (15 ouro)','Buy Mana potion (15 gold)','Comprar poción de Maná (15 oro)')), S.char.gold < 15 || S.manaPotions >= 9 ? 'disabled' : '')}`;
 const cosmeticBag = () => { const own = Object.keys(S.owned || {}); return own.length ? `<div class="panel"><h3>${tr(L('Aparência (sem atributos)','Appearance (no stats)','Apariencia'))}</h3>${own.map(i => `<div class="row"><span class="grow">${tr(COSMETICS[i][0])}</span>${btn('q:wear:' + i, S.cos === +i + 1 ? T('unequip') : T('equip'))}</div>`).join('')}</div>` : ''; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function particles(g, c, t) {
@@ -1531,6 +1599,15 @@ function particles(g, c, t) {
     g.fillRect(x | 0, y | 0, !elf && i % 3 ? 3 : 2, 2);
   }
   g.globalAlpha = 1;
+}
+/* Barrinhas de Vida e Mana embaixo do personagem, no mapa */
+let barCache = null, barAt = 0;
+function playerBars(g, x, y) {
+  if (!barCache || Date.now() - barAt > 500) { barCache = resNow(); barAt = Date.now(); }
+  const r = barCache;
+  [[r.hp / r.maxHp, '#e8525f', 4], [r.sp / r.maxSp, '#4aa8ff', 9]].forEach(([v, color, dy]) => {
+    g.fillStyle = '#0d0a1c'; g.fillRect(x - 17, y + dy, 34, 4); g.fillStyle = color; g.fillRect(x - 16, y + dy + 1, Math.round(32 * v), 2);
+  });
 }
 
 // INTERFACE, SALVAMENTO E INTEGRAÇÕES
@@ -1692,6 +1769,7 @@ function drawMap(cv, t) {
   const hat = gear().find(i => i.slot === 'hat'), step = mp.path.length ? Math.abs(Math.sin(t / 90)) * 3 : 0;
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  playerBars(g, Math.round(mp.x), Math.round(mp.y));
   tags.forEach(a => paint(...a));
   g.restore();
 }
@@ -1709,10 +1787,10 @@ function talkPanel() {
   const n = region().npcs.find(p => p.id === id), q = quest();
   let body = '';
   if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
-  if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
   if (id === 'sigrun') body = shop();
-  if (id === 'vendor') body = manaShop() + `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}`;
+  if (id === 'vendor') body = manaShop() + `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'seer') body = q.step === 0 ? btn('quest', T('q0b'), 'class="main"')
     : q.step === 1 ? (q.kills >= 3 ? btn('quest', T('q1b'), 'class="main"') : '')
     : q.step === 2 ? (S.cleared.gnaw ? btn('quest', T('q1b'), 'class="main"') : '') : '';
@@ -1777,7 +1855,7 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${cosmeticBag()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 30), S.char.gold < 30 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${cosmeticBag()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}</div></div>
     ${S.inv.length ? S.inv.filter(i => !slotSel || i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)).sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
       const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
       return `<div class="panel"><b style="color:${itemColor(it)}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
@@ -1999,7 +2077,7 @@ function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; S.char.cos = S.cos || 0; }
   if (S) resNow();
-  $('#app').innerHTML = (S && !run ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
+  $('#app').innerHTML = (S && !run && screen !== 'town' ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -2028,14 +2106,14 @@ function action(act) {
   else if (a === 'class') {
     const need = S.char.cls === 'novice' ? RULES.classLevel : RULES.specLevel;
     if (CLASSES[b].from === S.char.cls && lv().level >= need && confirmed()) { S.char.cls = b; log('class', CLASSES[b].n); save(); }
-  } else if (a === 'buy' && S.char.gold >= 30 && S.potions < 9) { S.char.gold -= 30; S.potions++; save(); }
+  } else if (a === 'buy' && S.char.gold >= 15 && S.potions < 9) { S.char.gold -= 15; S.potions++; save(); }
   else if (a === 'equip') { const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
     if (at) delete S.equip[at]; else { S.equip[pick || (it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot)] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
   else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
   else if (a === 'attack' || a === 'defend' || a === 'potion' || a === 'mpotion') play(a);
-  else if (a === 'buymp') { if (S.char.gold >= 30 && !(S.manaPotions >= 9)) { S.char.gold -= 30; S.manaPotions = (S.manaPotions || 0) + 1; save(); } }
+  else if (a === 'buymp') { if (S.char.gold >= 15 && !(S.manaPotions >= 9)) { S.char.gold -= 15; S.manaPotions = (S.manaPotions || 0) + 1; save(); } }
   else if (a === 'skill') play('skill', b);
   else if (a === 'target') selected = +b;
   else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { const roll = Math.random(), pot = roll < 0.4 ? 'potions' : roll < 0.75 ? 'manaPotions' : null;

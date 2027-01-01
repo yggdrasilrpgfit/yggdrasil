@@ -22,7 +22,7 @@ function currentTheme() {
   if (!au.on || document.hidden) return null;
   const bossAt = (d, room) => d.rooms.slice(room + 1).every(r => !Array.isArray(r));
   const v = GRP && GRP.view;
-  if (v && v.phase === 'fight') return bossAt(DUNGEONS[v.dg], v.room) && v.foes.some(f => MONSTERS[f.key].boss) ? 'chefe' : 'batalha';
+  if (v && v.phase === 'fight') return bossAt(dgOf(v), v.room) && v.foes.some(f => MONSTERS[f.key].boss) ? 'chefe' : 'batalha';
   if (!run || run.over && !reveal) return 'midgard';
   return battle && bossAt(run.d, run.room) && battle.foes.some(f => f.boss) ? 'chefe' : 'batalha';
 }
