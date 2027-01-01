@@ -38,7 +38,7 @@ const COSMETICS = [
   [L('Tiara de Alfheim','Alfheim Tiara','Tiara de Alfheim'), 2, 2], [L('Elmo do Jarl','Jarl Helm','Casco del Jarl'), 3, 3], [L('Coroa de Freya','Crown of Freya','Corona de Freya'), 3, 4] ];
 function shop() {
   const own = S.owned || {};
-  return `<p>🎟️ ${q3('Tickets Rúnicos','Runic Tickets','Tickets Rúnicos')}: <b>${S.tickets || 0}</b></p><p class="dim">${q3('Só aparência, sem atributos.','Looks only, no stats.','Solo apariencia.')}</p>${COSMETICS.filter(c => c[1] < 5).map(([n, r, price], i) => `<div class="row"><canvas class="cos" data-i="${i + 1}" width="72" height="80" style="width:54px;flex:none"></canvas><span class="grow" style="color:${RARITY[r].c}">${tr(n)}<br>🎟️ ${price}</span>${own[i] ? btn('q:wear:' + i, S.cos === i + 1 ? q3('Tirar','Remove','Quitar') : q3('Usar','Wear','Usar')) : btn('q:buy:' + i, q3('Comprar','Buy','Comprar'), (S.tickets || 0) < price ? 'disabled' : '')}</div>`).join('')}`;
+  return `<p>🎟️ ${q3('Tickets Rúnicos','Runic Tickets','Tickets Rúnicos')}: <b>${S.tickets || 0}</b></p><p class="dim">${q3('Equipamentos exclusivos de Cabeça (alto).','Exclusive head (top) gear.','Equipo exclusivo de cabeza.')}</p>${COSMETICS.filter(c => c[1] < 5).map(([n, r, price], i) => `<div class="row"><canvas class="cos" data-i="${i + 1}" width="72" height="80" style="width:54px;flex:none"></canvas><span class="grow" style="color:${RARITY[r].c}">${tr(n)}<br>🎟️ ${price}</span>${own[i] ? `<span class="dim">${q3('Na mochila','In your bag','En la mochila')}</span>` : btn('q:buy:' + i, q3('Comprar','Buy','Comprar'), (S.tickets || 0) < price ? 'disabled' : '')}</div>`).join('')}`;
 }
 function questAction(kind, i, r) {
   const f = freya();

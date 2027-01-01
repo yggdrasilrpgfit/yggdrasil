@@ -100,11 +100,10 @@ const grounds = new Map();
 const alive = s => now() - ((S.mapKills || {})[s.id] || 0) > WORLD.respawnMin * 60000;
 const quest = () => S.quest || { step:0, kills:0 };
 const questReady = () => { const q = quest(); return q.step === 0 || (q.step === 1 && q.kills >= 3) || (q.step === 2 && S.cleared.gnaw); };
-function resetMap() { const at = region().start; mp.x = at.x; mp.y = at.y; mp.path = []; mp.goal = null; mp.talk = null; }
+function resetMap() { const at = savedPos(); mp.x = at.x; mp.y = at.y; mp.path = []; mp.goal = null; mp.talk = null; }
 function camera() { return { x: Math.round(Math.max(0, Math.min(WORLD.w - WORLD.vw, mp.x - WORLD.vw / 2))), y: Math.round(Math.max(0, Math.min(WORLD.h - WORLD.vh, mp.y - WORLD.vh / 2 - 20))) }; }
 function tapMap(wx, wy) {
   const npc = region().npcs.find(n => Math.abs(n.x - wx) < 28 && wy > n.y - 66 && wy < n.y + 12);
-  if (!npc && Math.abs(mp.x - wx) < 28 && wy > mp.y - 66 && wy < mp.y + 12) { mp.path = []; mp.goal = null; mp.talk = null; msg = ''; screen = 'bag'; slotSel = null; scrollTo(0, 0); render(); return; }
   const spot = !npc && questPoints().find(p => Math.abs(p.x - wx) < 24 && Math.abs(p.y - 16 - wy) < 30);
   if (spot) { mp.goal = ['quest', spot.id]; mp.path = findPath(mp, spot, region().blocked); mp.talk = null; msg = ''; if (!mp.path.length) arrive(); else render(); return; }
   const mob = !npc && region().spawns.find(s => alive(s) && Math.abs(s.x - wx) < 34 && wy > s.y - 66 && wy < s.y + 14);
@@ -118,7 +117,7 @@ function tapMap(wx, wy) {
 function travelRealm(destination) {
   if (!REGIONS[destination]) return;
   if (lv().level < REGIONS[destination].level) { msg = T('needLv', REGIONS[destination].level); return; }
-  S.region = destination; resetMap(); msg = ''; save();
+  savePos(); S.region = destination; resetMap(); msg = ''; save();
 }
 function arrive() {
   const g = mp.goal; mp.goal = null; if (!g) return;
@@ -176,7 +175,7 @@ function talkPanel() {
   let body = '';
   if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
   if (id === 'elf') body = `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}`;
-  if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i)).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
+  if (id === 'smith') body += `<h3>${T('sellTitle')}</h3>` + (S.inv.filter(i => !isOn(i) && BASES[i.slot][i.base].sig === undefined).map(it => `<div class="row"><span class="grow" style="color:${itemColor(it)}">${itemName(it)}</span>${btn('sell:' + it.uid, confirmKey === 'sell:' + it.uid ? T('sure') : T('sell', sellPrice(it)))}</div>`).join('') || `<p class="dim">${T('nothingSell')}</p>`);
   if (id === 'sigrun') body = shop();
   if (id === 'vendor') body = manaShop() + `<p class="dim">${T('potions', S.potions)}</p>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}`;
   if (id === 'seer') body = q.step === 0 ? btn('quest', T('q0b'), 'class="main"')
@@ -229,7 +228,7 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${reveal.pot ? `<h3>🧪 ${tr(reveal.pot === 'potions' ? L('Poção de Vida','Health Potion','Poción de Vida') : L('Poção de Mana','Mana Potion','Poción de Maná'))}</h3>` : ''}${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(8,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${btn('wild:' + mp.talk[1], T('fight', WORLD.fightEnergy), energy() < WORLD.fightEnergy ? 'disabled' : '')}</div>` : ''}${talkPanel()}</div>`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -243,7 +242,7 @@ const views = {
   },
   bag: () => {
     const l = lv().level, base = myBase();
-    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${cosmeticBag()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}</div></div>
+    return `<p class="dim">${T('sellHint')}</p>${equipWindow()}${potionPanel()}${slotSel ? `<div class="panel"><b>${T('showing', slotSel === 'acc' ? T('accL') : slotSel === 'acc2' ? T('accR') : tr(SLOTS[slotSel]))}</b> ${btn('slot:' + slotSel, T('showAll'))}${S.inv.some(i => i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)) ? '' : `<p class="dim">${T('noneHere')}</p>`}</div>` : ''}<div class="panel"><div class="row"><span class="grow">${T('potions', S.potions)}</span>${btn('buy', T('buy', 15), S.char.gold < 15 || S.potions >= 9 ? 'disabled' : '')}</div></div>
     ${S.inv.length ? S.inv.filter(i => !slotSel || i.slot === (slotSel === 'acc2' ? 'acc' : slotSel)).sort((a, b) => isOn(b) - isOn(a) || b.rarity - a.rarity || b.level - a.level).map(it => {
       const b = BASES[it.slot][it.base], on = isOn(it), why = it.level > l ? T('needLv', it.level) : b.cls && b.cls !== base ? T('only', tr(CLASSES[b.cls].n)) : '';
       return `<div class="panel"><b style="color:${itemColor(it)}">${on ? '✔ ' : ''}${itemName(it)}</b><div class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}${it.perk ? ' · ' + tr(PERKS[it.perk]) : ''}${it.elem ? ' · ' + elemTag(it.elem) : ''}</div>
@@ -317,7 +316,7 @@ function finish(result) {
   S.char.gold += gold;
   if (result !== 'lose') { S.stones = S.stones || {}; for (const [e,n] of Object.entries(run.stones || {})) { S.stones[e] = (S.stones[e] || 0) + n; log('stone', tr(STONES[e]), n); } }
   for (const it of items) { S.inv.push(it); log('item', itemName(it)); }
-  if (result === 'lose') { log('fall', run.d.n); if (run.spawn) resetMap(); }
+  if (result === 'lose') { log('fall', run.d.n); if (run.spawn) { if (S.pos) delete S.pos[regionId()]; resetMap(); } }
   run.over = { result, gold, items }; battle = null; save();
 }
 function uname(u) { return u.side === 'p' ? esc(u.name) : tr(u.name); }
@@ -463,7 +462,7 @@ function frame() {
 }
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
-  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; S.char.cos = S.cos || 0; }
+  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); }
   if (S) resNow();
   $('#app').innerHTML = (S && !run && screen !== 'town' ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
@@ -507,6 +506,7 @@ function action(act) {
   else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { const roll = Math.random(), pot = roll < 0.4 ? 'potions' : roll < 0.75 ? 'manaPotions' : null;
     if (pot) S[pot] = (S[pot] || 0) + 1; else drop('chest'); if (run.extra > 0) rollStone(STONE_SPECIAL_CHEST_CHANCE); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: pot ? null : run.items[run.items.length - 1], pot }; roomCleared(); }
   else if (a === 'q') questAction(b, c, act.split(':')[3]);
+  else if (a === 'drink') drink(b);
   else if (a === 'okloot') reveal = null;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;
   else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { const u = run.unit; if (b === 'heal') u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * 0.4)); else if (b === 'sp') u.sp = u.maxSp; else { u.hp = Math.max(1, Math.round(u.hp - u.maxHp * 0.15)); run.gold += shrineGold(run.d.level); } roomCleared(); }
@@ -543,7 +543,7 @@ document.addEventListener('change', e => { if (e.target.type === 'file') onFile(
 document.addEventListener('keydown', e => { if (e.altKey && e.code === 'KeyQ' && S && screen !== 'run') { e.preventDefault(); screen = 'bag'; render(); return; } if (battle && screen === 'run') { if (e.key === 'a') { play('attack'); render(); } if (e.key === 'd') { play('defend'); render(); } } });
 
 S = store.get(KEY); if (S && !valid(S)) S = null;
-if (S) resetMap();
+if (S) { syncSigrun(); resetMap(); }
 render(); setInterval(() => { if (!document.hidden) frame(); }, 33);
 if (location.protocol === "file:") window.__cam = camera;
 

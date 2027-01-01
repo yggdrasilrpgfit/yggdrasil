@@ -12,7 +12,7 @@ async def main():
         await pg.screenshot(path="/tmp/v.png")
         # salvamento v0.6: sem vida guardada, com cosmético comprado
         await ev("delete S.res; delete S.manaPotions; S.owned={0:1}; S.cos=1; S.tickets=1; S.potions=3; save()"); await pg.reload()
-        assert await ev("resNow().hp === resNow().maxHp && S.cos===1 && S.tickets===1 && S.potions===3")
+        assert await ev("resNow().hp === resNow().maxHp && S.equip.hat==='sig0' && S.tickets===1 && S.potions===3")
         await ev("S.res={hp:10,sp:0,at:now()-61000}; save()"); await pg.reload()
         m = await ev("heroUnit(hero()).maxHp"); assert await ev("resNow().hp") == 10 + 2 * -(-m * 5 // 100)
         await ev("S.res={hp:20,sp:5,at:now()-1000}; run={d:DUNGEONS[0],extra:0,room:0,unit:restedUnit(),gold:0,items:[],stones:{},over:null}; screen='run'; startRoom(); render()")

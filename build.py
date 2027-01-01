@@ -3,12 +3,13 @@
 import pathlib
 root = pathlib.Path(__file__).parent
 read = lambda f: (root / "src" / f).read_text(encoding="utf-8")
-js = "\n".join(read(f) for f in ["rules.js", "data.js", "combat.js", "i18n.js", "art.js", 'map.js', 'quests.js', 'party.js', 'raid.js', 'audio.js', 'survival.js', "app.js"])
+js = "\n".join(read(f) for f in ["rules.js", "data.js", "combat.js", "i18n.js", "art.js", 'map.js', 'quests.js', 'party.js', 'raid.js', 'audio.js', 'survival.js', 'v09.js', "app.js"])
 page = (f'<title>Yggdrasil RPG</title>\n<style>\n{read("style.css")}</style>\n'
         f'<main id="app"></main>\n<script>\n(() => {{\n"use strict";\n{js}\n}})();\n</script>\n')
 (root / "docs").mkdir(exist_ok=True)
 (root / "docs" / "index.html").write_text(
     '<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
+    '<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./yggdrasil_icon_192.png"><link rel="apple-touch-icon" href="./yggdrasil_icon_192.png">\n'
     + page + "</body></html>\n", encoding="utf-8")
 print("OK: docs/index.html")
 

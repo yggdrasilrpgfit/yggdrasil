@@ -158,7 +158,7 @@ function makeItem(level, rarity, slot, rnd = Math.random, cls = 'novice') {
   const pick = a => a[Math.floor(rnd() * a.length)];
   slot = slot || pick(Object.keys(SLOTS));
   const own = cls === 'novice' ? undefined : cls;
-  const bi = ['hat', 'mid', 'cape', 'glove', 'boot'].includes(slot) ? Math.floor(rnd() * BASES[slot].length) : pick(BASES[slot].map((b, i) => [b, i]).filter(x => x[0].cls === own))[1];
+  const bi = ['hat', 'mid', 'cape', 'glove', 'boot'].includes(slot) ? Math.floor(rnd() * BASES[slot].filter(x => x.sig === undefined).length) : pick(BASES[slot].map((b, i) => [b, i]).filter(x => x[0].cls === own))[1];
   const m = RARITY[rarity].m, it = { uid: Math.floor(rnd() * 1e12).toString(36), slot, base: bi, rarity, level: Math.max(1, level), st: {} };
   const add = (k, v) => it.st[k] = (it.st[k] || 0) + Math.max(1, Math.round(v * m));
   const pool = slot !== 'hat' && own ? CLASS_ATTRS[own] : ATTRS;
