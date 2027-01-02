@@ -98,5 +98,6 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 
 ## v1.0.0 (pacote artístico A)
 - Imagens novas em sprites/: NPCs, monstros, 4 chefes de raid, casas, árvores e entradas (src/sprites.js).
-- Pendente: herói e heroína (cabelo, classes e sets) e objetos pequenos (baús, cercas, fogueira).
+- Herói e heroína com a arte nova (sets, capacetes, classes da heroína) e cerca nova.
+- Pendente: estilos de cabelo e tons de pele, baús, fogueira e poço.
 - Arte gerada com Microsoft Copilot.

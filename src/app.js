@@ -518,7 +518,7 @@ function frame() {
 const noticeBox = () => startNotice && S ? `<div class="notice-back"><div class="panel raid-modal" role="alertdialog" aria-modal="true"><p class="gold">${tr(L('Lembre de atualizar seu progresso.','Remember to update your progress.','Recuerda actualizar tu progreso.'))}</p>${btn('okStart', 'OK', 'class="main"')}</div></div>` : '';
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
-  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
+  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.val = setPieces(gear(), 'val') >= 4; S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
   $('#app').innerHTML = html + lootBox() + noticeBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
