@@ -270,7 +270,7 @@ function drawGround(g, R, c) {
 // Só o cenário perto da câmera (índice em baldes de 256 px).
 function decorNear(R, c) {
   const out = [];
-  for (let j = (c.y - 20) >> 8; j <= (c.y + WORLD.vh + 120) >> 8; j++) for (let i = (c.x - 80) >> 8; i <= (c.x + WORLD.vw + 80) >> 8; i++) out.push(...(R.buckets.get(i + ',' + j) || []));
+  for (let j = (c.y - 20) >> 8; j <= (c.y + WORLD.vh + 220) >> 8; j++) for (let i = (c.x - 80) >> 8; i <= (c.x + WORLD.vw + 80) >> 8; i++) out.push(...(R.buckets.get(i + ',' + j) || []));
   return out;
 }
 const minis = new Map();
