@@ -206,6 +206,10 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 @media(max-width:600px){.map-settings.map-help{right:94px}}
 .world-view .map-settings.map-help{right:86px}
 details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;color:var(--gold)}
+.howto{display:flex;gap:12px;align-items:flex-start;padding:6px 0}.howto>span{font-size:28px;flex:none;width:36px;text-align:center}.howto p{margin:2px 0}
+
+/* barra de zoom vertical (~4 cm) na lateral esquerda do mapa: para cima aproxima */
+.world-view .zoom-bar{position:absolute;order:0;left:-55px;top:93px;width:150px;height:28px;margin:0;z-index:6;transform:rotate(-90deg);accent-color:var(--gold);background:#28234499;border-radius:14px;padding:0 6px;touch-action:none;cursor:pointer}
 </style>
 <main id="app"></main>
 <script>
@@ -1488,7 +1492,7 @@ function chunkAt(R, cx, cy) {
   if (c) chunks.delete(key);
   else { c = document.createElement('canvas'); c.width = c.height = CHUNK; paintChunk(c.getContext('2d'), R, cx, cy); }
   chunks.set(key, c);
-  if (chunks.size > 12) chunks.delete(chunks.keys().next().value);
+  if (chunks.size > Math.max(12, (Math.ceil(WORLD.vw / CHUNK) + 1) * (Math.ceil(WORLD.vh / CHUNK) + 1) + 4)) chunks.delete(chunks.keys().next().value);
   return c;
 }
 function drawGround(g, R, c) {
@@ -2427,8 +2431,16 @@ function viewLanding() {
   <div class="panel"><h2>${T('raidTitle')}</h2><p>${T('raidText')}</p></div>
   <div class="panel"><h2>${T('csvTitle')}</h2><p>${T('csvSteps')}</p>${btn('begin', T('begin'), 'class="main"')}</div>`;
 }
+const HOWTO = [
+  ['🏋️', L('Treine de verdade','Train for real','Entrena de verdad'), L('Seu treino no Hevy vira EXP: exporte o CSV e importe no jogo. Hábitos do dia também contam.','Your Hevy workout becomes XP: export the CSV and import it. Daily habits count too.','Tu entreno en Hevy se vuelve EXP: exporta el CSV e impórtalo. Los hábitos del día también cuentan.')],
+  ['⬆️', L('Evolua','Level up','Sube de nivel'), L('Você começa como Aprendiz. No nível 10 escolhe a classe e no 20 a especialização.','You start as a Novice. Pick a class at level 10 and a specialization at 20.','Empiezas como Aprendiz. Eliges clase en el nivel 10 y especialización en el 20.')],
+  ['🗺️', L('Explore','Explore','Explora'), L('Toque no mapa para andar. Toque em um monstro para lutar. Na vila há armas, poções e adornos.','Tap the map to walk. Tap a monster to fight. The village sells weapons, potions and adornments.','Toca el mapa para caminar. Toca un monstruo para pelear. En la aldea hay armas, pociones y adornos.')],
+  ['⚔️', L('Lute','Fight','Pelea'), L('Ataque, use habilidades e poções. Quando um golpe forte for anunciado, defenda.','Attack, use skills and potions. When a heavy blow is announced, defend.','Ataca, usa habilidades y pociones. Cuando se anuncie un golpe fuerte, defiende.')],
+  ['👥', L('Junte os amigos','Bring your friends','Reúne a tus amigos'), L('Toque em Grupo e compartilhe o código. De quinta a domingo há raid no centro de Midgard.','Tap Party and share the code. Thursday to Sunday there is a raid in central Midgard.','Toca Grupo y comparte el código. De jueves a domingo hay raid en el centro de Midgard.')],
+];
+const howToPanel = () => `<div class="panel"><h2>${tr(L('Como jogar','How to play','Cómo jugar'))}</h2>${HOWTO.map(([icon, h, x], i) => `<div class="howto"><span aria-hidden="true">${icon}</span><div><b class="gold">${i + 1}. ${tr(h)}</b><p>${tr(x)}</p></div></div>`).join('')}<p class="dim">${tr(L('Depois, o botão ❓ no mapa abre o manual.','Later, the ❓ button on the map opens the manual.','Luego, el botón ❓ del mapa abre el manual.'))}</p></div>`;
 function viewCreate() {
-  return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><p>${T('story')}</p>
+  return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><p>${T('story')}</p></div>${howToPanel()}<div class="panel">
   <label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label>
   <label>${T('name')} <input id="name" data-draft="name" maxlength="16" value="${esc(draft.name)}"></label>
   <p>${T('sex')}</p><div class="row">${[0, 1].map(v => btn('sex:' + v, (draft.sex === v ? '✔ ' : '') + T(v ? 'female' : 'male'), `aria-pressed="${draft.sex === v}"`)).join('')}</div>
@@ -2451,6 +2463,16 @@ const alive = s => now() - ((S.mapKills || {})[s.id] || 0) > WORLD.respawnMin * 
 const quest = () => S.quest || { step:0, kills:0 };
 const questReady = () => { const q = quest(); return q.step === 0 || (q.step === 1 && q.kills >= 3) || (q.step === 2 && S.cleared.gnaw); };
 function resetMap() { const at = savedPos(); mp.x = at.x; mp.y = at.y; mp.path = []; mp.goal = null; mp.talk = null; }
+/* Zoom do mapa: 1 é o mais perto; até 3 vezes mais longe. Fica salvo no aparelho. */
+const VIEW = { w:WORLD.vw, h:WORLD.vh };
+let zoom = 1;
+function setZoom(z) {
+  zoom = Math.max(1, Math.min(3, +z || 1)); WORLD.vw = Math.round(VIEW.w * zoom); WORLD.vh = Math.round(VIEW.h * zoom);
+  try { localStorage.setItem('ygg-zoom', zoom); } catch (e) {}
+  const cv = document.querySelector('#map'); if (cv) { cv.dataset.w = cv.width = WORLD.vw; cv.dataset.h = cv.height = WORLD.vh; }
+}
+try { setZoom(localStorage.getItem('ygg-zoom')); } catch (e) {}
+document.addEventListener('input', e => { if (e.target.id === 'zoom') setZoom(-e.target.value); });
 function camera() { return { x: Math.round(Math.max(0, Math.min(WORLD.w - WORLD.vw, mp.x - WORLD.vw / 2))), y: Math.round(Math.max(0, Math.min(WORLD.h - WORLD.vh, mp.y - WORLD.vh / 2 - 20))) }; }
 function tapMap(wx, wy) {
   const npc = region().npcs.find(n => Math.abs(n.x - wx) < 28 && wy > n.y - 66 && wy < n.y + 12);
@@ -2498,7 +2520,7 @@ function drawMap(cv, t) {
   g.save(); g.translate(-c.x, -c.y); drawGround(g, R, c);
   if (mp.tap && t - mp.tap.t < 500) { g.strokeStyle = '#ffd45c'; g.lineWidth = 2; g.beginPath(); g.ellipse(mp.tap.x, mp.tap.y, 4 + (t - mp.tap.t) / 50, 3 + (t - mp.tap.t) / 80, 0, 0, 7); g.stroke(); }
   const list = decorNear(R, c).map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
-  const tags = [], label = (...a) => tags.push(a), paint = (text, x, y, color) => { g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
+  const tags = [], label = (...a) => tags.push(a), paint = (text, x, y, color) => { g.font = `bold ${Math.round(11 * (1 + (zoom - 1) * 0.7))}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
   particles(g, c, t);
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
   for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
@@ -2514,7 +2536,7 @@ function drawMap(cv, t) {
   playerBars(g, Math.round(mp.x), Math.round(mp.y));
   tags.forEach(a => paint(...a));
   g.restore();
-  paint(tr(R.zone(mp.x, mp.y).n), WORLD.vw / 2, 16, '#fff3c4');
+  paint(tr(R.zone(mp.x, mp.y).n), WORLD.vw / 2, 16 * zoom, '#fff3c4');
 }
 const placeName = p => p.raid ? tr(L('⚔ Altar da Raid','⚔ Raid Altar','⚔ Altar de Raid')) : p.to ? tr(REGIONS[p.to].n) : tr(DUNGEONS.find(d => d.id === p.dungeon).n);
 function wares() {
@@ -2591,7 +2613,7 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${reveal.pot ? `<h3>🧪 ${tr(reveal.pot === 'potions' ? L('Poção de Vida','Health Potion','Poción de Vida') : L('Poção de Mana','Mana Potion','Poción de Maná'))}</h3>` : ''}${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}${btn('go:help', '❓', 'class="map-settings map-help" aria-label="Ajuda" title="Ajuda"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><input type="range" id="zoom" class="zoom-bar" min="-3" max="-1" step="0.05" value="${-zoom}" aria-label="Zoom" title="Zoom"><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}${btn('go:help', '❓', 'class="map-settings map-help" aria-label="Ajuda" title="Ajuda"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
   help: () => `<div class="panel"><h2>${tr(L('Manual do jogo','Game manual','Manual del juego'))}</h2>${HELP.map(([h, x], i) => `<details${i ? '' : ' open'}><summary>${tr(h)}</summary><p>${tr(x)}</p></details>`).join('')}</div>${btn('go:town', tr(L('Voltar','Back','Volver')), 'class="main"')}`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {

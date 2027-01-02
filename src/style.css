@@ -201,3 +201,7 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 @media(max-width:600px){.map-settings.map-help{right:94px}}
 .world-view .map-settings.map-help{right:86px}
 details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;color:var(--gold)}
+.howto{display:flex;gap:12px;align-items:flex-start;padding:6px 0}.howto>span{font-size:28px;flex:none;width:36px;text-align:center}.howto p{margin:2px 0}
+
+/* barra de zoom vertical (~4 cm) na lateral esquerda do mapa: para cima aproxima */
+.world-view .zoom-bar{position:absolute;order:0;left:-55px;top:93px;width:150px;height:28px;margin:0;z-index:6;transform:rotate(-90deg);accent-color:var(--gold);background:#28234499;border-radius:14px;padding:0 6px;touch-action:none;cursor:pointer}

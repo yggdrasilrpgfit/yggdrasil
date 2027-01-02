@@ -246,7 +246,7 @@ function chunkAt(R, cx, cy) {
   if (c) chunks.delete(key);
   else { c = document.createElement('canvas'); c.width = c.height = CHUNK; paintChunk(c.getContext('2d'), R, cx, cy); }
   chunks.set(key, c);
-  if (chunks.size > 12) chunks.delete(chunks.keys().next().value);
+  if (chunks.size > Math.max(12, (Math.ceil(WORLD.vw / CHUNK) + 1) * (Math.ceil(WORLD.vh / CHUNK) + 1) + 4)) chunks.delete(chunks.keys().next().value);
   return c;
 }
 function drawGround(g, R, c) {
