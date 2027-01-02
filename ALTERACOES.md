@@ -92,3 +92,6 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Botões: Mochila, Ajuda, Ajustes; zoom abaixo da engrenagem; tela cheia fora da tela do jogo, à direita; botão Grupo no canto esquerdo.
 - GAME_VER 1.0.0: todos precisam recarregar.
 - Pendente: prints da exportação do Hevy para o guia; registro de hábitos (aguardando definição com os amigos).
+- Habilidades nas lutas em grupo e Raid mostram a descrição (mouse em cima ou segurar).
+- Ao carregar a página com personagem salvo: abre a tela Herói, com janela "Lembre de atualizar seu progresso." e botão OK.
+- Visual novo de personagens e NPCs: aguardando a escolha entre as opções A, B e C.

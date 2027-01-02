@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:0, hair:0, hairColor:0, skin:0, lang:0 };
-let dialogueStart = 0, dialogueRevealed = false;
+let dialogueStart = 0, dialogueRevealed = false, startNotice = false;
   let habitPending = false, slotSel = null, reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
@@ -515,10 +515,11 @@ function frame() {
   const me = $('#me');
   if (me) { const g = me.getContext('2d'); g.clearRect(0, 0, 72, 80); const h = gear().find(i => i.slot === 'hat'); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
 }
+const noticeBox = () => startNotice && S ? `<div class="notice-back"><div class="panel raid-modal" role="alertdialog" aria-modal="true"><p class="gold">${tr(L('Lembre de atualizar seu progresso.','Remember to update your progress.','Recuerda actualizar tu progreso.'))}</p>${btn('okStart', 'OK', 'class="main"')}</div></div>` : '';
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
-  $('#app').innerHTML = html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
+  $('#app').innerHTML = html + lootBox() + noticeBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -567,6 +568,7 @@ function action(act) {
   else if (a === 'cat') bagCat = b;
   else if (a === 'sort') bagSort = b;
   else if (a === 'okloot') reveal = null;
+  else if (a === 'okStart') startNotice = false;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;
   else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { run.gold += shrineGold(run.d.level); roomCleared(); }
   else if (a === 'retreat') finish('retreat');
@@ -603,7 +605,7 @@ document.addEventListener('change', e => { if (e.target.type === 'file') onFile(
 document.addEventListener('keydown', e => { if (e.altKey && e.code === 'KeyQ' && S && screen !== 'run') { e.preventDefault(); screen = 'bag'; render(); return; } if (battle && screen === 'run') { if (e.key === 'a') { play('attack'); render(); } if (e.key === 'd') { play('defend'); render(); } } });
 
 S = store.get(KEY); if (S && !valid(S)) S = null;
-if (S) { syncSigrun(); resetMap(); }
+if (S) { syncSigrun(); resetMap(); screen = 'hero'; startNotice = true; }   // ao carregar: tela de herói, com lembrete dos treinos
 render(); setInterval(() => { if (!document.hidden) frame(); }, 33);
 if (location.protocol === "file:") window.__cam = camera;
 

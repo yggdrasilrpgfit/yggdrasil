@@ -12,6 +12,7 @@ async def main():
         await ev("S.pos.midgard={x:-999,y:99999}; save()"); await pg.reload(); assert await ev("mp.x>0 && mp.y<WORLD.h && !region().blocked[cellOf(mp.x,mp.y)]")
         # salvamento v0.8: capuz cosmético equipado junto de um chapéu normal
         await ev("S.owned={1:1}; S.cos=2; S.tickets=1; S.inv.push({uid:'h1',slot:'hat',base:0,rarity:1,level:1,st:{def:4}}); S.equip.hat='h1'; save()"); await pg.reload()
+        await pg.click('[data-act="okStart"]')
         assert await ev("S.equip.hat==='h1' && S.inv.filter(i=>i.uid==='sig1').length===1 && !S.cos && S.tickets===1")
         await pg.click('[data-act="go:bag"]'); await pg.click('[data-act="pick:sig1"]'); assert await pg.locator('.cmp .cols > div').count() == 2; assert await ev("S.equip.hat==='h1'")
         await pg.screenshot(path="/tmp/b.png"); await pg.click('.cmp [data-act="equip:sig1"]')

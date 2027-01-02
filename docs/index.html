@@ -34,7 +34,7 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{padding:
 [data-tip]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button[aria-disabled=true]{opacity:.45;cursor:default}
 .skn{text-decoration:underline dotted;cursor:help}
-#tip{position:fixed;z-index:20;max-width:min(280px,calc(100vw - 16px));padding:8px 10px;background:#0f0d22;color:#fff;border:2px solid var(--gold);font:13px/1.4 monospace;pointer-events:none}
+#tip{position:fixed;z-index:30;max-width:min(280px,calc(100vw - 16px));padding:8px 10px;background:#0f0d22;color:#fff;border:2px solid var(--gold);font:13px/1.4 monospace;pointer-events:none}
 #tip[hidden]{display:none}
 #map,#cv{image-rendering:auto}
 .doll{display:grid;grid-template-columns:1fr 112px 1fr;gap:6px}
@@ -215,6 +215,8 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;co
 .raid-art{display:block;width:100%;max-height:46vh;object-fit:contain;border:3px solid var(--line);background:#000;margin-bottom:8px}
 .guide img{display:block;width:100%;max-width:420px;margin:8px auto;border:2px solid var(--line);border-radius:6px}
 .guide .row{justify-content:space-between;align-items:center}
+.notice-back{position:fixed;inset:0;z-index:17;background:#0009}
+.notice-back .raid-modal{box-shadow:none;text-align:center}
 </style>
 <main id="app"></main>
 <script>
@@ -1926,7 +1928,7 @@ function draw() {
     h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao Mundo. Para uma dungeon, escolha abaixo.','To explore together, go back to the World. For a dungeon, pick below.','Para explorar juntos, vuelve al Mundo. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao Mundo para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the World to explore together. The host can also start a dungeon.','Vuelve al Mundo para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
     h = `<h3>${tr(dgOf(v).n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.warn ? `<p class="toast"><b>${esc(v.warn)}</b></p>` : ''}${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
-    ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${v.raid ? ['potion', 'mpotion'].map(k => b('do:' + k, `${k === 'potion' ? T('potion') : P3('Poção de Mana','Mana Potion','Poción de Maná')} (${me.loan[k]})`, me.loan[k] ? '' : 'disabled')).join('') : b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, me.sp < s.cost || me.cds[s.id] > 0 ? 'disabled' : '')).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
+    ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${v.raid ? ['potion', 'mpotion'].map(k => b('do:' + k, `${k === 'potion' ? T('potion') : P3('Poção de Mana','Mana Potion','Poción de Maná')} (${me.loan[k]})`, me.loan[k] ? '' : 'disabled')).join('') : b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, `data-tip="${s.id}"` + (me.sp < s.cost || me.cds[s.id] > 0 ? ' aria-disabled="true"' : ''))).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
   else { foot = b('hide', map, 'class="main"') + b('quit', leave);
     h = `<div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div><h3>${v.phase === 'win' ? P3('Vitória!','Victory!','¡Victoria!') : P3('O grupo caiu.','The party fell.','El grupo cayó.')}</h3>${GRP.result ? `<p>🪙 +${GRP.result.gold}</p>${GRP.result.items.map(it => `<p>${itemName(it)}</p>`).join('')}` : ''}`; }
   const old = v && v.ver !== GAME_VER ? `<p class="toast">${P3('O anfitrião está com outra versão. Recarreguem o jogo nos dois aparelhos.','The host has another version. Reload the game on both devices.','El anfitrión tiene otra versión. Recarguen el juego en ambos.')}</p>` : '';
@@ -1934,7 +1936,7 @@ function draw() {
   if (pBox.dataset.html !== html || !pBox.querySelector('.pwin')) { pBox.dataset.html = html; pBox.innerHTML = html; }
 }
 pBox.addEventListener('click', e => {
-  const el = e.target.closest('[data-mp]'); if (!el || el.disabled) return; e.stopPropagation();
+  const el = e.target.closest('[data-mp]'); if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return; e.stopPropagation();
   const [a, x, y] = el.dataset.mp.split(':');
   if (a === 'open') { if (GRP) GRP.hidden = false; else GRP = { menu:true }; }
   if (a === 'host') return hostGame();
@@ -2400,7 +2402,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 const KEY = 'ygg.save', TKEY = 'ygg.test';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 let S = null, testMode = false, screen = 'town', msg = '', confirmKey = '', draft = { name:'', sex:0, hair:0, hairColor:0, skin:0, lang:0 };
-let dialogueStart = 0, dialogueRevealed = false;
+let dialogueStart = 0, dialogueRevealed = false, startNotice = false;
   let habitPending = false, slotSel = null, reveal = null, landing = true, run = null, battle = null, fx = [], logLines = [], selected = 0, lunge = {}, busy = false, backupText = '';
 
 const lang = () => S ? S.char.lang : draft.lang;
@@ -2911,10 +2913,11 @@ function frame() {
   const me = $('#me');
   if (me) { const g = me.getContext('2d'); g.clearRect(0, 0, 72, 80); const h = gear().find(i => i.slot === 'hat'); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
 }
+const noticeBox = () => startNotice && S ? `<div class="notice-back"><div class="panel raid-modal" role="alertdialog" aria-modal="true"><p class="gold">${tr(L('Lembre de atualizar seu progresso.','Remember to update your progress.','Recuerda actualizar tu progreso.'))}</p>${btn('okStart', 'OK', 'class="main"')}</div></div>` : '';
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
-  $('#app').innerHTML = html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
+  $('#app').innerHTML = html + lootBox() + noticeBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -2963,6 +2966,7 @@ function action(act) {
   else if (a === 'cat') bagCat = b;
   else if (a === 'sort') bagSort = b;
   else if (a === 'okloot') reveal = null;
+  else if (a === 'okStart') startNotice = false;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;
   else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { run.gold += shrineGold(run.d.level); roomCleared(); }
   else if (a === 'retreat') finish('retreat');
@@ -2999,7 +3003,7 @@ document.addEventListener('change', e => { if (e.target.type === 'file') onFile(
 document.addEventListener('keydown', e => { if (e.altKey && e.code === 'KeyQ' && S && screen !== 'run') { e.preventDefault(); screen = 'bag'; render(); return; } if (battle && screen === 'run') { if (e.key === 'a') { play('attack'); render(); } if (e.key === 'd') { play('defend'); render(); } } });
 
 S = store.get(KEY); if (S && !valid(S)) S = null;
-if (S) { syncSigrun(); resetMap(); }
+if (S) { syncSigrun(); resetMap(); screen = 'hero'; startNotice = true; }   // ao carregar: tela de herói, com lembrete dos treinos
 render(); setInterval(() => { if (!document.hidden) frame(); }, 33);
 if (location.protocol === "file:") window.__cam = camera;
 
