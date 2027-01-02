@@ -24,12 +24,18 @@ const RAID_ART = {
   },
   r_jormun(g, t) {
     const s = Math.sin(t / 600), body = grad(g, -170, 0, '#5fb3a3', '#123a44');
-    shp(g, body, [[-85, -8], [-70, -62, 0, -52], [80, -66, 92, -14], [60, 4], [-55, 4]]);
-    const neck = i => [26 + Math.sin(i / 2.6 + t / 600) * 22 - i * 3.2, -30 - i * 10.5];
-    for (let i = 0; i < 10; i++) { const [x, y] = neck(i), r = 29 - i;
-      shp(g, '#2d7f7a', [[x + r - 6, y - 8], [x + r + 14, y - 14], [x + r - 2, y + 4]]);
-      g.fillStyle = body; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#0d2b33'; g.stroke();
-      shp(g, '#d6cf9a', [[x - r + 2, y - 5], [x - 3, y - 1], [x - r + 5, y + 6]], null); }
+    // Anéis do corpo saindo da água
+    shp(g, body, [[-96, 4], [-84, -44, -50, -40], [-20, -38, -14, 4], [-36, 4], [-40, -18, -56, -18], [-72, -18, -72, 4]]);
+    shp(g, body, [[30, 4], [40, -58, 82, -54], [112, -48, 112, 4], [86, 4], [86, -28, 74, -28], [58, -28, 56, 4]]);
+    const neck = i => [26 + Math.sin(i / 2.6 + t / 600) * 22 - i * 3.2, -6 - i * 13];
+    const L_ = [], R_ = [], mid = [];
+    for (let i = 0; i <= 10; i++) { const [x, y] = neck(i), [ax, ay] = neck(i - 1), [bx, by] = neck(i + 1), len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len, r = 32 - i * 1.4;
+      L_.push([x + nx * r, y + ny * r]); R_.push([x - nx * r, y - ny * r]); mid.push([x, y, nx, ny, r]); }
+    for (let i = 1; i < 10; i++) { const [x, y, nx, ny, r] = mid[i]; shp(g, '#2d7f7a', [[x - nx * (r - 3), y - ny * (r - 3) + 7], [x - nx * (r + 17), y - ny * (r + 17) - 7], [x - nx * (r - 3), y - ny * (r - 3) - 7]]); }
+    shp(g, body, [...L_, ...R_.reverse()]);
+    for (let i = 0; i < 10; i++) { const [x, y, nx, ny, r] = mid[i], [u, v, mx, my, q] = mid[i + 1]; // placas do ventre e escamas
+      shp(g, i % 2 ? '#d6cf9a' : '#c2b97f', [[x + nx * r * .95, y + ny * r * .95], [x + nx * r * .25, y + ny * r * .25], [u + mx * q * .25, v + my * q * .25], [u + mx * q * .95, v + my * q * .95]]);
+      g.strokeStyle = '#0d2b3366'; g.lineWidth = 2; for (const k of [-.55, -.15]) { g.beginPath(); g.arc(x - nx * r * k * -1, y - ny * r * k * -1, 7, .15, Math.PI - .15); g.stroke(); } }
     const [x, y] = neck(10); g.translate(x, y - 2);
     shp(g, grad(g, -30, 25, '#7fcdbb', '#1f5a60'), [[26, -6], [10, -34, -18, -22], [-58, -6], [-56, 4], [-14, 2], [20, 14]]);
     shp(g, '#5c0f1c', [[-54, 4], [-14, 2], [14, 12], [-10, 22 + s * 5], [-48, 16 + s * 6]]);
@@ -78,4 +84,13 @@ function raidScene(g, key, t) {
   for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(190,200,215,${key === 'r_surtr' ? .06 : .1})`; g.beginPath(); g.ellipse(((t / (90 + i * 30) + i * 97) % 500) - 60, 128 + i * 14, 60, 9, 0, 0, TAU); g.fill(); }
   g.fillStyle = dot; for (let i = 0; i < 45; i++) { const x = ((i * i * 61 + i * 17 + t * vx / 1000) % 384 + 384) % 384, y = ((i * 97 + t * vy / 1000) % 216 + 216) % 216; g.fillRect(x | 0, y | 0, 2, key === 'r_hrae' ? 7 : 2); }
   if (key === 'r_hrae' && t % 3700 < 150) { g.fillStyle = '#dff6'; g.fillRect(0, 0, 384, 216); }
+}
+
+/* Marcas no chão do lugar onde o chefe aparece (tela do jogo) */
+function raidGround(g, s, t) {
+  const oval = (x, y, rx, ry, c, line) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); if (line) { g.strokeStyle = c; g.lineWidth = 2; g.stroke(); } else { g.fillStyle = c; g.fill(); } };
+  if (s.key === 'r_jormun') for (let i = 0; i < 3; i++) { const p = (t / 2200 + i / 3) % 1; oval(s.mx, s.my, 70 + p * 60, 14 + p * 20, `rgba(220,245,255,${.7 * (1 - p)})`, true); }
+  if (s.key === 'r_fenrir') { oval(s.mx, s.my, 110, 30, 'rgba(10,8,20,.4)'); g.strokeStyle = '#b99a4a'; g.lineWidth = 3; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(s.mx + d * 120, s.my + 12); g.quadraticCurveTo(s.mx + d * 90, s.my - 14, s.mx + d * 58, s.my + 8); g.stroke(); } }
+  if (s.key === 'r_surtr') { oval(s.mx, s.my, 125, 42, 'rgba(25,10,6,.7)'); for (let i = 0; i < 16; i++) { const x = s.mx + Math.cos(i * 2.4) * (40 + i * 5), y = s.my + Math.sin(i * 2.4) * (12 + i * 1.6), h = 8 + Math.sin(t / 120 + i * 3) * 4; shp(g, i % 2 ? '#ff7a1e' : '#ffd45c', [[x - 4, y], [x, y - h * 2], [x + 4, y]], null); } }
+  if (s.key === 'r_hrae') { oval(s.mx, s.my, 80, 18, 'rgba(10,14,30,.35)'); g.strokeStyle = 'rgba(225,240,255,.6)'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const x = s.mx - 150 + (t / 5 + i * 47) % 300, y = s.my - 140 + i * 26; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 6, x + 30, y); g.stroke(); } }
 }

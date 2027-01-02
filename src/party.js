@@ -1,5 +1,5 @@
 /* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const GAME_VER = '1.0.1', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const GAME_VER = '1.0.0', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -39,7 +39,7 @@ async function joinGame(code) {
     const peer = await peerNew(), c = peer.connect('ygg-' + code.trim().toUpperCase(), { reliable:true });
     const timer = setTimeout(() => { if (GRP && GRP.wait) { GRP = { error:1 }; peer.destroy(); draw(); } }, 15000);
     peer.on('error', () => { GRP = { error:1 }; draw(); });
-    c.on('open', () => { clearTimeout(timer); GRP = { peer, conn:c, me:peer.id, hidden:true, others:{}, world:{ rooms:[] } }; c.send(myHello()); msg = P3('Você entrou no grupo. Seus amigos aparecem no mapa.','You joined the party. Your friends show up on the map.','Entraste al grupo. Tus amigos aparecen en el mapa.'); render(); draw(); });
+    c.on('open', () => { clearTimeout(timer); GRP = { peer, conn:c, me:peer.id, hidden:true, others:{}, world:{ rooms:[] } }; c.send(myHello()); msg = P3('Você entrou no grupo. Seus amigos aparecem no mundo.','You joined the party. Your friends show up in the world.','Entraste al grupo. Tus amigos aparecen en el mundo.'); render(); draw(); });
     c.on('data', m => { if (!GRP) return; if (m.t === 'view') gotView(m.view); if (m.t === 'world') gotWorld(m); if (m.t === 'loot') takeLoot(m); if (m.t === 'solo') soloFight(m.s); if (m.t === 'full') { GRP = { error:2 }; draw(); } });
     c.on('close', () => { if (GRP && GRP.conn === c) { GRP = { error:3 }; draw(); } });
   } catch (e) { GRP = { error:1 }; draw(); }
@@ -173,7 +173,7 @@ let fightSeq = 0;
 function startFight(ids, what) {
   const F = { id:++fightSeq, ...what, members:ids.slice(), phase:'fight', room:0, log:[], fx:null, acts:{} };
   const d = dgOf(F);
-  F.units = ids.map(i => { const p = GRP.players[i], u = Object.assign({}, p.unit, { pid:i, st:{}, cds:{}, taunt:0 }); if (F.map && p.res) { u.hp = p.res.hp; u.sp = p.res.sp; } return u; });
+  F.units = ids.map(i => { const p = GRP.players[i], u = Object.assign({}, p.unit, { pid:i, st:{}, cds:{}, taunt:0 }); u.hp = u.maxHp; u.sp = u.maxSp; return u; });
   ids.forEach(i => { leaveRoom(i); GRP.cur[i] = F; }); GRP.fights[F.id] = F;
   ids.forEach(i => send(i, { t:'loot', energy:d.energy, start:true })); nextRoom(F);
   if (F.raid) { F.battle.foes = [raidFoe(F.battle.party.map(u => Object.assign(u, { level:GRP.players[u.pid].level, loan:{ ...RAID_LOAN } })))]; F.st = { turn:0, phase:1 }; }
@@ -190,7 +190,7 @@ function nextRoom(F) {
   const d = dgOf(F), r = d.rooms[F.room];
   if (r === undefined) return endFight(F, 'win');
   if (!Array.isArray(r)) { if (r === 'chest') F.units.forEach(u => send(u.pid, { t:'loot', level:d.level, source:'chest', gold:chestGold(d.level) })); F.room++; return nextRoom(F); }
-  F.units.forEach(u => { if (u.hp <= 0 && GRP.players[u.pid]) u.hp = Math.round(u.maxHp * 0.25); u.st = {}; u.cds = {}; });
+  F.units.forEach(u => { u.hp = u.maxHp; u.sp = u.maxSp; u.st = {}; u.cds = {}; });
   const here = F.units.filter(u => GRP.players[u.pid]);
   F.battle = new Battle(here, groupFoes(r, d.level, here.length)); F.battle.round = 1; F.acts = {};
 }
@@ -236,7 +236,6 @@ function takeLoot(m) {
   if (m.end) {
     const win = m.end === 'win', gold = win ? GRP.bag.gold : Math.floor(GRP.bag.gold / 2); S.char.gold += gold; if (win) GRP.bag.items.forEach(it => { S.inv.push(it); log('item', itemName(it)); });
     if (m.map) {
-      S.res = { hp:Math.max(1, m.hp), sp:m.sp, at:now() }; barCache = null;
       if (win) { (S.mapKills || (S.mapKills = {}))[m.map.s] = now(); if (S.quest && S.quest.step === 1 && m.map.r === 'midgard') S.quest.kills++; }
       else { if (S.pos) delete S.pos[m.map.r]; resetMap(); }
     }
@@ -274,15 +273,15 @@ function draw() {
     if (pBox.innerHTML !== h) pBox.innerHTML = h; return;
   }
   const v = GRP.view, b = (a, label, x = '') => `<button data-mp="${a}" ${x}>${label}</button>`, meter = (u, c) => `<progress class="${c}" max="${u.maxHp}" value="${u.hp}"></progress> ${u.hp}/${u.maxHp}`;
-  const map = P3('Voltar ao mapa','Back to map','Volver al mapa'), leave = P3('Sair do grupo','Leave party','Salir del grupo');
+  const map = P3('Voltar ao Mundo','Back to World','Volver al Mundo'), leave = P3('Sair do grupo','Leave party','Salir del grupo');
   let h = '', foot = b('quit', T('close'));
   if (GRP.wait) h = `<p>${P3('Conectando…','Connecting…','Conectando…')}</p>`;
   else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
-  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar no centro de Midgard.','Weekly raid: go to the Altar at the center of Midgard.','Raid semanal: ve al Altar en el centro de Midgard.')}</p>`;
+  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar ⚔ marcado no minimapa.','Weekly raid: go to the ⚔ Altar marked on the minimap.','Raid semanal: ve al Altar ⚔ marcado en el minimapa.')}</p>`;
   else if (!v) { h = '<p>…</p>'; foot = b('hide', map) + b('quit', leave); }
   else if (v.phase === 'intro') { foot = (GRP.host ? b('now', P3('Começar agora','Start now','Empezar ahora'), 'class="main"') : '') + b('quit', leave); h = raidIntro(v.boss); }
   else if (v.phase === 'lobby') { foot = b('hide', map) + b('quit', leave);
-    h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao mapa. Para uma dungeon, escolha abaixo.','To explore together, go back to the map. For a dungeon, pick below.','Para explorar juntos, vuelve al mapa. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao mapa para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the map to explore together. The host can also start a dungeon.','Vuelve al mapa para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
+    h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao Mundo. Para uma dungeon, escolha abaixo.','To explore together, go back to the World. For a dungeon, pick below.','Para explorar juntos, vuelve al Mundo. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao Mundo para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the World to explore together. The host can also start a dungeon.','Vuelve al Mundo para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
     h = `<h3>${tr(dgOf(v).n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.warn ? `<p class="toast"><b>${esc(v.warn)}</b></p>` : ''}${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
     ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${v.raid ? ['potion', 'mpotion'].map(k => b('do:' + k, `${k === 'potion' ? T('potion') : P3('Poção de Mana','Mana Potion','Poción de Maná')} (${me.loan[k]})`, me.loan[k] ? '' : 'disabled')).join('') : b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, me.sp < s.cost || me.cds[s.id] > 0 ? 'disabled' : '')).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
@@ -357,10 +356,10 @@ document.addEventListener('click', e => {
   if (mpOn()) { GRP.hidden = false; if (GRP.host) { GRP.dg = i; GRP.raid = false; sync(); } else draw(); } else hostGame(i);
 });
 
-/* Altar da Raid (centro de Midgard): único lugar para abrir a raid */
+/* Altar da Raid (um lugar por chefe): único lugar para abrir a raid */
 function raidPanel(close) {
   const r = raidNow(), guest = mpOn() && !GRP.host;
-  return `<div class="raid-modal panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p>${tr(r.tip)}</p><p>${P3('Prêmio','Reward','Premio')}: ${BASES[r.drop].filter(b => b.set).map(b => tr(b.n)).join(P3(' ou ',' or ',' o '))}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
+  return `<div class="raid-modal panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p class="dim">📍 ${tr(RAID_WHERE[r.key])}</p><p><i>“${tr(STORY[r.key][3])}”</i></p><p>${tr(r.tip)}</p><p>${P3('Prêmio','Reward','Premio')}: ${BASES[r.drop].filter(b => b.set).map(b => tr(b.n)).join(P3(' ou ',' or ',' o '))}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
     + (raidOpen() ? btn('raidgo', guest ? P3('Ver o grupo','View party','Ver el grupo') : P3('Abrir a raid','Open the raid','Abrir la raid'), 'class="main"') : `<p>${P3('Fechada. Volte na quinta.','Closed. Come back on Thursday.','Cerrada. Vuelve el jueves.')}</p>`) + close + '</div>';
 }
 function openRaid() {

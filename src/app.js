@@ -85,14 +85,25 @@ function viewLanding() {
   <div class="panel"><h2>${T('raidTitle')}</h2><p>${T('raidText')}</p></div>
   <div class="panel"><h2>${T('csvTitle')}</h2><p>${T('csvSteps')}</p>${btn('begin', T('begin'), 'class="main"')}</div>`;
 }
+/* Guia passo a passo: [ícone, título, texto, animação da pasta guide/] */
 const HOWTO = [
-  ['🏋️', L('Treine de verdade','Train for real','Entrena de verdad'), L('Seu treino no Hevy vira EXP: exporte o CSV e importe no jogo. Hábitos do dia também contam.','Your Hevy workout becomes XP: export the CSV and import it. Daily habits count too.','Tu entreno en Hevy se vuelve EXP: exporta el CSV e impórtalo. Los hábitos del día también cuentan.')],
-  ['⬆️', L('Evolua','Level up','Sube de nivel'), L('Você começa como Aprendiz. No nível 10 escolhe a classe e no 20 a especialização.','You start as a Novice. Pick a class at level 10 and a specialization at 20.','Empiezas como Aprendiz. Eliges clase en el nivel 10 y especialización en el 20.')],
-  ['🗺️', L('Explore','Explore','Explora'), L('Toque no mapa para andar. Toque em um monstro para lutar. Na vila há armas, poções e adornos.','Tap the map to walk. Tap a monster to fight. The village sells weapons, potions and adornments.','Toca el mapa para caminar. Toca un monstruo para pelear. En la aldea hay armas, pociones y adornos.')],
-  ['⚔️', L('Lute','Fight','Pelea'), L('Ataque, use habilidades e poções. Quando um golpe forte for anunciado, defenda.','Attack, use skills and potions. When a heavy blow is announced, defend.','Ataca, usa habilidades y pociones. Cuando se anuncie un golpe fuerte, defiende.')],
-  ['👥', L('Junte os amigos','Bring your friends','Reúne a tus amigos'), L('Toque em Grupo e compartilhe o código. De quinta a domingo há raid no centro de Midgard.','Tap Party and share the code. Thursday to Sunday there is a raid in central Midgard.','Toca Grupo y comparte el código. De jueves a domingo hay raid en el centro de Midgard.')],
+  ['🎨', L('Crie seu herói','Create your hero','Crea tu héroe'), L('Escolha idioma, nome e sexo. As setas ao lado do boneco mudam a cor do cabelo, o penteado e a pele. Depois toque no botão de começar.','Pick a language, name and sex. The arrows beside the hero change hair color, hairstyle and skin. Then tap the start button.','Elige idioma, nombre y sexo. Las flechas junto al héroe cambian el color de pelo, el peinado y la piel. Luego toca el botón de empezar.'), 'criar'],
+  ['🚶', L('Ande pelo Mundo','Walk around the World','Camina por el Mundo'), L('Toque na tela para onde quer ir. O minimapa, no canto de baixo, mostra onde você está. A barra da direita aproxima e afasta.','Tap the screen where you want to go. The minimap in the bottom corner shows where you are. The bar on the right zooms in and out.','Toca la pantalla adonde quieras ir. El minimapa, abajo, muestra dónde estás. La barra de la derecha acerca y aleja.'), 'andar'],
+  ['🗣️', L('Converse','Talk','Conversa'), L('Toque em um morador para ouvir o que ele tem a dizer. Use Continuar e escolha uma das opções. Vala dá missões, Brokka vende e encanta armas, Eir vende poções.','Tap a villager to hear them out. Press Continue and choose an option. Vala gives quests, Brokka sells and enchants weapons, Eir sells potions.','Toca a un aldeano para escucharlo. Pulsa Continuar y elige una opción. Vala da misiones, Brokka vende y encanta armas, Eir vende pociones.'), 'conversar'],
+  ['⚔️', L('Lute','Fight','Pelea'), L('Toque em um monstro e em Iniciar batalha. Na sua vez, ataque, use uma habilidade, beba uma poção ou defenda. Quando um golpe forte for anunciado, defenda. Ao sair da luta, vida e mana voltam ao máximo.','Tap a monster, then Start battle. On your turn attack, use a skill, drink a potion or defend. When a heavy blow is announced, defend. HP and mana are fully restored after the fight.','Toca un monstruo y luego Iniciar batalla. En tu turno ataca, usa una habilidad, bebe una poción o defiende. Cuando se anuncie un golpe fuerte, defiende. Al salir, vida y maná vuelven al máximo.'), 'lutar'],
+  ['🎒', L('Vista seus itens','Wear your items','Equipa tus objetos'), L('Toque em 🎒, escolha um item da grade para comparar e equipe. A aba Herói tem atributos e habilidades.','Tap 🎒, pick an item in the grid to compare it and equip it. The Hero tab has attributes and skills.','Toca 🎒, elige un objeto para compararlo y equípalo. La pestaña Héroe tiene atributos y habilidades.'), 'mochila'],
+  ['🏋️', L('Transforme treino em EXP','Turn training into XP','Convierte entreno en EXP'), L('No Hevy: Perfil → Ajustes → Exportar dados. No jogo: 🎒 → aba Herói → Treinos, e escolha o arquivo CSV. Conta treino de 30 minutos ou mais, um por dia. Os hábitos do dia ficam logo abaixo.','In Hevy: Profile → Settings → Export Data. In the game: 🎒 → Hero tab → Workouts, then pick the CSV file. Workouts of 30+ minutes count, one per day. Daily habits are right below.','En Hevy: Perfil → Ajustes → Exportar datos. En el juego: 🎒 → pestaña Héroe → Entrenos y elige el CSV. Cuentan entrenos de 30 minutos o más, uno por día. Los hábitos están justo debajo.'), 'treino'],
+  ['⬆️', L('Evolua','Level up','Sube de nivel'), L('Você começa como Aprendiz. A cada nível ganha pontos de atributo. No nível 10 escolhe a classe e no 20 a especialização, tudo na aba Herói.','You start as a Novice and gain attribute points each level. Pick a class at level 10 and a specialization at 20, all in the Hero tab.','Empiezas como Aprendiz y ganas puntos en cada nivel. Eliges clase en el nivel 10 y especialización en el 20, en la pestaña Héroe.'), ''],
+  ['👥', L('Junte os amigos','Bring your friends','Reúne a tus amigos'), L('Toque em 👥 Grupo. Um toca em Host game e passa o código; os outros digitam e tocam em Join game. Todos precisam da mesma versão.','Tap 👥 Party. One taps Host game and shares the code; the others type it and tap Join game. Everyone needs the same version.','Toca 👥 Grupo. Uno toca Host game y comparte el código; los demás lo escriben y tocan Join game. Todos necesitan la misma versión.'), 'grupo'],
+  ['🐍', L('Raid semanal','Weekly raid','Raid semanal'), L('De quinta a domingo o chefe da semana aparece em Midgard. Procure o ⚔ no minimapa, toque no altar ou no monstro e abra a raid.','Thursday to Sunday the boss of the week appears in Midgard. Find the ⚔ on the minimap, tap the altar or the monster and open the raid.','De jueves a domingo el jefe de la semana aparece en Midgard. Busca el ⚔ en el minimapa, toca el altar o el monstruo y abre la raid.'), 'raid'],
 ];
-const howToPanel = () => `<div class="panel"><h2>${tr(L('Como jogar','How to play','Cómo jugar'))}</h2>${HOWTO.map(([icon, h, x], i) => `<div class="howto"><span aria-hidden="true">${icon}</span><div><b class="gold">${i + 1}. ${tr(h)}</b><p>${tr(x)}</p></div></div>`).join('')}<p class="dim">${tr(L('Depois, o botão ❓ no mapa abre o manual.','Later, the ❓ button on the map opens the manual.','Luego, el botón ❓ del mapa abre el manual.'))}</p></div>`;
+let guideStep = 0;
+function howToPanel() {
+  const [icon, h, x, img] = HOWTO[guideStep];
+  return `<div class="panel guide"><h2>${tr(L('Como jogar','How to play','Cómo jugar'))} · ${guideStep + 1}/${HOWTO.length}</h2><h3>${icon} ${tr(h)}</h3>${img ? `<img src="./guide/${img}.webp" alt="${tr(h)}">` : ''}<p>${tr(x)}</p>
+  <div class="row">${btn('guide:-1', '◀ ' + tr(L('Anterior','Previous','Anterior')), guideStep ? '' : 'disabled')}${btn('guide:1', tr(L('Próximo','Next','Siguiente')) + ' ▶', guideStep < HOWTO.length - 1 ? '' : 'disabled')}</div>
+  <p class="dim">${tr(L('Este guia também fica no botão ❓ da tela do jogo.','This guide is also under the ❓ button on the game screen.','Esta guía también está en el botón ❓ de la pantalla del juego.'))}</p></div>`;
+}
 function viewCreate() {
   return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><p>${T('story')}</p></div>${howToPanel()}<div class="panel">
   <label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label>
@@ -111,7 +122,7 @@ function header() {
 }
 const nav = () => ['bag','hero'].includes(screen) ? `<nav class="character-tabs" aria-label="Navegação principal">${[['town','← ' + T('town')],['bag',T('equipWin')],['hero',T('hero')]].map(([key,label]) => btn('go:' + key, label, screen === key ? 'class="selected-tab" aria-current="page"' : '')).join('')}</nav>` : '';
 
-/* ---------- Mapa ---------- */
+/* ---------- Mundo (tela do jogo) ---------- */
 const mp = { x:WORLD.start.x, y:WORLD.start.y, path:[], goal:null, talk:null, last:0 };
 const alive = s => now() - ((S.mapKills || {})[s.id] || 0) > WORLD.respawnMin * 60000;
 const quest = () => S.quest || { step:0, kills:0 };
@@ -168,7 +179,7 @@ function hiRes(cv) {
   const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; return g;
 }
 function drawMap(cv, t) {
-  walk(Math.min(0.1, (t - (mp.last || t)) / 1000)); mp.last = t;
+  syncRaidSpot(); walk(Math.min(0.1, (t - (mp.last || t)) / 1000)); mp.last = t;
   const R = region(), g = hiRes(cv), c = camera();
   const seen = (o, m = 130) => o.x > c.x - m && o.x < c.x + WORLD.vw + m && o.y > c.y - m && o.y < c.y + WORLD.vh + m;
   g.save(); g.translate(-c.x, -c.y); drawGround(g, R, c);
@@ -176,6 +187,11 @@ function drawMap(cv, t) {
   const list = decorNear(R, c).map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
   const tags = [], label = (...a) => tags.push(a), paint = (text, x, y, color) => { g.font = `bold ${Math.round(11 * (1 + (zoom - 1) * 0.7))}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
   particles(g, c, t);
+  const lair = R.places.find(p => p.raid);
+  if (lair && raidOpen() && seen({ x:lair.boss.mx, y:lair.boss.my }, 260)) {
+    const s = lair.boss; raidGround(g, s, t);
+    list.push({ y:s.my, draw: () => { g.save(); g.translate(s.mx, s.my); g.scale(1.05, 1.05); RAID_ART[s.key](g, t); g.restore(); label(tr(RAIDS.find(r => r.key === s.key).n), s.mx, s.my + 16, '#ff9a8a'); } });
+  }
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
   for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
   for (const s of R.spawns) if ((alive(s) || mpRoom(s.id)) && seen(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
@@ -187,7 +203,6 @@ function drawMap(cv, t) {
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); if (S.char.aura) aura(g, mp.x, mp.y, t, false); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); if (S.char.aura) aura(g, mp.x, mp.y, t, true); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   for (const p of R.places) if ((p.to || p.dungeon || p.raid) && seen(p)) label(placeName(p), p.x, Math.min(p.base, Math.max(p.hit[1] - 2, c.y + 32)), p.to ? '#c8b4ff' : '#ffd45c');
-  playerBars(g, Math.round(mp.x), Math.round(mp.y));
   tags.forEach(a => paint(...a));
   g.restore();
   paint(tr(R.zone(mp.x, mp.y).n), WORLD.vw / 2, 16 * zoom, '#fff3c4');
@@ -258,7 +273,7 @@ function equipWindow() {
   const cell = (pos, col, row) => { const it = S.inv.find(i => i.uid === S.equip[pos]), key = pos === 'acc2' ? 'acc' : pos;
     const name = pos === 'acc' ? T('accL') : pos === 'acc2' ? T('accR') : tr(SLOTS[key]);
     return `<button class="slot" style="grid-area:${row}/${col}" data-act="slot:${pos}" aria-pressed="${slotSel === pos}"><small>${name}</small>${it ? `<b style="color:${itemColor(it)}">${tr(BASES[it.slot][it.base].n)}</b>` : '<span class="dim">—</span>'}</button>`; };
-  return `${setPanel()}<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><button type="button" class="doll-return" data-act="go:town" aria-label="Voltar ao mapa" title="Voltar ao mapa"><canvas id="doll" width="72" height="80"></canvas><span class="doll-back-label">↩ Mapa</span></button>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
+  return `${setPanel()}<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><button type="button" class="doll-return" data-act="go:town" aria-label="← ${T('town')}" title="← ${T('town')}"><canvas id="doll" width="72" height="80"></canvas><span class="doll-back-label">↩ ${T('town')}</span></button>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
 }
 // Abertura do baú: suspense e depois o prêmio
 function lootBox() {
@@ -267,8 +282,8 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${reveal.pot ? `<h3>🧪 ${tr(reveal.pot === 'potions' ? L('Poção de Vida','Health Potion','Poción de Vida') : L('Poção de Mana','Mana Potion','Poción de Maná'))}</h3>` : ''}${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><input type="range" id="zoom" class="zoom-bar" min="-3" max="-1" step="0.05" value="${-zoom}" aria-label="Zoom" title="Zoom"><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}${btn('go:help', '❓', 'class="map-settings map-help" aria-label="Ajuda" title="Ajuda"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
-  help: () => `<div class="panel"><h2>${tr(L('Manual do jogo','Game manual','Manual del juego'))}</h2>${HELP.map(([h, x], i) => `<details${i ? '' : ' open'}><summary>${tr(h)}</summary><p>${tr(x)}</p></details>`).join('')}</div>${btn('go:town', tr(L('Voltar','Back','Volver')), 'class="main"')}`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><div class="map-tools">${btn('go:bag', '🎒', 'class="map-settings" aria-label="' + T('equipWin') + '" title="' + T('equipWin') + '"')}${btn('go:help', '❓', 'class="map-settings" aria-label="Ajuda" title="Ajuda"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}</div><div class="zoom-box"><input type="range" id="zoom" class="zoom-bar" min="-3" max="-1" step="0.05" value="${-zoom}" aria-label="Zoom" title="Zoom"></div><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button><canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
+  help: () => `${howToPanel()}<div class="panel"><h2>${tr(L('Manual do jogo','Game manual','Manual del juego'))}</h2>${HELP.map(([h, x], i) => `<details${i ? '' : ' open'}><summary>${tr(h)}</summary><p>${tr(x)}</p></details>`).join('')}</div>${btn('go:town', tr(L('Voltar','Back','Volver')), 'class="main"')}`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -343,12 +358,12 @@ function roomCleared() {
     if (boss) drop(run.extra ? 'heroic' : 'boss'); else if (Math.random() < NORMAL_DROP) drop('normal');
   }
   run.room++;
+  run.unit.hp = run.unit.maxHp; run.unit.sp = run.unit.maxSp;   // saiu da luta: cura tudo
   if (run.spawn) { (S.mapKills = S.mapKills || {})[run.spawn] = now(); if (S.quest && S.quest.step === 1 && region() === REGIONS.midgard) S.quest.kills++; finish('win'); return; }
   if (run.room >= run.d.rooms.length) { S.cleared[run.d.id] = 1; log('clear', run.d.n); finish('win'); }
   else startRoom();
 }
 function finish(result) {
-  S.res = { hp:Math.max(1, run.unit.hp), sp:run.unit.sp, at:now() };
   const gold = result === 'lose' ? Math.floor(run.gold / 2) : run.gold, items = result === 'lose' ? [] : run.items;
   S.char.gold += gold;
   if (result !== 'lose') { S.stones = S.stones || {}; for (const [e,n] of Object.entries(run.stones || {})) { S.stones[e] = (S.stones[e] || 0) + n; log('stone', tr(STONES[e]), n); } }
@@ -440,7 +455,7 @@ function viewRun() {
     <div class="panel log">${logLines.slice(0, 12).map(l => `<div>${l}</div>`).join('')}</div>`;
   const head = `<div class="stage chest-stage"><div class="battle-title">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}${r === 'chest' ? btn('chest', '🎁', 'class="scene-chest" aria-label="' + T('open') + '"') : ''}</div>`;
   const body = r === 'chest' ? ''
-    : r === 'shrine' ? `<p>${T('shrine')}</p>${btn('shrine:heal', T('sHeal'))}${btn('shrine:sp', T('sSp'))}${btn('shrine:gold', T('sGold'))}` : '';
+    : r === 'shrine' ? `<p>${T('shrine')}</p>${btn('shrine:gold', T('sGold'), 'class="main"')}` : '';
   return `${head}${status}<div class="panel">${body}<p class="dim">${T('loot')}: 🪙${run.gold} ${run.items.map(it => `<span style="color:${itemColor(it)}">${itemName(it)}</span>`).join(', ')}</p>${btn('retreat', T('flee2'))}</div>`;
 }
 
@@ -451,6 +466,7 @@ function frame() {
   for (const el of document.querySelectorAll('.cos')) { const g = el.getContext('2d'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...S.char, cos:+el.dataset.i }, S.char.cls, null); }
   for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
+  for (const el of document.querySelectorAll('.raid-art')) { const g = hiRes(el), t = now(), k = el.dataset.key; g.imageSmoothingEnabled = true; raidScene(g, k, t); g.save(); g.translate(192, 206); g.scale(1.08, 1.08); RAID_ART[k](g, t); g.restore(); }
     const portrait = $('#dialogue-portrait'); if (portrait && mp.talk && mp.talk[0] === 'npc') {
       const n = region().npcs.find(n => n.id === mp.talk[1]);
       if (n) { const g = portrait.getContext('2d'); g.clearRect(0,0,72,80); drawHero(g,36,77,n.look,n.cls,null); }
@@ -502,8 +518,7 @@ function frame() {
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
-  if (S) resNow();
-  $('#app').innerHTML = (S && !run && screen !== 'town' ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
+  $('#app').innerHTML = html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -548,18 +563,18 @@ function action(act) {
   else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { const roll = Math.random(), pot = roll < 0.4 ? 'potions' : roll < 0.75 ? 'manaPotions' : null;
     if (pot) S[pot] = (S[pot] || 0) + 1; else drop('chest'); if (run.extra > 0) rollStone(STONE_SPECIAL_CHEST_CHANCE); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: pot ? null : run.items[run.items.length - 1], pot }; roomCleared(); }
   else if (a === 'q') questAction(b, c, act.split(':')[3]);
-  else if (a === 'drink') drink(b);
   else if (a === 'pick') bagSel = b || null;
   else if (a === 'cat') bagCat = b;
   else if (a === 'sort') bagSort = b;
   else if (a === 'okloot') reveal = null;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;
-  else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { const u = run.unit; if (b === 'heal') u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * 0.4)); else if (b === 'sp') u.sp = u.maxSp; else { u.hp = Math.max(1, Math.round(u.hp - u.maxHp * 0.15)); run.gold += shrineGold(run.d.level); } roomCleared(); }
+  else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { run.gold += shrineGold(run.d.level); roomCleared(); }
   else if (a === 'retreat') finish('retreat');
   else if (a === 'leave') { run = null; screen = 'town'; msg = ''; mp.talk = null; }
   else if (a === 'backup') backup();
   else if (a === 'wipe') { if (confirmed()) { store.del(KEY); S = null; screen = 'town'; } }
   else if (a === 'sex') { draft.sex = +b; if (!HAIRS[+b].includes(draft.hair)) draft.hair = HAIRS[+b][0]; msg = ''; }
+  else if (a === 'guide') guideStep = Math.max(0, Math.min(HOWTO.length - 1, guideStep + +b));
   else if (a === 'hc') draft.hairColor = (draft.hairColor + +b + HAIR_COLORS.length) % HAIR_COLORS.length;
   else if (a === 'hs') { const h = HAIRS[draft.sex || 0]; draft.hair = h[(h.indexOf(draft.hair) + +b + h.length) % h.length]; }
   else if (a === 'sk') draft.skin = (draft.skin + +b + SKINS.length) % SKINS.length;

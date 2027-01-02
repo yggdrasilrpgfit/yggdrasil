@@ -24,11 +24,26 @@ const MID_SPAWNS = [
   mob('d', 1620, 1420, 3, 'raven', 'slime'), mob('e', 2660, 1700, 5, 'wolf', 'raven'), mob('f', 760, 880, 6, 'wolf', 'wolf'),
   mob('g', 3380, 2120, 5, 'worm'), mob('h', 3700, 900, 7, 'worm', 'raven'),
 ];
+/* Um lugar por chefe da raid. A ordem é a mesma de RAIDS (raid.js). (x,y): altar; (mx,my): chefe. */
+const RAID_SPOTS = [
+  { key:'r_jormun', x:2950, y:1070, mx:3205, my:1120 },
+  { key:'r_fenrir', x:800, y:1150, mx:1030, my:1200 },
+  { key:'r_surtr', x:2950, y:1780, mx:3180, my:1830 },
+  { key:'r_hrae', x:3930, y:1150, mx:4150, my:1200 },
+];
+const raidSpotNow = (ms = Date.now()) => RAID_SPOTS[Math.round(weekStart(ms) / 6048e5) % RAID_SPOTS.length];
+const nearRaid = (x, y, r) => RAID_SPOTS.some(s => Math.hypot(s.x - x, s.y - y) < r || Math.hypot(s.mx - x, s.my - y) < r);
+function raidPlace() {
+  const s = raidSpotNow(), p = place('raid', 'raidstone', s.x, s.y, 300, 190, { raid:true, boss:s });
+  // O toque vale no altar e no chefe.
+  p.hit = [Math.min(s.x - 150, s.mx - 100), s.y - 190, Math.max(s.x + 150, s.mx + 100), s.y + 14];
+  return p;
+}
 const MID_PLACES = [
   portalTo('helheim', 3780, 560, 'next'),
   door('roots', 'rootgate', 2430, 1930, L('Raízes grossas formam um arco. A seiva ainda se mexe lá dentro.','Thick roots form an arch. The sap still stirs inside.','Gruesas raíces forman un arco. La savia aún se mueve dentro.')),
   door('gnaw', 'cave', 2860, 560, null, 'cave'),
-  place('raid', 'raidstone', 2160, 1440, 300, 190, { raid:true }),
+  raidPlace(),
 ];
 const ALF_NPCS = [ npc('elf', at(120, 0).x, at(0, 420).y, 'elfguide', { skin:0, sex:1, hair:1, hairColor:4 }, L('Lyra, a elfa','Lyra the elf','Lyra, la elfa')) ];
 const ALF_SPAWNS = [
@@ -71,7 +86,7 @@ const ZONES = {
   midgard:[
     Z(L('Floresta Antiga','Ancient Forest','Bosque Antiguo'), '#2f5a32', ['#1f4228','#4f8a42'], ['#d6405a','#e8e2f5'], [[.6,'pine',12],[.92,'oak',14],[1,'rock',14]], .62),
     Z(L('Colinas Rúnicas','Rune Hills','Colinas Rúnicas'), '#5a7a3a', ['#425c2a','#8aaa52'], F1, [[.45,'rock',14],[.65,'stone',9],[1,'oak',14]], .2),
-    Z(L('Costa dos Drakkar','Longship Coast','Costa de los Drakkar'), '#8a8a54', ['#6a6a3c','#b4b070'], F1, [[.6,'rock',14],[.85,'reeds',0],[1,'pine',12]], .16, [[300,-520,420,260],[-340,-620,260,170]]),
+    Z(L('Costa dos Drakkar','Longship Coast','Costa de los Drakkar'), '#8a8a54', ['#6a6a3c','#b4b070'], F1, [[.6,'rock',14],[.85,'reeds',0],[1,'pine',12]], .16, [[300,-520,420,260],[-340,-620,260,170],[505,375,170,105]]),
     Z(L('Montes Cinzentos','Grey Mountains','Montes Grises'), '#5c6458', ['#454c42','#808a76'], ['#e8e2f5'], [[.5,'boulder',22],[.75,'rock',14],[1,'pine',12]], .38),
     Z(L('Bosque das Bétulas','Birch Wood','Bosque de Abedules'), '#4a7a40', ['#36602f','#7aae58'], F1, [[.75,'birch',11],[.9,'oak',14],[1,'rock',14]], .42),
     Z(L('Vila de Midgard','Midgard Village','Aldea de Midgard'), '#3f6b38', ['#2b5230','#6a9a48'], F1, [[.6,'pine',12],[.85,'oak',14],[1,'rock',14]], .3),
@@ -117,8 +132,7 @@ function zoneIndex(x, y) {
   return Math.max(0, Math.min(3, wx / ZONE_W | 0)) + (wy < ZONE_H ? 0 : 4);
 }
 const zoneCenter = i => [(i % 4) * ZONE_W + ZONE_W / 2, (i < 4 ? 0 : 1) * ZONE_H + ZONE_H / 2];
-const waterOf = realm => ZONES[realm].flatMap((z, i) => z.water.map(([dx, dy, rx, ry]) => ({ x:zoneCenter(i)[0] + dx, y:zoneCenter(i)[1] + dy, rx, ry })))
-  .filter(w => realm !== 'midgard' || ((2160 - w.x) / (w.rx + 130)) ** 2 + ((1440 - w.y) / (w.ry + 130)) ** 2 >= 1);
+const waterOf = realm => ZONES[realm].flatMap((z, i) => z.water.map(([dx, dy, rx, ry]) => ({ x:zoneCenter(i)[0] + dx, y:zoneCenter(i)[1] + dy, rx, ry })));
 const inWater = (water, x, y, pad = 0) => water.some(w => ((x - w.x) / (w.rx + pad)) ** 2 + ((y - w.y) / (w.ry + pad)) ** 2 < 1);
 
 /* ---------- Estradas: uma malha que liga o centro das 8 regiões, mais os ramais ---------- */
@@ -129,7 +143,7 @@ const TRUNK = [
   [[2700,2160],[2760,1700],[2620,1250],[2700,720]], [[3780,2160],[3700,1650],[3820,1200],[3780,720]],
 ];
 const ROADS = {
-  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]], [[3780,720],[3780,574]], [[1600,1400],[1880,1480],[2160,1472]]]),
+  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]], [[3780,720],[3780,574]], [[2640,1190],[2950,1084]], [[500,1200],[800,1164]], [[2745,1740],[2950,1794]], [[3810,1180],[3930,1164]]]),
   alfheim:TRUNK.concat([[[2700,720],[2560,574]], [[1300,2220],[1300,2180]], [[3780,720],[3780,574]]]),
   helheim:TRUNK.concat([[[1620,720],[1640,614]], [[1340,2200],[1400,2164]], [[3780,720],[3780,574]]]),
   jotunheim:TRUNK.concat([[[3780,720],[3780,574]], [[1340,2200],[1400,2164]]]),
@@ -159,7 +173,7 @@ function buildDecor(realm, seed, npcs, spawns, places, water) {
   const keep = npcs.concat(spawns);
   const clear = (x, y) => inVillage(x, y) && (realm === 'midgard' || realm === 'alfheim') || keep.some(p => Math.hypot(p.x - x, p.y - y) < 96)
     || places.some(p => x > p.hit[0] - 56 && x < p.hit[2] + 56 && y > p.hit[1] - 20 && y < p.hit[3] + 100)
-    || places.some(p => p.raid && Math.hypot(p.x - x, p.base - y) < 270)
+    || realm === 'midgard' && nearRaid(x, y, 175)
     || roadDist(realm, x, y) < 52 || inWater(water, x, y, 22);
   const pick = z => { const k = r(); return z.kinds.find(q => k <= q[0]); };
   for (let gy = 100; gy < WORLD.h - 30; gy += 76) for (let gx = 30; gx < WORLD.w - 20; gx += 76) {
@@ -283,7 +297,7 @@ function scatter(id, seed, start, npcs, spawns, places, water) {
     if (x < 90 || x > WORLD.w - 90 || y < 160 || y > WORLD.h - 60 || inWater(water, x, y, 60)
       || (inVillage(x, y) && (id === 'midgard' || id === 'alfheim')) || Math.hypot(x - start.x, y - start.y) < 240
       || npcs.concat(out).some(p => Math.hypot(p.x - x, p.y - y) < 170)
-      || places.some(p => (p.raid && Math.hypot(p.x - x, p.y - y) < 260) || x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
+      || (id === 'midgard' && nearRaid(x, y, 200)) || places.some(p => !p.raid && x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
     const near = spawns.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b);
     const foes = [pick()]; if (near.lv > 1 && r() < .4) foes.push(pick());
     out.push(mob(id[0] + z + '_' + n++, x, y, near.lv, ...foes));
@@ -301,3 +315,11 @@ const REGIONS = {
   helheim:realm('helheim', 29, L('Helheim','Helheim','Helheim'), 'crypt', { x:1400, y:2230 }, HEL_NPCS, HEL_SPAWNS, HEL_PLACES),
   jotunheim:realm('jotunheim', 41, L('Jotunheim','Jotunheim','Jotunheim'), 'snow', { x:1400, y:2230 }, [], JOT_SPAWNS, JOT_PLACES),
 };
+
+/* Se a semana virar com o jogo aberto, o altar muda de lugar. */
+function syncRaidSpot() {
+  const i = MID_PLACES.findIndex(p => p.raid);
+  if (MID_PLACES[i].boss === raidSpotNow()) return;
+  MID_PLACES[i] = raidPlace();
+  REGIONS.midgard = realm('midgard', 5, L('Midgard','Midgard','Midgard'), 'forest', WORLD.start, MID_NPCS, MID_SPAWNS, MID_PLACES);
+}

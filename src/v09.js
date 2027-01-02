@@ -39,14 +39,7 @@ function syncSigrun() {
 }
 const sigLook = () => { const it = S.inv.find(i => i.uid === S.equip.hat), b = it && BASES.hat[it.base]; return b && b.sig !== undefined ? b.sig + 1 : 0; };
 
-let drinkAt = 0;
 function potionPanel() {
-  const r = resNow();
-  return `<div class="panel">${[['potions', 'hp', 'maxHp', L('Poção de Vida','Health Potion','Poción de Vida'), '❤️'], ['manaPotions', 'sp', 'maxSp', L('Poção de Mana','Mana Potion','Poción de Maná'), '💙']].map(([k, cur, max, n, icon]) =>
-    `<div class="row"><span class="grow">${icon} ${tr(n)} × ${S[k] || 0}<br><span class="dim">+${Math.round(r[max] * 0.4)}</span></span>${btn('drink:' + k, tr(L('Usar','Use','Usar')), S[k] > 0 && r[cur] < r[max] ? '' : 'disabled')}</div>`).join('')}</div>`;
-}
-function drink(k) {
-  const r = resNow(), [cur, max] = k === 'potions' ? ['hp', 'maxHp'] : ['sp', 'maxSp'];
-  if (run || Date.now() - drinkAt < 500 || !(S[k] > 0) || r[cur] >= r[max]) return;
-  drinkAt = Date.now(); S[k]--; S.res[cur] = Math.min(r[max], r[cur] + Math.round(r[max] * 0.4)); barCache = null; save();
+  return `<div class="panel">${[['potions', L('Poção de Vida','Health Potion','Poción de Vida'), '❤️'], ['manaPotions', L('Poção de Mana','Mana Potion','Poción de Maná'), '💙']].map(([k, n, icon]) =>
+    `<div class="row"><span class="grow">${icon} ${tr(n)} × ${S[k] || 0}</span></div>`).join('')}<p class="dim">${tr(L('As poções são usadas durante a luta. Ao sair dela, Vida e Mana voltam ao máximo.','Potions are used in battle. When you leave it, HP and Mana are fully restored.','Las pociones se usan en la pelea. Al salir, Vida y Maná vuelven al máximo.'))}</p></div>`;
 }
