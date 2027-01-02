@@ -1,29 +1,28 @@
-GitHub Pages Setup
-Free GitHub Pages requires a public repository. Do not store passwords or player data in it.
-Sign in to GitHub using the project's account and open (or create) the yggdrasil repository.
-Go to Add file → Upload files, drag and drop the contents of this folder (including docs and src), and confirm by clicking Commit changes.
-Navigate to Settings → Pages → Deploy from a branch, select the main branch and the /docs folder, then click Save.
-After a few minutes, the game's URL should appear on the same page.
-Playing
-Open the game's URL in your browser and create your character.
-In Hevy, go to Profile → Settings → Export Data.
-In the game, select the exported CSV file on the workouts screen.
-Your progress is stored only on the device and browser you use.
-Create a backup through the game's settings. To switch devices, restore the backup on the new device.
-Development
-Edit the files in src/, then run:
-python3 build.py
-This generates docs/index.html.
-Tests
-Run the following commands:
-node tests/test.js
-python3 tests/csv.py
-python3 tests/smoke.py
+# Yggdrasil RPG
 
-Features Still Pending
-- Testing with a real Hevy CSV export.
-- Google Sheets + Apps Script integration.
-- Host/Join multiplayer functionality.
-- Raids.
-- Sound effects and music.
-- Complete user manual.
+## Publicar (administrador)
+O GitHub Pages grátis exige repositório **público**. Não coloque senhas nem dados dos jogadores nele.
+1. Entre no GitHub com a conta do projeto e abra (ou crie) o repositório `yggdrasil`.
+2. Apague as pastas antigas `docs`, `src`, `sprites` e `tests` (o envio não apaga arquivos que deixaram de existir).
+3. *Add file → Upload files*: arraste o conteúdo desta pasta e confirme em *Commit changes*.
+4. *Settings → Pages → Deploy from a branch*, branch `main`, pasta `/docs`, *Save*.
+
+## Jogar
+- Abra o endereço no navegador e crie o personagem.
+- No Hevy: Perfil → Ajustes → Exportar dados. No jogo, escolha o CSV na tela de treinos.
+- Se já houver uma sessão aberta, o jogo pergunta se você quer conectar.
+- O progresso fica só no aparelho e navegador usados. Faça backup nas configurações; para trocar de aparelho, restaure o backup.
+
+## Desenvolver
+- Edite `src/` e rode `python3 build.py` (gera `docs/`). Não edite `docs/` à mão.
+- Imagens em `sprites/`; monstros e objetos ainda sem imagem são desenhados em `src/art.js`.
+- Mapa: `src/map.js` (NPCS, SPAWNS, PLACES por reino; regiões em ZONES, estradas em ROADS). Não pinte o mapa inteiro num canvas só.
+- Lugar clicável: `portalTo(reino, x, y)` ou `door(dungeon, desenho, x, y, texto)`.
+
+## Testes
+- Regras: `node tests/test.js`
+- No navegador (Playwright): `csv.py`, `quest.py`, `tip.py`, `v09.py`, `mapa.py`
+- Vários jogadores (precisa de `npm i peer@1 peerjs@1.5.5` em `/tmp/ps`): `sessao.py`, `party.py`, `mundo.py`, `raid.py`
+- Simuladores de balanceamento: `balance.js`, `party_balance.js`, `raid_sim.js`
+
+Histórico e pendências: [ALTERACOES.md](ALTERACOES.md).

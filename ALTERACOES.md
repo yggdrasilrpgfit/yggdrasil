@@ -1,14 +1,40 @@
-# Atualização Yggdrasil RPG
+# Histórico do Yggdrasil RPG
+
+## Pendências
+**Sprites que faltam**
+- Tons de pele e estilos de cabelo (as opções existem na criação, mas ainda não mudam o desenho).
+- Coroa de Flores, itens de Cabeça da Sigrun e acessórios de rosto (funcionam, mas não aparecem no herói).
+- Monstros: javali, javali dourado, urso, vittra, gjenganger, mara, draugr de gelo, cão de caça, jarl e gnawer.
+- Cenário: pedras, cristal, trigo, juncos, túmulo, ossos, ruína, espinho de gelo, baús, fogueira e poço.
+
+**Conteúdo e melhorias**
+- Missões 2 a 5: Fragmentos de Mjölnir (nível 8), Corvos de Odin (10), Correntes de Fenrir (15), Coração de Yggdrasil (20).
+- Planilha no Google Sheets + Apps Script.
+- Base de equipamentos: onde se consegue, o que faz e raridade.
+- Regravar as animações do guia "Como jogar" (pasta guide/).
+- TURN_URL (src/party.js) está vazio: a conexão pode falhar entre redes diferentes.
+
+## v1.1.1
+- Limpeza: removidos os desenhos antigos por código que já tinham imagem, textos, estilos e arquivos sem uso.
+- As imagens são carregadas logo na abertura.
+- Loja da Sigrun sem a prévia de aparência (os sprites ainda não mostram esses itens).
+- Documentos reunidos em README.md e neste arquivo; testes antigos removidos.
+- GAME_VER 1.1.1: todos precisam recarregar.
+
+## v1.1.0
+- Sessão única e automática: o primeiro que abre o jogo vira anfitrião; os outros veem "Já existe uma sessão de jogo. Conectar?" (Sim / Não). Sem código.
+- Quem escolhe Não joga sozinho e pode entrar depois em 👥 Grupo.
+- Se o anfitrião sair, outro jogador assume. Luta em andamento é cancelada, devolvendo energia e poções.
+- Botões Host game, Join game e o código foram removidos.
+- GAME_VER 1.1.0: todos precisam recarregar.
+
+## Versões anteriores (do mais antigo ao mais novo)
 
 Combate: cabeçalho oculto, barras únicas, transições e animações desaceleradas.
 Exploração: balão de combate, portais Midgard/Alfheim, minimapa e layout ampliado.
 Equipamentos: cores elementais, dano neutro +10%, recompensas fixas, pedras raras e encantamento garantido.
 
-Testes executados: node tests/test.js; python tests/smoke.py; python tests/update_smoke.py.
-
 Limitações: câmera responsiva não foi redesenhada integralmente; testes de encantamento não cobrem todas as combinações.
-
-Publicação: substituir os arquivos do repositório mantendo a estrutura e confirmar GitHub Pages configurado para /docs. Faça backup do progresso no jogo antes de atualizar.
 
 Ajustes adicionais: vitrine de equipamentos com herói maior; janela de mapa 512x288 (16:9), sem expandir mundo; instruções de toque removidas.
 
@@ -41,7 +67,6 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 ### Para quem continuar o código
 - src/map.js: conteúdo por reino (NPCS, SPAWNS, PLACES), regiões em ZONES, estradas em ROADS. Não voltar a pintar o mapa inteiro num canvas só: o chão é desenhado em blocos de 512×512 e o cenário só perto da câmera.
 - Lugar clicável: portalTo(reino, x, y) ou door(dungeon, desenho, x, y, texto).
-- Teste: python3 tests/mapa.py. Os testes tests/map.py e tests/alf.py são do mapa antigo e já falhavam na v0.9.2.
 
 ## v0.9.4 (reinos em sequência e mapa compartilhado)
 - Caminho: Midgard → Helheim → Alfheim → Jotunheim. O portal de avanço fica no fim do reino (canto nordeste); o de volta, no começo.
@@ -50,7 +75,6 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Batalha no mapa: quem chega primeiro ao monstro abre a sala; os outros vão até lá e tocam em "Entrar na batalha"; quem abriu toca em "Iniciar batalha". Sozinho, é a luta normal.
 - Várias lutas em grupo ao mesmo tempo. Dungeon em grupo continua, puxando quem está livre.
 - GAME_VER 0.9.4: todos precisam da mesma versão.
-- Testes: tests/mapa.py e tests/mundo.py (este pede peer@1 e peerjs@1.5.5 em /tmp/ps).
 - Pendente: intervalo visual entre os ataques. TURN_URL (party.js) vazio: a conexão pode falhar entre redes diferentes.
 
 ## v0.9.5
@@ -102,10 +126,3 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Pendente: estilos de cabelo e tons de pele, baús, fogueira e poço.
 - Batalha: herói virado para o monstro; de frente só na vitória. Arte nova do Nisse, Lindorm, Altar de Raid e cogumelo do cenário.
 - Arte gerada com Microsoft Copilot.
-
-## v1.1.0
-- Sessão única e automática: o primeiro que abre o jogo vira anfitrião; os outros veem "Já existe uma sessão de jogo. Conectar?" (Sim / Não). Sem código.
-- Quem escolhe Não joga sozinho e pode entrar depois em 👥 Grupo.
-- Se o anfitrião sair, outro jogador assume. Luta em andamento é cancelada, devolvendo energia e poções.
-- Botões Host game, Join game e o código foram removidos.
-- GAME_VER 1.1.0: todos precisam recarregar.

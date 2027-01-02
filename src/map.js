@@ -5,7 +5,7 @@ const ZONE_W = WORLD.w / 4, ZONE_H = WORLD.h / 2, CHUNK = 512;
 const OLD = { x:1140, y:1800 };
 const at = (x, y) => ({ x:OLD.x + x, y:OLD.y + y });
 
-const npc = (id, x, y, cls, look, n) => ({ id, x, y, cls, look, n });
+const npc = (id, x, y, cls, n) => ({ id, x, y, cls, n });
 const mob = (id, x, y, lv, ...foes) => ({ id, x, y, lv, foes });
 // Lugar clicável: o desenho fica com a base em (x,y) e o herói para 14 px abaixo.
 function place(id, prop, x, y, w, h, extra) { return Object.assign({ id, prop, x, y:y + 14, base:y, hit:[x - w / 2, y - h, x + w / 2, y + 14] }, extra); }
@@ -14,9 +14,9 @@ const door = (dungeon, prop, x, y, text, id = dungeon) => place(id, prop, x, y, 
 
 /* ---------- Conteúdo de cada reino ---------- */
 const MID_NPCS = [
-  npc('seer', at(196, 0).x, at(0, 300).y, 'seer', { skin:1, sex:1, hair:1, hairColor:4 }, L('Vala, a vidente','Vala the seer','Vala, la vidente')),
-  npc('smith', at(92, 0).x, at(0, 428).y, 'smith', { skin:2, sex:1, hair:2, hairColor:1 }, L('Brokka, a ferreira','Brokka the smith','Brokka, la herrera')),
-  npc('vendor', at(312, 0).x, at(0, 430).y, 'vendor', { skin:0, sex:1, hair:1, hairColor:6 }, L('Eir, das poções','Eir the alchemist','Eir, la alquimista')),
+  npc('seer', at(196, 0).x, at(0, 300).y, 'seer', L('Vala, a vidente','Vala the seer','Vala, la vidente')),
+  npc('smith', at(92, 0).x, at(0, 428).y, 'smith', L('Brokka, a ferreira','Brokka the smith','Brokka, la herrera')),
+  npc('vendor', at(312, 0).x, at(0, 430).y, 'vendor', L('Eir, das poções','Eir the alchemist','Eir, la alquimista')),
 ];
 // A ordem de a..e importa: a missão de Freya põe as pistas perto desses pontos.
 const MID_SPAWNS = [
@@ -45,7 +45,7 @@ const MID_PLACES = [
   door('gnaw', 'cave', 2860, 560, null, 'cave'),
   raidPlace(),
 ];
-const ALF_NPCS = [ npc('elf', at(120, 0).x, at(0, 420).y, 'elfguide', { skin:0, sex:1, hair:1, hairColor:4 }, L('Lyra, a elfa','Lyra the elf','Lyra, la elfa')) ];
+const ALF_NPCS = [ npc('elf', at(120, 0).x, at(0, 420).y, 'elfguide', L('Lyra, a elfa','Lyra the elf','Lyra, la elfa')) ];
 const ALF_SPAWNS = [
   mob('i', 1600, 2260, 10, 'wisp'), mob('j', 2450, 2200, 11, 'thorn'), mob('k', 3300, 2180, 11, 'wisp', 'wisp'), mob('l', 3720, 1500, 12, 'stag'),
   mob('m', 3650, 800, 13, 'darkelf'), mob('n', 2850, 680, 14, 'thorn', 'wisp'), mob('o', 1650, 780, 15, 'stag', 'darkelf'), mob('p', 700, 800, 16, 'darkelf', 'thorn'),
@@ -72,8 +72,7 @@ const JOT_PLACES = [
 ];
 
 // As Nornas guardam os portais de avanço: avisam o nível recomendado, sem barrar ninguém.
-const NORN_LOOK = { skin:0, sex:1, hair:5, hairColor:6 };
-const norn = (to, level, name) => Object.assign(npc('norn', 3706, 568, 'norn', NORN_LOOK, L(name + ', a Norna', name + ' the Norn', name + ', la Norna')), { warn:{ to, level } });
+const norn = (to, level, name) => Object.assign(npc('norn', 3706, 568, 'norn', L(name + ', a Norna', name + ' the Norn', name + ', la Norna')), { warn:{ to, level } });
 MID_NPCS.push(norn('helheim', 8, 'Urd'));
 const HEL_NPCS = [norn('alfheim', 10, 'Verdandi')];
 ALF_NPCS.push(norn('jotunheim', 18, 'Skuld'));

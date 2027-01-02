@@ -20,7 +20,7 @@ async def main():
         assert r == [1,1,0,0], r
         await ev("ev(\"run=null; screen='town'; questAction('buy',0); questAction('buy',0); mp.talk=['npc','sigrun']; render()\")")
         assert await ev("ev('S.tickets===0 && !S.cos && !!S.owned[0]')")
-        await pg.locator('.cos').first.scroll_into_view_if_needed(); await pg.screenshot(path="/tmp/q2.png")
+        await pg.screenshot(path="/tmp/q2.png")
         assert not e, e
         print("Missão de Freya e loja: OK"); await b.close()
 asyncio.run(main())

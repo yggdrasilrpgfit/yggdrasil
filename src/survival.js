@@ -5,7 +5,6 @@ function resNow() {
 }
 const restedUnit = () => heroUnit(hero());
 const manaShop = () => `<p class="dim">${tr(L('Poções de Mana','Mana Potions','Pociones de Maná'))}: ${S.manaPotions || 0}</p>${btn('buymp', tr(L('Comprar poção de Mana (15 ouro)','Buy Mana potion (15 gold)','Comprar poción de Maná (15 oro)')), S.char.gold < 15 || S.manaPotions >= 9 ? 'disabled' : '')}`;
-const cosmeticBag = () => { const own = Object.keys(S.owned || {}); return own.length ? `<div class="panel"><h3>${tr(L('Aparência (sem atributos)','Appearance (no stats)','Apariencia'))}</h3>${own.map(i => `<div class="row"><span class="grow">${tr(COSMETICS[i][0])}</span>${btn('q:wear:' + i, S.cos === +i + 1 ? T('unequip') : T('equip'))}</div>`).join('')}</div>` : ''; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function particles(g, c, t) {
   if (calm.matches) return;

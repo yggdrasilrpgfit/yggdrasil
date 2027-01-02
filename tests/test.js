@@ -9,8 +9,8 @@ assert.equal(xp({ a: mk('2026-12-29T18:00', 40) }), xp({ a: mk('2026-12-29T18:00
 assert.equal(xp({ a: mk('2026-12-29T08:00'), b: mk('2026-12-29T18:00') }), 100, 'um por dia');
 assert.equal(xp({ a: mk('2026-12-20T18:00') }), 0, 'treino anterior à semana de criação');
 assert.equal(xp({ a: mk('2027-03-01T18:00') }), 0, 'treino no futuro');
-const week = {}; for (let d = 0; d < 7; d++) week['w' + d] = mk(`2027-01-0${4 + d}T18:00`);
-assert.equal(xp(week), 480, 'retornos decrescentes');
+const week = {}; for (let d = 0; d < 7; d++) week['w' + d] = mk(`2027-01-${String(4 + d).padStart(2, '0')}T18:00`);
+assert.equal(xp(week), A.RULES.gymXp.reduce((a, b) => a + b), 'retornos decrescentes');
 
 const sum = n => { let t = 0; for (let i = 1; i < n; i++) t += A.xpToNext(i); return t; };
 assert(sum(10) <= 880, '5x por semana chega ao 10 em 2 semanas');

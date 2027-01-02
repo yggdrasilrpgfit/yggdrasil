@@ -18,7 +18,7 @@ async def main():
         await pg.screenshot(path="/tmp/b.png"); await pg.click('.cmp [data-act="equip:sig1"]')
         await pg.locator('.cell').first.hover(); assert await pg.locator('#tip').is_visible()
         await pg.click('[data-act="cat:arms"]'); assert await pg.locator('.cell').count() == 0 and await ev("S.inv.length===2"); await pg.click('[data-act="cat:all"]')
-        assert await ev("S.equip.hat==='sig1' && S.char.cos===2 && S.inv.some(i=>i.uid==='h1') && gear().filter(i=>i.slot==='hat').length===1 && gear().find(i=>i.slot==='hat').st.int===3")
+        assert await ev("S.equip.hat==='sig1' && S.inv.some(i=>i.uid==='h1') && gear().filter(i=>i.slot==='hat').length===1 && gear().find(i=>i.slot==='hat').st.int===3")
         await ev("for(let n=0;n<300;n++){const it=makeItem(5,1,'hat',Math.random); if(BASES.hat[it.base].sig!==undefined) throw 'caiu item da loja'}")
         await ev("S.potions=2; render()")
         assert await pg.locator('[data-act^="drink:"]').count() == 0

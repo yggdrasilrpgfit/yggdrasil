@@ -38,7 +38,7 @@ const COSMETICS = [
   [L('Tiara de Alfheim','Alfheim Tiara','Tiara de Alfheim'), 2, 2], [L('Elmo do Jarl','Jarl Helm','Casco del Jarl'), 3, 3], [L('Coroa de Freya','Crown of Freya','Corona de Freya'), 3, 4] ];
 function shop() {
   const own = S.owned || {};
-  return `<p>🎟️ ${q3('Tickets Rúnicos','Runic Tickets','Tickets Rúnicos')}: <b>${S.tickets || 0}</b></p><p class="dim">${q3('Equipamentos exclusivos de Cabeça (alto).','Exclusive head (top) gear.','Equipo exclusivo de cabeza.')}</p>${COSMETICS.filter(c => c[1] < 5).map(([n, r, price], i) => `<div class="row"><canvas class="cos" data-i="${i + 1}" width="72" height="80" style="width:54px;flex:none"></canvas><span class="grow" style="color:${RARITY[r].c}">${tr(n)}<br>🎟️ ${price}</span>${own[i] ? `<span class="dim">${q3('Na mochila','In your bag','En la mochila')}</span>` : btn('q:buy:' + i, q3('Comprar','Buy','Comprar'), (S.tickets || 0) < price ? 'disabled' : '')}</div>`).join('')}`;
+  return `<p>🎟️ ${q3('Tickets Rúnicos','Runic Tickets','Tickets Rúnicos')}: <b>${S.tickets || 0}</b></p><p class="dim">${q3('Equipamentos exclusivos de Cabeça (alto).','Exclusive head (top) gear.','Equipo exclusivo de cabeza.')}</p>${COSMETICS.filter(c => c[1] < 5).map(([n, r, price], i) => `<div class="row"><span class="grow" style="color:${RARITY[r].c}">${tr(n)}<br>🎟️ ${price}</span>${own[i] ? `<span class="dim">${q3('Na mochila','In your bag','En la mochila')}</span>` : btn('q:buy:' + i, q3('Comprar','Buy','Comprar'), (S.tickets || 0) < price ? 'disabled' : '')}</div>`).join('')}`;
 }
 function questAction(kind, i, r) {
   const f = freya();
@@ -58,7 +58,6 @@ function questAction(kind, i, r) {
     const boss = battle.foes[0], k = 1 + 0.2 * f.fail.filter(Boolean).length; boss.maxHp = boss.hp = Math.round(boss.hp * k); boss.atk = boss.matk = Math.round(boss.atk * k);
   }
   if (kind === 'buy') { const price = COSMETICS[i][2], own = S.owned || (S.owned = {}); if (!own[i] && (S.tickets || 0) >= price) { S.tickets -= price; own[i] = 1; log('cosmetic', tr(COSMETICS[i][0])); } }
-  if (kind === 'wear' && (S.owned || {})[i]) S.cos = S.cos === +i + 1 ? 0 : +i + 1;
   save();
 }
 function questWin() { const f = freya(); if (f && !f.done) { f.done = 1; S.tickets = (S.tickets || 0) + 1; log('ticket'); } }

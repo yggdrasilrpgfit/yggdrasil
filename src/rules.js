@@ -33,10 +33,6 @@ function rewardedWorkouts(workouts, createdAt, now) {
   return out;
 }
 const habitSum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
-function habitWeekXp(habits, ms) {
-  const k = weekKey(ms);
-  return Object.entries(habits).filter(([d]) => weekKey(new Date(d + 'T12:00').getTime()) === k).reduce((a, [, v]) => a + habitSum(v), 0);
-}
 function habitGrant(habits, id, value, now) {
   return (habits[dayKey(now)] || {})[id] !== undefined ? 0 : value;
 }

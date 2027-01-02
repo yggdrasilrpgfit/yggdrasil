@@ -37,7 +37,6 @@ function syncSigrun() {
   }
   if (S.cos) { if (!S.equip.hat && S.inv.some(it => it.uid === 'sig' + (S.cos - 1))) S.equip.hat = 'sig' + (S.cos - 1); delete S.cos; }
 }
-const sigLook = () => { const it = S.inv.find(i => i.uid === S.equip.hat), b = it && BASES.hat[it.base]; return b && b.sig !== undefined ? b.sig + 1 : 0; };
 
 function potionPanel() {
   return `<div class="panel">${[['potions', L('Poção de Vida','Health Potion','Poción de Vida'), '❤️'], ['manaPotions', L('Poção de Mana','Mana Potion','Poción de Maná'), '💙']].map(([k, n, icon]) =>

@@ -1,13 +1,21 @@
-/* Pacote artístico A: troca o desenho procedural pelas imagens de sprites/ (usa o antigo até carregar) */
+/* Imagens de sprites/: carregamento, monstros, cenário, NPCs, chefes de raid e herói. */
 const PIC = {};
-function pic(n) { const i = PIC[n] || (PIC[n] = Object.assign(new Image(), { src: 'sprites/' + n + '.webp' })); return i.complete && i.naturalWidth ? i : null; }
+function pic(n) {
+  let i = PIC[n];
+  if (!i) { i = PIC[n] = new Image(); i.onload = () => { for (const k of cache.keys()) if (k[0] === 's') cache.delete(k); }; i.src = 'sprites/' + n + '.webp'; } // refaz os fundos já pintados
+  return i.complete && i.naturalWidth ? i : null;
+}
+SPRITE_FILES.forEach(pic); // carrega tudo logo na abertura (a lista vem do build.py)
 function picDraw(g, n, cx, feet, w, h) { const i = pic(n); if (!i) return false; const k = Math.min(w / i.width, h / i.height), s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(i, cx - i.width * k / 2, feet - i.height * k, i.width * k, i.height * k); g.imageSmoothingEnabled = s; return true; }
-const skin = (n, sp, w = sp.w, h = sp.h) => ({ w: sp.w, h: sp.h, draw(g, x, y, k = 1) { const f = n === 'lindorm' ? n + (performance.now() / 260 % 5 | 0) : n, S = g.canvas.id === 'map' && /^p_(pine|oak|birch|elftree|deadtree|snowpine|fence)$/.test(n) ? 2 : 1; if (!picDraw(g, f, x + sp.w * k / 2, y + sp.h * k, w * k * S, h * k * S)) sp.draw(g, x, y, k); } });
+// imagem encaixada numa caixa w×h (no mapa, árvores e cercas aparecem em dobro)
+const pictured = (n, w, h) => ({ w, h, draw(g, x, y, k = 1) {
+  const f = n === 'lindorm' ? n + (performance.now() / 260 % 5 | 0) : n, S = g.canvas.id === 'map' && /^p_(pine|oak|birch|elftree|deadtree|snowpine|fence)$/.test(n) ? 2 : 1;
+  picDraw(g, f, x + w * k / 2, y + h * k, w * k * S, h * k * S);
+} });
 const NPC_PIC = { smith:'n_smith', vendor:'n_merch', seer:'n_old', norn:'n_valk', elfguide:'n_mage', priest:'n_woman', acolyte:'n_herb', knight:'n_knight' };
 const NPC_NAME = { Vala:'n_mage', Brokka:'n_woman', Eir:'n_herb', Sigrun:'n_valk' };
-function drawNpc(g, x, y, n) { const who = Object.keys(NPC_NAME).find(k => JSON.stringify(n.n).includes(k)), p = NPC_NAME[who] || NPC_PIC[n.cls]; if (!p || !picDraw(g, p, x, y + 2, 72, 74)) drawHero(g, x, y, n.look, n.cls, null); }
-for (const key in RAID_ART) { const old = RAID_ART[key], name = key.startsWith('r_') ? key : 'r_' + key;
-  RAID_ART[key] = (g, t) => { if (!picDraw(g, name, 0, 4 + Math.sin(t / 420) * 4, 240, 190)) old(g, t); }; }
+function drawNpc(g, x, y, n) { const who = Object.keys(NPC_NAME).find(k => JSON.stringify(n.n).includes(k)); picDraw(g, NPC_NAME[who] || NPC_PIC[n.cls], x, y + 2, 72, 74); }
+const RAID_ART = Object.fromEntries(['r_hrae', 'r_jormun', 'r_fenrir', 'r_surtr'].map(n => [n, (g, t) => picDraw(g, n, 0, 4 + Math.sin(t / 420) * 4, 240, 190)]));
 
 /* Herói e heroína */
 const TRACK = new WeakMap(), TINTED = {};
@@ -27,8 +35,7 @@ function tinted(name, look, cls) {
     g.putImageData(d, 0, 0); } catch (e) {}
   return TINTED[key] = c;
 }
-const baseHero = drawHero;
-drawHero = function (g, x, y, look, cls, hat, k = 1) {
+function drawHero(g, x, y, look, cls, hat, k = 1) {
   const fem = look.sex === 1, now_ = performance.now(), battle = (g.canvas.id === 'cv' || g.canvas.id === 'pcv') && !g.heroFront;
   let s = TRACK.get(look); if (!s) TRACK.set(look, s = { x, y, dir:'f', moved:0 });
   if (g.canvas.id === 'map') { const dx = x - s.x, dy = y - s.y; if (Math.abs(dx) > .4 || Math.abs(dy) > 4) { s.moved = now_; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'f' : 'b'); } s.x = x; s.y = y; }
@@ -36,8 +43,8 @@ drawHero = function (g, x, y, look, cls, hat, k = 1) {
   const set = look.aura ? 'div' : look.val ? 'val' : !fem && CLS_F[cls] === 'mage' ? 'rune' : 'base';
   let name = fem ? `f_${set}_${dir === 'r' ? 'l' : dir}${fr}` : `m_${set}_${dir === 'l' || dir === 'r' ? 's' : dir}${fr}`;
   if (fem && set === 'base' && dir === 'f' && !walking && CLS_F[cls]) name = 'f_c_' + CLS_F[cls];
-  const img = tinted(name, look, cls); if (!img) return baseHero(g, x, y, look, cls, hat, k);
+  const img = tinted(name, look, cls); if (!img) return; // ainda carregando
   const h = (set === 'base' ? 66 : 74) * k, w = img.width * h / img.height, smooth = g.imageSmoothingEnabled;
   g.save(); g.imageSmoothingEnabled = true; g.translate(x, y); if ((dir === 'l' || dir === 'r') && (dir === 'l') !== (set === 'base')) g.scale(-1, 1); g.drawImage(img, -w / 2, -h, w, h); g.restore(); g.imageSmoothingEnabled = smooth;
   if (HAT_PIC[hat] && set === 'base' && dir === 'f') picDraw(g, HAT_PIC[hat], x, y - h + 34 * k, 42 * k, 38 * k);
-};
+}
