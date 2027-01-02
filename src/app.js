@@ -19,7 +19,11 @@ const isOn = it => Object.values(S.equip).includes(it.uid);
 const gear = () => Object.values(S.equip).map(id => S.inv.find(i => i.uid === id)).filter(Boolean);
 const hero = () => ({ name: S.char.name, cls: S.char.cls, level: lv().level, attrs: S.char.attrs, gear: gear() });
 const itemName = it => tr(BASES[it.slot][it.base].n) + (it.elem ? ' · ' + tr(ELEMENTS[it.elem].n) : '') + ' (' + tr(RARITY[it.rarity].n) + ' ' + it.level + ')';
-const itemColor = it => it.elem && ELEMENTS[it.elem] ? ELEMENTS[it.elem].c : RARITY[it.rarity].c;
+const setPanel = () => Object.entries(SETS).map(([id, s]) => {
+    const n = setPieces(gear(), id); if (!n) return '';
+    const text = k => Object.entries(s.bonus[k]).map(([a, v]) => `+${Math.round(v * 100)}% ${T(a)}`).join(', ');
+    return `<div class="panel"><b class="gold">${tr(s.n)} ${n}/4</b><div class="${n >= 2 ? '' : 'dim'}">2: ${text(2)}</div><div class="${n >= 4 ? '' : 'dim'}">4: ${text(4)}</div></div>`; }).join('');
+  const itemColor = it => it.elem && ELEMENTS[it.elem] ? ELEMENTS[it.elem].c : RARITY[it.rarity].c;
 const elemTag = e => `<span style="color:${ELEMENTS[e].c}">◆ ${tr(ELEMENTS[e].n)}</span>`;
 const weakText = m => [m.weak ? T('weakTo') + ' ' + elemTag(m.weak) : '', m.resist ? T('resists') + ' ' + elemTag(m.resist) : ''].filter(Boolean).join(' · ');
 const myBase = () => heroUnit(hero()).base;
@@ -160,9 +164,9 @@ function drawMap(cv, t) {
     s.foes.slice().reverse().forEach((k, i) => { const m = monsterSprite(k), x = s.x + (s.foes.length - 1 - i) * 30; shadow(g, x, s.y, m.w / 3); m.draw(g, x - m.w * 0.4, s.y - m.h * 0.8 + bob, 0.8); });
     label(T('level') + ' ' + s.lv, s.x + 6, s.y + 12, s.lv > lv().level + 2 ? '#ff7a8a' : '#fff');
     const room = mpRoom(s.id); if (room) label('⚔ ' + room.members.map(m => m.name).join(' + '), s.x + 6, s.y - 62, '#9be7ff'); } });
-  for (const o of mpPeers(R.id, t)) if (seen(o)) list.push({ y:o.y, draw: () => { shadow(g, o.x, o.y, 16); drawHero(g, o.x, o.y - (o.walking ? Math.abs(Math.sin(t / 90)) * 3 : 0), o.look, o.cls, o.hat); label((o.busy ? '⚔ ' : '') + o.name + ' · ' + T('level') + ' ' + o.level, o.x, o.y + 12, '#9be7ff'); } });
+  for (const o of mpPeers(R.id, t)) if (seen(o)) list.push({ y:o.y, draw: () => { shadow(g, o.x, o.y, 16); if (o.look.aura) aura(g, o.x, o.y, t, false); drawHero(g, o.x, o.y - (o.walking ? Math.abs(Math.sin(t / 90)) * 3 : 0), o.look, o.cls, o.hat); if (o.look.aura) aura(g, o.x, o.y, t, true); label((o.busy ? '⚔ ' : '') + o.name + ' · ' + T('level') + ' ' + o.level, o.x, o.y + 12, '#9be7ff'); } });
   const hat = gear().find(i => i.slot === 'hat'), step = mp.path.length ? Math.abs(Math.sin(t / 90)) * 3 : 0;
-  list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); } });
+  list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); if (S.char.aura) aura(g, mp.x, mp.y, t, false); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); if (S.char.aura) aura(g, mp.x, mp.y, t, true); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   for (const p of R.places) if ((p.to || p.dungeon || p.raid) && seen(p)) label(placeName(p), p.x, Math.min(p.base, Math.max(p.hit[1] - 2, c.y + 32)), p.to ? '#c8b4ff' : '#ffd45c');
   playerBars(g, Math.round(mp.x), Math.round(mp.y));
@@ -236,7 +240,7 @@ function equipWindow() {
   const cell = (pos, col, row) => { const it = S.inv.find(i => i.uid === S.equip[pos]), key = pos === 'acc2' ? 'acc' : pos;
     const name = pos === 'acc' ? T('accL') : pos === 'acc2' ? T('accR') : tr(SLOTS[key]);
     return `<button class="slot" style="grid-area:${row}/${col}" data-act="slot:${pos}" aria-pressed="${slotSel === pos}"><small>${name}</small>${it ? `<b style="color:${itemColor(it)}">${tr(BASES[it.slot][it.base].n)}</b>` : '<span class="dim">—</span>'}</button>`; };
-  return `<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><button type="button" class="doll-return" data-act="go:town" aria-label="Voltar ao mapa" title="Voltar ao mapa"><canvas id="doll" width="72" height="80"></canvas><span class="doll-back-label">↩ Mapa</span></button>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
+  return `${setPanel()}<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><button type="button" class="doll-return" data-act="go:town" aria-label="Voltar ao mapa" title="Voltar ao mapa"><canvas id="doll" width="72" height="80"></canvas><span class="doll-back-label">↩ Mapa</span></button>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
 }
 // Abertura do baú: suspense e depois o prêmio
 function lootBox() {
@@ -424,7 +428,7 @@ function viewRun() {
 /* ---------- Desenho animado ---------- */
 function frame() {
   const pv = $('#look'); if (pv) { const g = pv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...draft, sex: draft.sex || 0 }, 'novice', null); }
-  const dl = $('#doll'); if (dl) { const g = dl.getContext('2d'), h = gear().find(i => i.slot === 'hat'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
+  const dl = $('#doll'); if (dl) { const g = dl.getContext('2d'), h = gear().find(i => i.slot === 'hat'); g.clearRect(0, 0, 72, 80); if (S.char.aura) aura(g, 36, 77, now(), false); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); if (S.char.aura) aura(g, 36, 77, now(), true); }
   for (const el of document.querySelectorAll('.cos')) { const g = el.getContext('2d'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...S.char, cos:+el.dataset.i }, S.char.cls, null); }
   for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
@@ -477,7 +481,7 @@ function frame() {
 }
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
-  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); }
+  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
   if (S) resNow();
   $('#app').innerHTML = (S && !run && screen !== 'town' ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }

@@ -154,9 +154,23 @@ const BASES = {
         {n:L('Chapéu de Bruxo','Wizard Hat','Sombrero de Brujo'),look:'wizard'}, {n:L('Coroa de Flores','Flower Crown','Corona de Flores'),look:'flowers'},
         {n:L('Capuz de Lobo','Wolf Hood','Capucha de Lobo'),look:'wolfhood'}, {n:L('Tiara Alada','Winged Tiara','Tiara Alada'),look:'wings'}, {n:L('Coroa do Gigante','Giant Crown','Corona del Gigante'),look:'crown'} ],
 };
+// no fim de cada lista, para não mudar os itens já salvos
+for (const [slot, val, div] of [
+  ['acc', L('Pingente de Valquíria','Valkyrie Pendant','Colgante de Valquiria'), L('Mjölnir de Thor','Thor Mjolnir','Mjölnir de Thor')],
+  ['cape', L('Capa de Valquíria','Valkyrie Cape','Capa de Valquiria'), L('Manto de Falcão de Freya','Freya Falcon Cloak','Manto de Halcón de Freya')],
+  ['armor', L('Colete de Valquíria','Valkyrie Vest','Chaleco de Valquiria'), L('Cota de Malha de Odin','Odin Mail','Cota de Odín')],
+  ['boot', L('Botas de Valquíria','Valkyrie Boots','Botas de Valquiria'), L('Bota de Víðarr','Vidar Boot','Bota de Víðarr')],
+]) BASES[slot].push({ n:val, cls:'set', set:'val' }, { n:div, cls:'set', set:'div' });
 const PERKS = { leech:L('Rouba 8% do dano como vida','Heals 8% of damage dealt','Roba 8% del daño como vida'),
   focus:L('+3 Mana por turno','+3 Mana per turn','+3 maná por turno'), thorns:L('Devolve 15% do dano','Reflects 15% damage','Devuelve 15% del daño') };
 
+// Sets de raid: só caem dos chefes. Bônus por nº de peças diferentes (atk vale para mágico; def para defesa mágica).
+const SETS = {
+  val:{ n:L('Set de Valquíria','Valkyrie Set','Set de Valquiria'), bonus:{ 2:{ hp:0.04 }, 4:{ hp:0.08, atk:0.06, def:0.06 } } },
+  div:{ n:L('Set Divino','Divine Set','Set Divino'), bonus:{ 2:{ hp:0.05 }, 4:{ hp:0.10, atk:0.08, def:0.08 } } },
+};
+const setPieces = (gear, id) => new Set(gear.filter(i => (BASES[i.slot][i.base] || {}).set === id).map(i => i.slot)).size;
+const setBonus = n => n >= 4 ? 4 : n >= 2 ? 2 : 0;
 const ELEMENTS = {
   fire:{ n:L('Fogo','Fire','Fuego'), c:'#ff8a3a' }, ice:{ n:L('Gelo','Ice','Hielo'), c:'#8fe0ff' }, bolt:{ n:L('Raio','Lightning','Rayo'), c:'#ffe14a' },
   holy:{ n:L('Sagrado','Holy','Sagrado'), c:'#fff3b0' }, shadow:{ n:L('Sombra','Shadow','Sombra'), c:'#c58aff' },
@@ -170,7 +184,7 @@ function makeItem(level, rarity, slot, rnd = Math.random, cls = 'novice') {
   const pick = a => a[Math.floor(rnd() * a.length)];
   slot = slot || pick(Object.keys(SLOTS));
   const own = cls === 'novice' ? undefined : cls;
-  const bi = ['hat', 'mid', 'cape', 'glove', 'boot'].includes(slot) ? Math.floor(rnd() * BASES[slot].filter(x => x.sig === undefined).length) : pick(BASES[slot].map((b, i) => [b, i]).filter(x => x[0].cls === own))[1];
+  const bi = ['hat', 'mid', 'cape', 'glove', 'boot'].includes(slot) ? Math.floor(rnd() * BASES[slot].filter(x => x.sig === undefined && !x.set).length) : pick(BASES[slot].map((b, i) => [b, i]).filter(x => x[0].cls === own))[1];
   const m = RARITY[rarity].m, it = { uid: Math.floor(rnd() * 1e12).toString(36), slot, base: bi, rarity, level: Math.max(1, level), st: {} };
   const add = (k, v) => it.st[k] = (it.st[k] || 0) + Math.max(1, Math.round(v * m));
   const pool = slot !== 'hat' && own ? CLASS_ATTRS[own] : ATTRS;

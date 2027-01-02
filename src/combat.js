@@ -8,12 +8,17 @@ function heroUnit(hero) {
   const phys = main === 'dex' ? a.dex * 1.6 + a.str * 0.4 : main === 'agi' ? a.agi * 0.8 + a.str * 1.0 + a.dex * 0.3 : a.str * 1.6 + a.dex * 0.4;
   const hp = Math.round(70 + 11 * lv + 8 * a.vit + (CLASSES[base].hp || 0) + (base !== hero.cls ? c.hp : 0) + bonus.hp);
   const sp = Math.round(24 + 2 * lv + 2 * a.int + (base === 'mage' ? 20 : 0));
-  return { side:'p', name:hero.name, cls:hero.cls, base, level:lv, hp, maxHp:hp, sp, maxSp:sp, attrs:a,
+  const unit = { side:'p', name:hero.name, cls:hero.cls, base, level:lv, hp, maxHp:hp, sp, maxSp:sp, attrs:a,
     atk: Math.round(9 + 1.4 * lv + phys + bonus.atk), matk: Math.round(9 + 1.4 * lv + 1.8 * a.int + bonus.matk),
     def: Math.round(2 + a.vit * 0.8 + lv * 0.4 + bonus.def), mdef: Math.round(2 + a.int * 0.5 + a.vit * 0.4 + lv * 0.4 + bonus.def * 0.5),
     acc: 90 + a.dex, flee: Math.round(3 + a.agi * 0.8), crit: Math.min(50, Math.round(4 + a.luk * 0.8)), critDmg: 1.5 + a.luk * 0.006,
     init: 10 + a.agi + a.dex * 0.3, res: Math.min(60, Math.round(a.vit * 0.5 + a.luk * 0.5)),
     elem: (hero.gear.find(i => i.slot === 'weapon') || {}).elem, st:{}, cds:{}, perks, skills: base === hero.cls ? c.skills : CLASSES[base].skills.concat(c.skills) };
+  for (const id in SETS) {
+    const b = SETS[id].bonus[setBonus(setPieces(hero.gear, id))] || {};
+    for (const [k, keys] of [['hp', ['hp', 'maxHp']], ['atk', ['atk', 'matk']], ['def', ['def', 'mdef']]]) if (b[k]) keys.forEach(q => unit[q] = Math.round(unit[q] * (1 + b[k])));
+  }
+  return unit;
 }
 function monsterUnit(key, lv) {
   const m = MONSTERS[key], hp = Math.round((34 + 16 * lv + 0.2 * lv * lv) * m.hp);

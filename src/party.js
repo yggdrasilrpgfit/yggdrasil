@@ -1,5 +1,5 @@
 /* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const GAME_VER = '0.9.4', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const GAME_VER = '0.9.9', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -156,7 +156,16 @@ function startDungeon() {
   GRP.note = '';
   if (GRP.raid && (!raidOpen() || ids.length < RAID_MIN)) { GRP.note = P3('A raid só abre de quinta a domingo.','The raid only opens Thursday to Sunday.','La raid solo abre de jueves a domingo.'); return sync(); }
   if (!ids.includes('h') || ids.some(i => GRP.players[i].energy < d.energy)) { GRP.note = P3('Alguém está sem energia.','Someone lacks energy.','Alguien no tiene energía.'); return sync(); }
-  startFight(ids, { dg:GRP.dg, raid:GRP.raid });
+  if (!GRP.raid) return startFight(ids, { dg:GRP.dg, raid:false });
+  // raid: mostra a introdução para todos e só depois começa a luta (quem sair nesse meio tempo fica de fora)
+  if (GRP.intro) return;
+  const g = GRP; g.intro = true; sync();
+  setTimeout(() => {
+    if (GRP !== g) return;
+    g.intro = false;
+    const now = Object.keys(g.players).filter(i => !fightOf(i) && !(g.players[i].where || {}).busy);
+    if (now.length) startFight(now, { dg:g.dg, raid:true }); else sync();
+  }, INTRO_MS);
 }
 let fightSeq = 0;
 function startFight(ids, what) {
@@ -235,7 +244,7 @@ function takeLoot(m) {
 const heroView = (u, F) => ({ pid:u.pid, name:u.name, look:u.look, cls:u.cls, hat:u.hat, level:GRP.players[u.pid] && GRP.players[u.pid].level, hp:u.hp, maxHp:u.maxHp, sp:u.sp, maxSp:u.maxSp, cds:u.cds || {}, loan:u.loan, skills:u.skills.map(s => ({ id:s.id, n:s.n, cost:s.cost, tg:s.tg })), ready:!!(F && F.acts[u.pid]) });
 function viewFor(id) {
   const F = GRP.cur[id];
-  if (!F) return { ver:GAME_VER, phase:'lobby', dg:GRP.dg, raid:GRP.raid, note:GRP.note, heroes:Object.entries(GRP.players).map(([pid, p]) => heroView({ ...p.unit, pid })), foes:[] };
+  if (!F) return { ver:GAME_VER, phase:GRP.intro ? 'intro' : 'lobby', boss:raidNow().key, dg:GRP.dg, raid:GRP.raid, note:GRP.note, heroes:Object.entries(GRP.players).map(([pid, p]) => heroView({ ...p.unit, pid })), foes:[] };
   const b = F.battle;
   return { ver:GAME_VER, fid:F.id, phase:F.phase, dg:F.dg, map:F.map, room:F.room, note:'', raid:F.raid, warn:F.raid && b ? raidWarn(F.st, b.party) : '', fx:F.fx, log:F.log, round:b ? b.round : 0,
     heroes:(b ? b.party : F.units).map(u => heroView(u, F)), foes:b ? b.foes.map(f => ({ key:f.key, name:f.name, hp:f.hp, maxHp:f.maxHp, intent:f.intent })) : [] };
@@ -256,6 +265,7 @@ function choose(type, id) {
 }
 const size = () => GRP.view ? (GRP.host ? Object.keys(GRP.players).length : Object.keys(GRP.others).length + 1) : 1;
 function draw() {
+  if (GRP && GRP.view && GRP.view.phase === 'intro') GRP.hidden = false;
   const open = !!GRP && !GRP.hidden, show = S && screen === 'town' && !run;
   if (!open) {
     const h = show ? `<button class="pfab" data-mp="open">👥 ${P3('Grupo','Party','Grupo')}${GRP ? ` · ${size()}` : ''}</button>` : '';
@@ -268,6 +278,7 @@ function draw() {
   else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
   else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar no centro de Midgard.','Weekly raid: go to the Altar at the center of Midgard.','Raid semanal: ve al Altar en el centro de Midgard.')}</p>`;
   else if (!v) { h = '<p>…</p>'; foot = b('hide', map) + b('quit', leave); }
+  else if (v.phase === 'intro') { foot = b('quit', leave); h = raidIntro(v.boss); }
   else if (v.phase === 'lobby') { foot = b('hide', map) + b('quit', leave);
     h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao mapa. Para uma dungeon, escolha abaixo.','To explore together, go back to the map. For a dungeon, pick below.','Para explorar juntos, vuelve al mapa. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao mapa para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the map to explore together. The host can also start a dungeon.','Vuelve al mapa para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
@@ -340,7 +351,7 @@ document.addEventListener('click', e => {
 /* Altar da Raid (centro de Midgard): único lugar para abrir a raid */
 function raidPanel() {
   const r = raidNow(), guest = mpOn() && !GRP.host;
-  return `<div class="panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p>${tr(r.tip)}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
+  return `<div class="panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p>${tr(r.tip)}</p><p>${P3('Prêmio','Reward','Premio')}: ${BASES[r.drop].filter(b => b.set).map(b => tr(b.n)).join(P3(' ou ',' or ',' o '))}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
     + (raidOpen() ? btn('raidgo', guest ? P3('Ver o grupo','View party','Ver el grupo') : P3('Abrir a raid','Open the raid','Abrir la raid'), 'class="main"') : `<p>${P3('Fechada. Volte na quinta.','Closed. Come back on Thursday.','Cerrada. Vuelve el jueves.')}</p>`) + '</div>';
 }
 function openRaid() {

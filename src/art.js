@@ -154,6 +154,17 @@ function drawWeapon(s, o, skin) {
   if (w === 'fists') { s.part('#b3262c', [E(19, 56, 5, 5), E(53, 56, 5, 5)]); s.dot('#e8e2d0', 16, 54, 7, 2).dot('#e8e2d0', 50, 54, 7, 2); }
   if (o.shield) { s.part(o.shield, P([5, 42], [27, 42], [27, 58], [16, 70], [5, 58])); s.part(GOLD, [Rr(14, 45, 4, 20), Rr(8, 50, 16, 4)]); s.part(STEEL, E(16, 52, 3.5, 3.5)); }
 }
+// Set Divino completo: luzes azul-claras girando (só fora da batalha). front separa o que passa atrás e na frente.
+function aura(g, x, y, t, front) {
+  for (let i = 0; i < 18; i++) {
+    const a = t / 600 + i * Math.PI * 2 / 6 + (i / 6 | 0) * 0.35, depth = Math.sin(a);
+    if ((depth > 0) !== front) continue;
+    const ring = i / 6 | 0, px = x + Math.cos(a) * (32 - ring * 3), py = y - 14 - ring * 20 + depth * 7;
+    g.globalAlpha = 0.85; g.fillStyle = '#9fe4ff'; g.fillRect(px - 3 | 0, py - 3 | 0, 6, 6);
+    g.globalAlpha = 0.35; g.fillRect(px - 6 | 0, py - 1 | 0, 12, 2);
+  }
+  g.globalAlpha = 1;
+}
 function drawHero(g, x, y, look, cls, hat, k = 1) { heroSprite(look, cls, hat).draw(g, x - 36 * k, y - 77 * k, k); }
 
 /* ---------- Monstros (olhando para a esquerda, em direção ao herói) ---------- */
@@ -280,7 +291,19 @@ function bearBody(s, c) {
   s.part(c, [E(48, 44, 27, 21), E(23, 35, 15, 14), E(15, 22, 5, 5), E(32, 22, 5, 5), Rr(32, 54, 11, 18), Rr(64, 50, 11, 22)]);
   s.part(tone(c, .2), E(11, 41, 8, 6)); s.dot('#160c1c', 5, 37, 5, 4); s.dot('#160c1c', 17, 31, 3, 4); s.dot('#160c1c', 28, 31, 3, 4);
 }
+function surtrBody(s) {
+  const c = '#4a2c2a', fire = '#ff7a1e', core = '#ffd45c';
+  s.part('#8a1f1a', P([30, 36], [72, 36], [90, 92], [70, 82], [60, 94], [42, 82], [16, 94]));
+  s.part('#2a1a1c', [Rr(34, 68, 13, 26), Rr(56, 68, 13, 26), Rr(29, 86, 20, 10), Rr(54, 86, 20, 10)]);
+  s.part(c, [P([26, 36], [76, 36], [66, 72], [36, 72]), P([30, 38], [14, 50], [10, 68], [21, 70], [34, 50]), P([72, 38], [88, 50], [88, 68], [78, 68], [68, 50]), E(15, 72, 8, 8), E(83, 70, 8, 8), E(51, 25, 15, 15)]);
+  s.part(fire, [P([40, 46], [51, 62], [62, 46], [55, 52], [51, 42], [47, 52]), Rr(34, 66, 34, 6)], { line:false });
+  eyes(s, 40, 56, 22, core);
+  s.part(fire, P([36, 16], [28, 0], [42, 8], [48, 0], [52, 9], [62, 0], [62, 10], [74, 3], [66, 18]));
+  s.part(fire, P([76, 66], [72, 38], [80, 30], [74, 20], [86, 2], [92, 18], [88, 28], [96, 34], [88, 66]));
+  s.part(core, P([80, 64], [79, 36], [85, 14], [86, 40], [85, 64]), { line:false }); s.part(GOLD, Rr(73, 65, 22, 5));
+}
 const ART = {
+  surtr: [96, 96, s => surtrBody(s)],
   boar: [76, 68, s => boarBody(s, '#8a5a3c', '#4a2c1c')], goldboar: [76, 68, s => boarBody(s, '#d8a53a', '#fff0a0')],
   nisse: [62, 66, s => nisseBody(s, '#5a6f8a', '#c0392b')], vittra: [62, 66, s => nisseBody(s, '#4f8a5a', '#6a4a9a')],
   bear: [80, 74, s => bearBody(s, '#dce8f0')], lindorm: [76, 76, s => wormBody(s, '#4f8a5a')],

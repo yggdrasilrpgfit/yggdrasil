@@ -65,3 +65,10 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 
 ## v0.9.7
 - Raid bem mais difícil para Aprendizes (RAID_NOVICE em raid.js: +15% de vida e ataque do chefe com o grupo todo Aprendiz).
+
+## v0.9.8
+- Surtr substitui o Rei Troll. Fraqueza da Águia a Raio corrigida.
+- Raids dão só peças dos Sets de Valquíria (Lendário) e Divino (Mítico, 35%; Valquíria 65%). Bônus por 2 e 4 peças; aura azul com o Divino completo, fora da batalha.
+
+## v0.9.9
+- Introdução de 10 s antes da raid, com a arte do chefe (pasta raid/) e fala da Vala. Todos precisam da mesma versão.
