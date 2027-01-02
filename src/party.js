@@ -1,5 +1,5 @@
 /* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const GAME_VER = '0.9.9', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const GAME_VER = '1.0.0', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -159,13 +159,15 @@ function startDungeon() {
   if (!GRP.raid) return startFight(ids, { dg:GRP.dg, raid:false });
   // raid: mostra a introdução para todos e só depois começa a luta (quem sair nesse meio tempo fica de fora)
   if (GRP.intro) return;
-  const g = GRP; g.intro = true; sync();
-  setTimeout(() => {
-    if (GRP !== g) return;
+  const g = GRP; g.intro = true;
+  g.begin = () => {
+    if (GRP !== g || !g.intro) return;
+    clearTimeout(g.timer);
     g.intro = false;
     const now = Object.keys(g.players).filter(i => !fightOf(i) && !(g.players[i].where || {}).busy);
     if (now.length) startFight(now, { dg:g.dg, raid:true }); else sync();
-  }, INTRO_MS);
+  };
+  g.timer = setTimeout(g.begin, INTRO_MS); sync();
 }
 let fightSeq = 0;
 function startFight(ids, what) {
@@ -278,7 +280,7 @@ function draw() {
   else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
   else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar no centro de Midgard.','Weekly raid: go to the Altar at the center of Midgard.','Raid semanal: ve al Altar en el centro de Midgard.')}</p>`;
   else if (!v) { h = '<p>…</p>'; foot = b('hide', map) + b('quit', leave); }
-  else if (v.phase === 'intro') { foot = b('quit', leave); h = raidIntro(v.boss); }
+  else if (v.phase === 'intro') { foot = (GRP.host ? b('now', P3('Começar agora','Start now','Empezar ahora'), 'class="main"') : '') + b('quit', leave); h = raidIntro(v.boss); }
   else if (v.phase === 'lobby') { foot = b('hide', map) + b('quit', leave);
     h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao mapa. Para uma dungeon, escolha abaixo.','To explore together, go back to the map. For a dungeon, pick below.','Para explorar juntos, vuelve al mapa. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao mapa para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the map to explore together. The host can also start a dungeon.','Vuelve al mapa para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
@@ -305,6 +307,7 @@ pBox.addEventListener('click', e => {
   }
   if (a === 'dg') { GRP.dg = +x; return sync(); }
   if (a === 'start') return startDungeon();
+  if (a === 'now') return void (GRP.begin && GRP.begin());
   if (a === 'foe') GRP.foe = +x;
   if (a === 'ally') GRP.ally = +x;
   if (a === 'do') choose(x, y);
@@ -325,7 +328,8 @@ function paintParty(t) {
   const n = act3 ? Math.floor((t - act3.start) / act3.step) : 0, e = act3 && act3.ev[n];
   if (act3 && !e) act3 = null;
   const part = e ? ((t - act3.start) % act3.step) / act3.step : 0, jump = id => e && e.a === id ? Math.sin(part * Math.PI) * 30 : 0;
-  const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216); drawScene(g, dgOf(v).bg, t);
+  const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216);
+  const raidKey = v.raid && (v.foes[0] || {}).key; if (RAID_ART[raidKey]) raidScene(g, raidKey, t); else drawScene(g, dgOf(v).bg, t);
   v.heroes.forEach((u, i) => {
     const many = v.heroes.length > 4, col = i % 4, row = Math.floor(i / 4), x = 26 + col * 44 + (many ? row * 20 : 0), y = many ? 146 + row * 58 : 200 - (col % 2) * 22; pos[u.pid] = [x, y];
     g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
@@ -334,9 +338,14 @@ function paintParty(t) {
   v.heroes.forEach(u => { const [x, y] = pos[u.pid], name = u.name.slice(0, 8); g.fillStyle = u.pid === GRP.me ? '#ffd45c' : '#fff'; g.strokeText(name, x, y + 9); g.fillText(name, x, y + 9); });
   const keys = act3 ? act3.foes : v.foes.map(f => f.key);
   keys.forEach((k, i) => {
+    if (RAID_ART[k]) {
+      pos['f' + i] = [292, 140]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
+      shadow(g, 292, 204, 80); g.save(); g.translate(292 - jump('f' + i), 204); g.imageSmoothingEnabled = true; RAID_ART[k](g, t); g.restore(); return;
+    }
+    if (RAID_ART[keys[0]]) { const r = monsterSprite(k); pos['f' + i] = [214, 210]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return; r.draw(g, 214 - r.w / 2, 212 - r.h, 1); return; }
     const m = monsterSprite(k), s = BOSS_SCALE[k] || 1, x = keys.length > 1 ? 232 + (i % 2) * 96 : 286, y = 200 - (i % 2) * 8 - Math.floor(i / 2) * 60;
     pos['f' + i] = [x, y]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
-    shadow(g, x, y, m.w * s / 3); m.draw(g, x - m.w * s / 2 - jump('f' + i), y - m.h * s, s);
+    shadow(g, x, y, m.w * s / 3); const br = 1 + Math.sin(t / 420 + i * 2) * 0.02; g.drawImage(m.canvas(), Math.round(x - m.w * s / 2 - jump('f' + i)), y - m.h * s * br, m.w * s, m.h * s * br);
   });
   if (e && pos[e.t]) { const [x, y] = pos[e.t]; g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; const txt = (e.h ? '+' : '-') + e.v; g.strokeText(txt, x, y - 40 - part * 14); g.fillStyle = e.h ? '#7affc8' : '#ff8a8a'; g.fillText(txt, x, y - 40 - part * 14); }
 }

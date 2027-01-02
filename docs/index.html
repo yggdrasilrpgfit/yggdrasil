@@ -202,6 +202,10 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 .raid-intro .line{opacity:0;animation:intro-in .8s forwards}
 .raid-intro .count{height:6px;background:var(--gold);margin:10px 0;width:0;animation:intro-count linear forwards}
 @keyframes intro-in{to{opacity:1}}@keyframes intro-count{from{width:100%}to{width:0}}
+.map-settings.map-help{right:110px}
+@media(max-width:600px){.map-settings.map-help{right:94px}}
+.world-view .map-settings.map-help{right:86px}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;color:var(--gold)}
 </style>
 <main id="app"></main>
 <script>
@@ -1117,15 +1121,24 @@ const ART = {
   worm: [76, 76, s => wormBody(s, '#8a4a6a')], gnawer: [96, 96, s => wormBody(s, '#4f3f7a', true)],
 };
 const BOSS_SCALE = { alpha:1.5, jarl:1.5, thornking:1.4 };
-function monsterSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; return cached('m' + key, () => { const s = Sprite(w, h); draw(s); return s; }); }
+function monsterSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; return cached('m' + key, () => { const s = Sprite(w, h); draw(s);
+  s.px.forEach((c, i) => { // volume: luz em cima, sombra embaixo, com pontilhado
+    if (!c || c.length !== 7) return; const x = i % w, y = i / w | 0, step = Math.round((0.5 - y / h) * 4 + ((x + y) % 2 ? 0.25 : -0.25));
+    if (step) s.px[i] = tone(c, step * 0.08);
+  });
+  return s; }); }
 
 /* ---------- Objetos de cenário (base centrada embaixo) ---------- */
 const PROPS = {
-  raidstone: [160, 104, s => {
-    s.part('#4b4f66', E(80, 88, 74, 14)); s.part('#6a6f8a', E(80, 84, 58, 10), { line:false });
-    for (const [x, y, h] of [[14, 88, 52], [38, 74, 58], [122, 74, 58], [146, 88, 52]]) { s.part('#7d8296', P([x - 11, y], [x - 9, y - h + 8], [x, y - h], [x + 9, y - h + 10], [x + 11, y])); s.dot('#7dffea', x - 1, y - h + 14, 3, 14); s.dot('#7dffea', x - 4, y - h + 19, 9, 3); }
-    s.part('#3a2a52', P([62, 82], [68, 58], [92, 58], [98, 82])); s.part('#8a1f3a', E(80, 56, 17, 6));
-    s.part('#ff7a1e', P([68, 55], [72, 30], [77, 42], [81, 14], [87, 40], [91, 28], [93, 55])); s.part('#ffd45c', P([74, 55], [80, 34], [86, 55]), { line:false });
+  raidstone: [300, 190, s => {
+    s.part('#3c4056', E(150, 166, 146, 23)); s.part('#565b76', E(150, 160, 122, 18)); s.part('#6d7290', E(150, 155, 88, 12));
+    for (const [x, y, h] of [[24, 166, 96], [66, 142, 122], [234, 142, 122], [276, 166, 96]]) {
+      s.part('#7d8296', P([x - 19, y], [x - 16, y - h + 16], [x - 2, y - h], [x + 16, y - h + 18], [x + 19, y])); s.part('#565b76', Rr(x - 22, y - 8, 44, 12));
+      for (const k of [24, 48, 72]) { s.dot('#7dffea', x - 2, y - h + k, 4, 16); s.dot('#7dffea', x - 7, y - h + k + 4, 14, 3); }
+    }
+    s.part('#3a2a52', P([112, 156], [124, 108], [176, 108], [188, 156])); s.part('#8a1f3a', E(150, 105, 34, 11));
+    s.part('#ff5a1e', P([126, 104], [130, 58], [140, 78], [150, 14], [161, 72], [171, 48], [175, 104])); s.part('#ffd45c', P([137, 104], [149, 52], [163, 104]), { line:false });
+    s.part(GOLD, [Rr(118, 120, 64, 5), Rr(147, 128, 6, 24)]);
   }],
   pine: [52, 84, s => { s.part(WOOD, Rr(22, 66, 8, 17)); for (const [y, w] of [[68, 25], [52, 22], [37, 18], [23, 13]]) s.part('#1f5f46', P([26 - w, y], [26, y - 24], [26 + w, y], [26 + w / 3, y - 4], [26, y + 3], [26 - w / 3, y - 4])); }],
   oak: [70, 80, s => { s.part('#6e4526', P([27, 78], [31, 44], [39, 44], [44, 78])); s.part('#2f7a3a', [E(35, 30, 28, 23), E(17, 42, 15, 12), E(53, 42, 15, 12), E(35, 14, 18, 12)]); s.part('#4a9a3f', [E(26, 20, 11, 8), E(47, 28, 9, 7), E(19, 38, 7, 5)], { line:false }); }],
@@ -1257,7 +1270,7 @@ const MID_PLACES = [
   portalTo('helheim', 3780, 560, 'next'),
   door('roots', 'rootgate', 2430, 1930, L('Raízes grossas formam um arco. A seiva ainda se mexe lá dentro.','Thick roots form an arch. The sap still stirs inside.','Gruesas raíces forman un arco. La savia aún se mueve dentro.')),
   door('gnaw', 'cave', 2860, 560, null, 'cave'),
-  place('raid', 'raidstone', 2160, 1440, 160, 104, { raid:true }),
+  place('raid', 'raidstone', 2160, 1440, 300, 190, { raid:true }),
 ];
 const ALF_NPCS = [ npc('elf', at(120, 0).x, at(0, 420).y, 'elfguide', { skin:0, sex:1, hair:1, hairColor:4 }, L('Lyra, a elfa','Lyra the elf','Lyra, la elfa')) ];
 const ALF_SPAWNS = [
@@ -1388,7 +1401,7 @@ function buildDecor(realm, seed, npcs, spawns, places, water) {
   const keep = npcs.concat(spawns);
   const clear = (x, y) => inVillage(x, y) && (realm === 'midgard' || realm === 'alfheim') || keep.some(p => Math.hypot(p.x - x, p.y - y) < 96)
     || places.some(p => x > p.hit[0] - 56 && x < p.hit[2] + 56 && y > p.hit[1] - 20 && y < p.hit[3] + 100)
-    || places.some(p => p.raid && Math.hypot(p.x - x, p.base - y) < 210)
+    || places.some(p => p.raid && Math.hypot(p.x - x, p.base - y) < 270)
     || roadDist(realm, x, y) < 52 || inWater(water, x, y, 22);
   const pick = z => { const k = r(); return z.kinds.find(q => k <= q[0]); };
   for (let gy = 100; gy < WORLD.h - 30; gy += 76) for (let gx = 30; gx < WORLD.w - 20; gx += 76) {
@@ -1597,7 +1610,7 @@ function questAction(kind, i, r) {
 function questWin() { const f = freya(); if (f && !f.done) { f.done = 1; S.tickets = (S.tickets || 0) + 1; log('ticket'); } }
 
 /* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const GAME_VER = '0.9.9', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const GAME_VER = '1.0.0', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -1757,13 +1770,15 @@ function startDungeon() {
   if (!GRP.raid) return startFight(ids, { dg:GRP.dg, raid:false });
   // raid: mostra a introdução para todos e só depois começa a luta (quem sair nesse meio tempo fica de fora)
   if (GRP.intro) return;
-  const g = GRP; g.intro = true; sync();
-  setTimeout(() => {
-    if (GRP !== g) return;
+  const g = GRP; g.intro = true;
+  g.begin = () => {
+    if (GRP !== g || !g.intro) return;
+    clearTimeout(g.timer);
     g.intro = false;
     const now = Object.keys(g.players).filter(i => !fightOf(i) && !(g.players[i].where || {}).busy);
     if (now.length) startFight(now, { dg:g.dg, raid:true }); else sync();
-  }, INTRO_MS);
+  };
+  g.timer = setTimeout(g.begin, INTRO_MS); sync();
 }
 let fightSeq = 0;
 function startFight(ids, what) {
@@ -1876,7 +1891,7 @@ function draw() {
   else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
   else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar no centro de Midgard.','Weekly raid: go to the Altar at the center of Midgard.','Raid semanal: ve al Altar en el centro de Midgard.')}</p>`;
   else if (!v) { h = '<p>…</p>'; foot = b('hide', map) + b('quit', leave); }
-  else if (v.phase === 'intro') { foot = b('quit', leave); h = raidIntro(v.boss); }
+  else if (v.phase === 'intro') { foot = (GRP.host ? b('now', P3('Começar agora','Start now','Empezar ahora'), 'class="main"') : '') + b('quit', leave); h = raidIntro(v.boss); }
   else if (v.phase === 'lobby') { foot = b('hide', map) + b('quit', leave);
     h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao mapa. Para uma dungeon, escolha abaixo.','To explore together, go back to the map. For a dungeon, pick below.','Para explorar juntos, vuelve al mapa. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao mapa para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the map to explore together. The host can also start a dungeon.','Vuelve al mapa para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
@@ -1903,6 +1918,7 @@ pBox.addEventListener('click', e => {
   }
   if (a === 'dg') { GRP.dg = +x; return sync(); }
   if (a === 'start') return startDungeon();
+  if (a === 'now') return void (GRP.begin && GRP.begin());
   if (a === 'foe') GRP.foe = +x;
   if (a === 'ally') GRP.ally = +x;
   if (a === 'do') choose(x, y);
@@ -1923,7 +1939,8 @@ function paintParty(t) {
   const n = act3 ? Math.floor((t - act3.start) / act3.step) : 0, e = act3 && act3.ev[n];
   if (act3 && !e) act3 = null;
   const part = e ? ((t - act3.start) % act3.step) / act3.step : 0, jump = id => e && e.a === id ? Math.sin(part * Math.PI) * 30 : 0;
-  const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216); drawScene(g, dgOf(v).bg, t);
+  const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216);
+  const raidKey = v.raid && (v.foes[0] || {}).key; if (RAID_ART[raidKey]) raidScene(g, raidKey, t); else drawScene(g, dgOf(v).bg, t);
   v.heroes.forEach((u, i) => {
     const many = v.heroes.length > 4, col = i % 4, row = Math.floor(i / 4), x = 26 + col * 44 + (many ? row * 20 : 0), y = many ? 146 + row * 58 : 200 - (col % 2) * 22; pos[u.pid] = [x, y];
     g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
@@ -1932,9 +1949,14 @@ function paintParty(t) {
   v.heroes.forEach(u => { const [x, y] = pos[u.pid], name = u.name.slice(0, 8); g.fillStyle = u.pid === GRP.me ? '#ffd45c' : '#fff'; g.strokeText(name, x, y + 9); g.fillText(name, x, y + 9); });
   const keys = act3 ? act3.foes : v.foes.map(f => f.key);
   keys.forEach((k, i) => {
+    if (RAID_ART[k]) {
+      pos['f' + i] = [292, 140]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
+      shadow(g, 292, 204, 80); g.save(); g.translate(292 - jump('f' + i), 204); g.imageSmoothingEnabled = true; RAID_ART[k](g, t); g.restore(); return;
+    }
+    if (RAID_ART[keys[0]]) { const r = monsterSprite(k); pos['f' + i] = [214, 210]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return; r.draw(g, 214 - r.w / 2, 212 - r.h, 1); return; }
     const m = monsterSprite(k), s = BOSS_SCALE[k] || 1, x = keys.length > 1 ? 232 + (i % 2) * 96 : 286, y = 200 - (i % 2) * 8 - Math.floor(i / 2) * 60;
     pos['f' + i] = [x, y]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
-    shadow(g, x, y, m.w * s / 3); m.draw(g, x - m.w * s / 2 - jump('f' + i), y - m.h * s, s);
+    shadow(g, x, y, m.w * s / 3); const br = 1 + Math.sin(t / 420 + i * 2) * 0.02; g.drawImage(m.canvas(), Math.round(x - m.w * s / 2 - jump('f' + i)), y - m.h * s * br, m.w * s, m.h * s * br);
   });
   if (e && pos[e.t]) { const [x, y] = pos[e.t]; g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; const txt = (e.h ? '+' : '-') + e.v; g.strokeText(txt, x, y - 40 - part * 14); g.fillStyle = e.h ? '#7affc8' : '#ff8a8a'; g.fillText(txt, x, y - 40 - part * 14); }
 }
@@ -1957,6 +1979,88 @@ function openRaid() {
   if (!mpOn()) return void hostGame(0, true);
   GRP.hidden = false;
   if (GRP.host) { GRP.raid = true; GRP.note = ''; sync(); } else draw();
+}
+
+/* Chefes de raid: desenho vetorial animado (origem nos pés, ~190x175) e cenário próprio */
+const TAU = Math.PI * 2;
+function shp(g, fill, pts, line = '#0b0816') { // M + curvas: [x,y] reta, [cx,cy,x,y] curva
+  g.beginPath(); pts.forEach((p, i) => !i ? g.moveTo(...p) : p.length > 2 ? g.quadraticCurveTo(...p) : g.lineTo(...p)); g.closePath();
+  g.fillStyle = fill; g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke(); }
+}
+const grad = (g, y0, y1, a, b) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+function glow(g, x, y, r, c) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+function eye(g, x, y, c) { glow(g, x, y, 10, c); shp(g, '#fff6c0', [[x - 5, y - 2], [x, y - 3, x + 5, y + 2], [x, y + 3, x - 5, y - 2]], null); g.fillStyle = '#200'; g.fillRect(x - 1, y - 2, 2, 4); }
+function bolt(g, x, y, len, seed) { g.strokeStyle = '#cfffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); for (let i = 1; i <= 7; i++) g.lineTo(x + Math.sin(seed * 7 + i * 13) * 12, y + len * i / 7); g.stroke(); }
+
+const RAID_ART = {
+  r_hrae(g, t) {
+    const f = Math.sin(t / 380) * 16; g.translate(0, -14 + Math.sin(t / 380) * -5);
+    for (const d of [-1, 1]) { g.save(); g.scale(d, 1);
+      shp(g, grad(g, -165, -50, '#7d93a8', '#1c2436'), [[12, -100], [40, -158 + f, 98, -160 + f], [88, -140 + f], [102, -132 + f], [82, -118 + f * .7], [92, -104 + f * .7], [68, -98 + f / 2], [74, -82 + f / 2], [46, -82], [48, -66], [14, -68]]);
+      for (let i = 0; i < 4; i++) shp(g, '#3c4a62', [[16 + i * 12, -92 - i * 7], [48 + i * 12, -112 - i * 9 + f * .6], [30 + i * 12, -82 - i * 5]], null);
+      shp(g, '#d8a53a', [[12, -36], [28, -14], [34, -2], [24, -10], [22, 0], [17, -11], [8, -2], [10, -20]]); g.restore(); }
+    shp(g, '#222b3e', [[-22, -50], [0, -14, 22, -50], [12, -30], [0, -22], [-12, -30]]);
+    shp(g, grad(g, -125, -30, '#5d7189', '#222b3e'), [[-26, -100], [0, -128, 26, -100], [30, -55, 0, -34], [-30, -55, -26, -100]]);
+    shp(g, grad(g, -150, -100, '#f2f6fa', '#9fb3c6'), [[-19, -108], [-22, -148, 0, -147], [22, -148, 19, -108], [10, -98], [0, -106], [-10, -98]]);
+    shp(g, '#e5b23c', [[-8, -124], [8, -124], [7, -108, -2, -96], [-2, -110]]); eye(g, -10, -130, '#6ff'); eye(g, 10, -130, '#6ff');
+    if (t % 2600 < 220) { bolt(g, -60, -185, 120, t / 2600 | 0); bolt(g, 62, -185, 100, 3 + (t / 2600 | 0)); }
+  },
+  r_jormun(g, t) {
+    const s = Math.sin(t / 600), body = grad(g, -170, 0, '#5fb3a3', '#123a44');
+    shp(g, body, [[-85, -8], [-70, -62, 0, -52], [80, -66, 92, -14], [60, 4], [-55, 4]]);
+    const neck = i => [26 + Math.sin(i / 2.6 + t / 600) * 22 - i * 3.2, -30 - i * 10.5];
+    for (let i = 0; i < 10; i++) { const [x, y] = neck(i), r = 29 - i;
+      shp(g, '#2d7f7a', [[x + r - 6, y - 8], [x + r + 14, y - 14], [x + r - 2, y + 4]]);
+      g.fillStyle = body; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#0d2b33'; g.stroke();
+      shp(g, '#d6cf9a', [[x - r + 2, y - 5], [x - 3, y - 1], [x - r + 5, y + 6]], null); }
+    const [x, y] = neck(10); g.translate(x, y - 2);
+    shp(g, grad(g, -30, 25, '#7fcdbb', '#1f5a60'), [[26, -6], [10, -34, -18, -22], [-58, -6], [-56, 4], [-14, 2], [20, 14]]);
+    shp(g, '#5c0f1c', [[-54, 4], [-14, 2], [14, 12], [-10, 22 + s * 5], [-48, 16 + s * 6]]);
+    shp(g, '#1f5a60', [[-48, 16 + s * 6], [-10, 22 + s * 5], [16, 12], [6, 32 + s * 3], [-30, 28 + s * 5]]);
+    for (const fx of [-50, -38, -26]) shp(g, '#fff4d8', [[fx, 4], [fx + 3, 14], [fx + 6, 4]], null);
+    shp(g, '#2d7f7a', [[2, -24], [34, -44], [20, -18], [42, -22], [22, -4]]); eye(g, -18, -11, '#ffd000');
+    for (let i = 0; i < 7; i++) { const p = (t / 1400 + i / 7) % 1; g.fillStyle = `rgba(150,255,90,${1 - p})`; g.beginPath(); g.arc(-46 - p * 40 + i * 3, 12 + p * 40, 2 + p * 5, 0, TAU); g.fill(); }
+  },
+  r_fenrir(g, t) {
+    const b = Math.sin(t / 420) * 3, fur = grad(g, -160, 0, '#5a5566', '#15121c');
+    shp(g, fur, [[45, -90], [110, -130, 88, -60], [96, -30], [70, -55], [55, -45]]);
+    for (const x of [-28, 34, 60]) shp(g, '#1b1724', [[x, -80], [x + 24, -80], [x + 20, -6], [x + 22, 2], [x - 12, 2], [x + 2, -12]]);
+    const back = [[-34, -118 + b]]; for (let i = 0; i < 8; i++) back.push([-26 + i * 12, -150 + Math.abs(i - 2) * 6 + b], [-18 + i * 12, -128 + i * 4 + b]);
+    shp(g, fur, [...back, [80, -80], [60, -35, 20, -45], [-30, -40, -42, -75]]);
+    g.translate(-44, -84 + b);
+    shp(g, fur, [[-6, -44], [-2, -76], [16, -44], [24, -46], [40, -70], [40, -30], [48, -6], [30, -4], [34, 14], [12, 8], [6, 24], [-6, 6], [-28, 14], [-24, -8], [-40, -12], [-22, -30]]);
+    shp(g, fur, [[-18, -22], [-48, -6], [-46, 8], [-14, 6], [6, -8]]);
+    shp(g, '#4a0c12', [[-46, 8], [-14, 6], [-2, 10], [-18, 28 - b], [-40, 22 - b]]);
+    for (const x of [-42, -32, -22]) { shp(g, '#fff4d8', [[x, 8], [x + 3, 18], [x + 6, 8]], null); shp(g, '#fff4d8', [[x + 3, 24 - b], [x + 6, 16 - b], [x + 9, 24 - b]], null); }
+    shp(g, '#08060c', [[-52, -6], [-42, -10], [-40, 0], [-48, 2]]); eye(g, -12, -20, '#f22'); eye(g, 14, -22, '#f22');
+    shp(g, '#b99a4a', [[8, 20], [34, 12], [38, 20], [12, 30]]); // resto da fita Gleipnir
+  },
+  r_surtr(g, t) {
+    const b = Math.sin(t / 500) * 3, lava = grad(g, -170, 0, '#ffd45c', '#e0360a'), rock = grad(g, -170, 0, '#57424a', '#1a1014');
+    glow(g, 0, -80, 120, 'rgba(255,90,0,.35)');
+    for (const d of [-1, 1]) shp(g, rock, [[d * 8, -60], [d * 42, -60], [d * 40, -24], [d * 54, 2], [d * 12, 2], [d * 18, -30]]);
+    g.translate(0, b);
+    shp(g, rock, [[-52, -126], [-16, -140], [16, -140], [54, -126], [34, -54], [-34, -54]]);
+    shp(g, rock, [[-46, -126], [-82, -104], [-84, -54], [-64, -48], [-58, -90], [-36, -100]]); shp(g, rock, [[46, -126], [76, -102], [70, -76], [52, -78], [36, -100]]);
+    shp(g, rock, [[-19, -136], [-22, -170, 0, -172], [22, -170, 19, -136], [0, -126]]);
+    g.save(); g.shadowColor = '#f60'; g.shadowBlur = 8;
+    shp(g, lava, [[-14, -143], [14, -143], [10, -110], [16, -84], [4, -96], [0, -68], [-6, -96], [-16, -82], [-9, -112]], null);
+    for (const l of [[-44, -116, -24, -100, -30, -76], [42, -112, 22, -96, 28, -70], [-74, -98, -66, -82, -76, -64], [-28, -46, -34, -28, -26, -12], [30, -50, 24, -30, 34, -10]]) { g.strokeStyle = lava; g.lineWidth = 3; g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.lineTo(l[4], l[5]); g.stroke(); }
+    shp(g, lava, [[50, -76], [62, -190 + b], [76, -200, 86, -176], [78, -160], [88, -130], [76, -76]], '#7a1c00'); g.restore();
+    shp(g, '#d8a53a', [[44, -78], [84, -78], [82, -68], [46, -68]]); eye(g, -8, -152, '#fa0'); eye(g, 8, -152, '#fa0');
+    for (let i = 0; i < 9; i++) { const p = (t / 900 + i / 9) % 1; g.fillStyle = `rgba(255,150,30,${1 - p})`; g.fillRect(-18 + i * 4.5 + Math.sin(i + t / 300) * 5, -170 - p * 35, 3, 5 * (1 - p) + 1); }
+  },
+};
+const RAID_SKY = { r_hrae:['#0c1a2a', '#3d6472', '#bfeeff', 60, 90], r_jormun:['#10222a', '#4d7a78', '#cfe8e0', 6, -18], r_fenrir:['#161a30', '#6a7390', '#ffffff', 25, 50], r_surtr:['#1c0608', '#a33a12', '#ffb030', -8, -40] };
+function raidScene(g, key, t) {
+  const [top, low, dot, vx, vy] = RAID_SKY[key];
+  g.fillStyle = grad(g, 0, 160, top, low); g.fillRect(0, 0, 384, 216);
+  glow(g, 290, 60, 110, key === 'r_surtr' ? 'rgba(255,120,20,.5)' : 'rgba(210,235,255,.28)');
+  shp(g, '#0006', [[0, 150], [50, 78], [92, 132], [140, 62], [205, 140], [260, 96], [320, 138], [384, 70], [384, 216], [0, 216]], null);
+  shp(g, grad(g, 140, 216, key === 'r_surtr' ? '#3a1a14' : '#49556a', '#141018'), [[0, 150], [120, 138, 240, 150], [320, 160, 384, 146], [384, 216], [0, 216]], null);
+  for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(190,200,215,${key === 'r_surtr' ? .06 : .1})`; g.beginPath(); g.ellipse(((t / (90 + i * 30) + i * 97) % 500) - 60, 128 + i * 14, 60, 9, 0, 0, TAU); g.fill(); }
+  g.fillStyle = dot; for (let i = 0; i < 45; i++) { const x = ((i * i * 61 + i * 17 + t * vx / 1000) % 384 + 384) % 384, y = ((i * 97 + t * vy / 1000) % 216 + 216) % 216; g.fillRect(x | 0, y | 0, 2, key === 'r_hrae' ? 7 : 2); }
+  if (key === 'r_hrae' && t % 3700 < 150) { g.fillStyle = '#dff6'; g.fillRect(0, 0, 384, 216); }
 }
 
 /* Raid semanal (quinta a domingo): sem energia, 1 a 8 jogadores (solo e dupla são bem difíceis), um chefe por semana */
@@ -2022,7 +2126,7 @@ function raidReward() {
 }
 
 /* Introdução antes da luta: a arte do chefe (pasta raid/) e a fala da Vala. Dura INTRO_MS. */
-const INTRO_MS = 10000;
+const INTRO_MS = 25000;
 const STORY = {
   r_hrae:[L('Na borda do céu, Hræsvelgr bate as asas, e todo vento do mundo nasce dali.','At the edge of the sky Hræsvelgr beats its wings, and every wind in the world is born there.','Al borde del cielo Hræsvelgr bate las alas, y allí nace todo viento del mundo.'),
     L('Agora a tempestade desce sobre Midgard. Segurem-se uns aos outros!','Now the storm falls upon Midgard. Hold on to one another!','Ahora la tormenta cae sobre Midgard. ¡Sujétense unos a otros!')],
@@ -2035,8 +2139,17 @@ const STORY = {
 };
 function raidIntro(key) {
   const r = RAIDS.find(x => x.key === key);
-  return `<div class="raid-intro"><img src="./raid/${key}.jpg" alt="${tr(r.n)}"><h2>${tr(r.n)}</h2><p class="dim">${tr(L('Vala, a vidente','Vala the seer','Vala, la vidente'))}</p>${STORY[key].map((t, i) => `<p class="line" style="animation-delay:${0.5 + i * 3.5}s">“${tr(t)}”</p>`).join('')}<div class="count" style="animation-duration:${INTRO_MS}ms"></div></div>`;
+  return `<div class="raid-intro"><img src="./raid/${key}.jpg" alt="${tr(r.n)}"><h2>${tr(r.n)}</h2><p class="dim">${tr(L('Vala, a vidente','Vala the seer','Vala, la vidente'))}</p>${STORY[key].map((t, i) => `<p class="line" style="animation-delay:${0.5 + i * 4}s">“${tr(t)}”</p>`).join('')}<div class="count" style="animation-duration:${INTRO_MS}ms"></div></div>`;
 }
+
+const HELP = [
+  [L('Primeiros passos','Getting started','Primeros pasos'), L('Toque no mapa para andar. Toque em pessoas, monstros e entradas para interagir. 🎒 abre a mochila, ⚙️ as configurações.','Tap the map to walk. Tap people, monsters and entrances to interact. 🎒 opens your bag, ⚙️ the settings.','Toca el mapa para caminar. Toca personas, monstruos y entradas para interactuar. 🎒 abre la mochila, ⚙️ los ajustes.')],
+  [L('Experiência e níveis','Experience and levels','Experiencia y niveles'), L('Exporte o CSV do Hevy e importe no jogo. Treino de 30 min ou mais dá EXP (um por dia). Hábitos também dão, uma vez por dia cada. Classe no nível 10, especialização no 20.','Export the CSV from Hevy and import it. Workouts of 30+ min give XP (one per day). Habits too, once a day each. Class at level 10, specialization at 20.','Exporta el CSV de Hevy e impórtalo. Entrenos de 30 min o más dan EXP (uno por día). Los hábitos también, una vez al día cada uno. Clase en nivel 10, especialización en 20.')],
+  [L('Energia','Energy','Energía'), L('Máximo 100, volta 10 por hora. Luta no mapa gasta 1, dungeon de 5 a 7. Com 50 EXP no dia ela enche toda (1 vez).','Max 100, restores 10 per hour. Map fights cost 1, dungeons 5 to 7. Earning 50 XP in a day refills it (once).','Máximo 100, recupera 10 por hora. Pelea en el mapa cuesta 1, mazmorra 5 a 7. Con 50 EXP en el día se llena (1 vez).')],
+  [L('Batalha e equipamentos','Battle and gear','Batalla y equipo'), L('Ataque, use habilidades e poções ou defenda. Explore fraquezas. Na vila há ferreira, poções e adornos. Equipe itens pela mochila.','Attack, use skills and potions, or defend. Exploit weaknesses. The village has a smith, potions and adornments. Equip items from your bag.','Ataca, usa habilidades y pociones o defiende. Aprovecha debilidades. En la aldea hay herrera, pociones y adornos. Equipa desde la mochila.')],
+  [L('Jogar com amigos','Playing with friends','Jugar con amigos'), L('Toque em 👥 Grupo: um cria e passa o código, os outros entram (até 8). Precisa de internet e da mesma versão.','Tap 👥 Party: one hosts and shares the code, others join (up to 8). Needs internet and the same version.','Toca 👥 Grupo: uno crea y comparte el código, los demás entran (hasta 8). Requiere internet y la misma versión.')],
+  [L('Raid semanal','Weekly raid','Raid semanal'), L('De quinta a domingo, no altar ⚔ no centro de Midgard, sem energia. Quando o chefe avisar o golpe, DEFENDA. Vitória dá 1 peça por semana: Valquíria (65%) ou Divina (35%). Junte 2 ou 4 peças para bônus.','Thursday to Sunday at the ⚔ altar in central Midgard, no energy. When the boss warns, DEFEND. One piece per week: Valkyrie (65%) or Divine (35%). Collect 2 or 4 for bonuses.','De jueves a domingo en el altar ⚔ del centro de Midgard, sin energía. Cuando el jefe avise, DEFIENDE. Una pieza por semana: Valquiria (65%) o Divina (35%). Junta 2 o 4 para bonos.')],
+];
 
 /* Trilha sonora. Para trocar uma música, substitua o arquivo em audio/ (ou mude a lista). */
 const TRACKS = { midgard:['audio/midgard.wav'], batalha:['audio/batalha.wav'], chefe:['audio/chefe.wav'] };
@@ -2478,7 +2591,8 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${reveal.pot ? `<h3>🧪 ${tr(reveal.pot === 'potions' ? L('Poção de Vida','Health Potion','Poción de Vida') : L('Poção de Mana','Mana Potion','Poción de Maná'))}</h3>` : ''}${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}${btn('go:help', '❓', 'class="map-settings map-help" aria-label="Ajuda" title="Ajuda"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
+  help: () => `<div class="panel"><h2>${tr(L('Manual do jogo','Game manual','Manual del juego'))}</h2>${HELP.map(([h, x], i) => `<details${i ? '' : ' open'}><summary>${tr(h)}</summary><p>${tr(x)}</p></details>`).join('')}</div>${btn('go:town', tr(L('Voltar','Back','Volver')), 'class="main"')}`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -2677,6 +2791,7 @@ function frame() {
     const mark = (x,y,color) => {g.fillStyle=color;g.fillRect(x*sx-2,y*sy-2,4,4);};
     R.npcs.forEach(n=>mark(n.x,n.y,'#f9d26c'));
     R.places.forEach(n=>mark(n.x,n.y,n.to?'#b795ff':'#ff7a5c'));
+    R.places.filter(n=>n.raid).forEach(n=>{ const x=n.x*sx, y=n.y*sy; g.fillStyle='#b3262c'; g.strokeStyle=raidOpen()?'#ffd45c':'#999'; g.lineWidth=2; g.beginPath(); g.arc(x,y,9+(raidOpen()?Math.sin(now()/250)*1.5:0),0,7); g.fill(); g.stroke(); g.fillStyle='#fff'; g.font='12px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('⚔',x,y+1); g.textBaseline='alphabetic'; });
     const cam = camera(); g.strokeStyle = '#ffffffaa'; g.lineWidth = 1; g.strokeRect(cam.x*sx, cam.y*sy, WORLD.vw*sx, WORLD.vh*sy);
     for (const o of mpPeers(R.id)) mark(o.x,o.y,'#5ee7ff');
     mark(mp.x,mp.y,'#ffffff');

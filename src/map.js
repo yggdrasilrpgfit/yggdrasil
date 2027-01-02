@@ -28,7 +28,7 @@ const MID_PLACES = [
   portalTo('helheim', 3780, 560, 'next'),
   door('roots', 'rootgate', 2430, 1930, L('Raízes grossas formam um arco. A seiva ainda se mexe lá dentro.','Thick roots form an arch. The sap still stirs inside.','Gruesas raíces forman un arco. La savia aún se mueve dentro.')),
   door('gnaw', 'cave', 2860, 560, null, 'cave'),
-  place('raid', 'raidstone', 2160, 1440, 160, 104, { raid:true }),
+  place('raid', 'raidstone', 2160, 1440, 300, 190, { raid:true }),
 ];
 const ALF_NPCS = [ npc('elf', at(120, 0).x, at(0, 420).y, 'elfguide', { skin:0, sex:1, hair:1, hairColor:4 }, L('Lyra, a elfa','Lyra the elf','Lyra, la elfa')) ];
 const ALF_SPAWNS = [
@@ -159,7 +159,7 @@ function buildDecor(realm, seed, npcs, spawns, places, water) {
   const keep = npcs.concat(spawns);
   const clear = (x, y) => inVillage(x, y) && (realm === 'midgard' || realm === 'alfheim') || keep.some(p => Math.hypot(p.x - x, p.y - y) < 96)
     || places.some(p => x > p.hit[0] - 56 && x < p.hit[2] + 56 && y > p.hit[1] - 20 && y < p.hit[3] + 100)
-    || places.some(p => p.raid && Math.hypot(p.x - x, p.base - y) < 210)
+    || places.some(p => p.raid && Math.hypot(p.x - x, p.base - y) < 270)
     || roadDist(realm, x, y) < 52 || inWater(water, x, y, 22);
   const pick = z => { const k = r(); return z.kinds.find(q => k <= q[0]); };
   for (let gy = 100; gy < WORLD.h - 30; gy += 76) for (let gx = 30; gx < WORLD.w - 20; gx += 76) {

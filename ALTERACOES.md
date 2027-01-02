@@ -72,3 +72,7 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 
 ## v0.9.9
 - Introdução de 10 s antes da raid, com a arte do chefe (pasta raid/) e fala da Vala. Todos precisam da mesma versão.
+
+## v1.0.0
+- Chefes de raid redesenhados (src/bosses.js), animados, com cenário próprio; sombreado nos monstros.
+- Introdução de 25 s com botão para o anfitrião começar antes. Altar maior com ícone no minimapa. Manual no botão ❓.

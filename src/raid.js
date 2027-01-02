@@ -61,7 +61,7 @@ function raidReward() {
 }
 
 /* Introdução antes da luta: a arte do chefe (pasta raid/) e a fala da Vala. Dura INTRO_MS. */
-const INTRO_MS = 10000;
+const INTRO_MS = 25000;
 const STORY = {
   r_hrae:[L('Na borda do céu, Hræsvelgr bate as asas, e todo vento do mundo nasce dali.','At the edge of the sky Hræsvelgr beats its wings, and every wind in the world is born there.','Al borde del cielo Hræsvelgr bate las alas, y allí nace todo viento del mundo.'),
     L('Agora a tempestade desce sobre Midgard. Segurem-se uns aos outros!','Now the storm falls upon Midgard. Hold on to one another!','Ahora la tormenta cae sobre Midgard. ¡Sujétense unos a otros!')],
@@ -74,5 +74,14 @@ const STORY = {
 };
 function raidIntro(key) {
   const r = RAIDS.find(x => x.key === key);
-  return `<div class="raid-intro"><img src="./raid/${key}.jpg" alt="${tr(r.n)}"><h2>${tr(r.n)}</h2><p class="dim">${tr(L('Vala, a vidente','Vala the seer','Vala, la vidente'))}</p>${STORY[key].map((t, i) => `<p class="line" style="animation-delay:${0.5 + i * 3.5}s">“${tr(t)}”</p>`).join('')}<div class="count" style="animation-duration:${INTRO_MS}ms"></div></div>`;
+  return `<div class="raid-intro"><img src="./raid/${key}.jpg" alt="${tr(r.n)}"><h2>${tr(r.n)}</h2><p class="dim">${tr(L('Vala, a vidente','Vala the seer','Vala, la vidente'))}</p>${STORY[key].map((t, i) => `<p class="line" style="animation-delay:${0.5 + i * 4}s">“${tr(t)}”</p>`).join('')}<div class="count" style="animation-duration:${INTRO_MS}ms"></div></div>`;
 }
+
+const HELP = [
+  [L('Primeiros passos','Getting started','Primeros pasos'), L('Toque no mapa para andar. Toque em pessoas, monstros e entradas para interagir. 🎒 abre a mochila, ⚙️ as configurações.','Tap the map to walk. Tap people, monsters and entrances to interact. 🎒 opens your bag, ⚙️ the settings.','Toca el mapa para caminar. Toca personas, monstruos y entradas para interactuar. 🎒 abre la mochila, ⚙️ los ajustes.')],
+  [L('Experiência e níveis','Experience and levels','Experiencia y niveles'), L('Exporte o CSV do Hevy e importe no jogo. Treino de 30 min ou mais dá EXP (um por dia). Hábitos também dão, uma vez por dia cada. Classe no nível 10, especialização no 20.','Export the CSV from Hevy and import it. Workouts of 30+ min give XP (one per day). Habits too, once a day each. Class at level 10, specialization at 20.','Exporta el CSV de Hevy e impórtalo. Entrenos de 30 min o más dan EXP (uno por día). Los hábitos también, una vez al día cada uno. Clase en nivel 10, especialización en 20.')],
+  [L('Energia','Energy','Energía'), L('Máximo 100, volta 10 por hora. Luta no mapa gasta 1, dungeon de 5 a 7. Com 50 EXP no dia ela enche toda (1 vez).','Max 100, restores 10 per hour. Map fights cost 1, dungeons 5 to 7. Earning 50 XP in a day refills it (once).','Máximo 100, recupera 10 por hora. Pelea en el mapa cuesta 1, mazmorra 5 a 7. Con 50 EXP en el día se llena (1 vez).')],
+  [L('Batalha e equipamentos','Battle and gear','Batalla y equipo'), L('Ataque, use habilidades e poções ou defenda. Explore fraquezas. Na vila há ferreira, poções e adornos. Equipe itens pela mochila.','Attack, use skills and potions, or defend. Exploit weaknesses. The village has a smith, potions and adornments. Equip items from your bag.','Ataca, usa habilidades y pociones o defiende. Aprovecha debilidades. En la aldea hay herrera, pociones y adornos. Equipa desde la mochila.')],
+  [L('Jogar com amigos','Playing with friends','Jugar con amigos'), L('Toque em 👥 Grupo: um cria e passa o código, os outros entram (até 8). Precisa de internet e da mesma versão.','Tap 👥 Party: one hosts and shares the code, others join (up to 8). Needs internet and the same version.','Toca 👥 Grupo: uno crea y comparte el código, los demás entran (hasta 8). Requiere internet y la misma versión.')],
+  [L('Raid semanal','Weekly raid','Raid semanal'), L('De quinta a domingo, no altar ⚔ no centro de Midgard, sem energia. Quando o chefe avisar o golpe, DEFENDA. Vitória dá 1 peça por semana: Valquíria (65%) ou Divina (35%). Junte 2 ou 4 peças para bônus.','Thursday to Sunday at the ⚔ altar in central Midgard, no energy. When the boss warns, DEFEND. One piece per week: Valkyrie (65%) or Divine (35%). Collect 2 or 4 for bonuses.','De jueves a domingo en el altar ⚔ del centro de Midgard, sin energía. Cuando el jefe avise, DEFIENDE. Una pieza por semana: Valquiria (65%) o Divina (35%). Junta 2 o 4 para bonos.')],
+];

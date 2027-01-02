@@ -15,7 +15,7 @@ async def main():
         b = await p.chromium.launch(args=["--disable-features=WebRtcHideLocalIpsWithMdns"]); e = []
         h = await player(b, "Ana", e); await h.click('[data-mp="quit"]'); await h.evaluate("window.__raid()"); code = await h.locator('.pwin h3 b').inner_text()
         g = await player(b, "Bia", e); await g.fill('#pcode', code); await g.click('[data-mp="join"]')
-        c2 = await player(b, "Cris", e); await c2.fill('#pcode', code); await c2.click('[data-mp="join"]'); await h.wait_for_selector('text=3/8'); await h.click('[data-mp="start"]'); await g.wait_for_selector('.raid-intro img'); await g.wait_for_timeout(5000); await g.screenshot(path="/tmp/i.png"); assert await g.evaluate("document.querySelector('.raid-intro img').naturalWidth") > 0; await g.wait_for_selector('[data-mp="do:attack"]')
+        c2 = await player(b, "Cris", e); await c2.fill('#pcode', code); await c2.click('[data-mp="join"]'); await h.wait_for_selector('text=3/8'); await h.click('[data-mp="start"]'); await g.wait_for_selector('.raid-intro img'); await g.wait_for_timeout(5000); await g.screenshot(path="/tmp/i.png"); assert await g.evaluate("document.querySelector('.raid-intro img').naturalWidth") > 0; await h.click('[data-mp="now"]'); await g.wait_for_selector('[data-mp="do:attack"]'); await g.wait_for_timeout(600); await g.screenshot(path="/tmp/f.png")
         for pg in (h, g): await pg.click('[data-mp="do:attack"]')
         await g.wait_for_timeout(400); assert "turno 1" in await g.locator('.pwin h3').inner_text()
         await c2.click('[data-mp="do:mpotion"]'); await h.wait_for_selector('text=turno 2'); await h.wait_for_timeout(500); await h.screenshot(path="/tmp/r.png")

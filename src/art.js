@@ -318,15 +318,24 @@ const ART = {
   worm: [76, 76, s => wormBody(s, '#8a4a6a')], gnawer: [96, 96, s => wormBody(s, '#4f3f7a', true)],
 };
 const BOSS_SCALE = { alpha:1.5, jarl:1.5, thornking:1.4 };
-function monsterSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; return cached('m' + key, () => { const s = Sprite(w, h); draw(s); return s; }); }
+function monsterSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; return cached('m' + key, () => { const s = Sprite(w, h); draw(s);
+  s.px.forEach((c, i) => { // volume: luz em cima, sombra embaixo, com pontilhado
+    if (!c || c.length !== 7) return; const x = i % w, y = i / w | 0, step = Math.round((0.5 - y / h) * 4 + ((x + y) % 2 ? 0.25 : -0.25));
+    if (step) s.px[i] = tone(c, step * 0.08);
+  });
+  return s; }); }
 
 /* ---------- Objetos de cenário (base centrada embaixo) ---------- */
 const PROPS = {
-  raidstone: [160, 104, s => {
-    s.part('#4b4f66', E(80, 88, 74, 14)); s.part('#6a6f8a', E(80, 84, 58, 10), { line:false });
-    for (const [x, y, h] of [[14, 88, 52], [38, 74, 58], [122, 74, 58], [146, 88, 52]]) { s.part('#7d8296', P([x - 11, y], [x - 9, y - h + 8], [x, y - h], [x + 9, y - h + 10], [x + 11, y])); s.dot('#7dffea', x - 1, y - h + 14, 3, 14); s.dot('#7dffea', x - 4, y - h + 19, 9, 3); }
-    s.part('#3a2a52', P([62, 82], [68, 58], [92, 58], [98, 82])); s.part('#8a1f3a', E(80, 56, 17, 6));
-    s.part('#ff7a1e', P([68, 55], [72, 30], [77, 42], [81, 14], [87, 40], [91, 28], [93, 55])); s.part('#ffd45c', P([74, 55], [80, 34], [86, 55]), { line:false });
+  raidstone: [300, 190, s => {
+    s.part('#3c4056', E(150, 166, 146, 23)); s.part('#565b76', E(150, 160, 122, 18)); s.part('#6d7290', E(150, 155, 88, 12));
+    for (const [x, y, h] of [[24, 166, 96], [66, 142, 122], [234, 142, 122], [276, 166, 96]]) {
+      s.part('#7d8296', P([x - 19, y], [x - 16, y - h + 16], [x - 2, y - h], [x + 16, y - h + 18], [x + 19, y])); s.part('#565b76', Rr(x - 22, y - 8, 44, 12));
+      for (const k of [24, 48, 72]) { s.dot('#7dffea', x - 2, y - h + k, 4, 16); s.dot('#7dffea', x - 7, y - h + k + 4, 14, 3); }
+    }
+    s.part('#3a2a52', P([112, 156], [124, 108], [176, 108], [188, 156])); s.part('#8a1f3a', E(150, 105, 34, 11));
+    s.part('#ff5a1e', P([126, 104], [130, 58], [140, 78], [150, 14], [161, 72], [171, 48], [175, 104])); s.part('#ffd45c', P([137, 104], [149, 52], [163, 104]), { line:false });
+    s.part(GOLD, [Rr(118, 120, 64, 5), Rr(147, 128, 6, 24)]);
   }],
   pine: [52, 84, s => { s.part(WOOD, Rr(22, 66, 8, 17)); for (const [y, w] of [[68, 25], [52, 22], [37, 18], [23, 13]]) s.part('#1f5f46', P([26 - w, y], [26, y - 24], [26 + w, y], [26 + w / 3, y - 4], [26, y + 3], [26 - w / 3, y - 4])); }],
   oak: [70, 80, s => { s.part('#6e4526', P([27, 78], [31, 44], [39, 44], [44, 78])); s.part('#2f7a3a', [E(35, 30, 28, 23), E(17, 42, 15, 12), E(53, 42, 15, 12), E(35, 14, 18, 12)]); s.part('#4a9a3f', [E(26, 20, 11, 8), E(47, 28, 9, 7), E(19, 38, 7, 5)], { line:false }); }],
