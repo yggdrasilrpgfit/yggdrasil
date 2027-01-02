@@ -156,15 +156,14 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
   .world-view{width:min(100%, calc((100dvh - 92px) * 16 / 9));max-width:100%;margin:0 auto;position:relative}
   .world-view #map{width:100%;height:auto;aspect-ratio:16/9;display:block}
   .world-view #minimap{width:min(18%,110px);right:6px;bottom:6px}
-  .world-view .map-settings{right:6px;top:6px;width:34px;min-width:34px;height:34px;font-size:18px;padding:2px}
   .world-view .dialogue-box{max-height:48%;font-size:12px}
 }
 
 /* Paisagem v0.5.2: largura priorizada e opção de tela cheia */
 .fullscreen-toggle{display:none}
 @media (orientation: landscape) and (max-width: 950px) and (max-height: 550px) and (pointer: coarse) {
-  .fullscreen-toggle{display:block;position:absolute;right:47px;top:6px;z-index:11;width:34px;height:34px;min-height:34px;padding:0;font-size:21px;line-height:1;background:#2d2952dd}
-  .world-view{width:min(100%,calc((100dvh - 46px)*16/9));max-width:100%;margin:0 auto}
+  .fullscreen-toggle{display:block;position:absolute;left:calc(100% + 5px);top:0;z-index:11;width:34px;height:34px;min-height:34px;padding:0;font-size:21px;line-height:1;background:#2d2952dd}
+  .world-view{width:min(100% - 84px,calc((100dvh - 46px)*16/9));margin:0 auto}
   .world-view .dialogue-box{max-height:44%;overflow-y:auto;padding:5px 8px}
   .world-view .dialogue-head{gap:6px}
   .world-view #dialogue-portrait{width:45px}
@@ -174,16 +173,13 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
   .world-view .dialogue-actions button{font-size:11px;min-height:29px}
   html:fullscreen,html.game-fullscreen{overflow:auto;background:#141228}
   html:fullscreen #app,html.game-fullscreen #app{padding:2px 6px;max-width:100%}
-  html:fullscreen .world-view,html.game-fullscreen .world-view{width:min(100%,calc((100dvh - 44px)*16/9))}
+  html:fullscreen .world-view,html.game-fullscreen .world-view{width:min(100% - 84px,calc((100dvh - 44px)*16/9))}
 }
-#party .pfab{position:fixed;right:10px;bottom:10px;z-index:12}
+#party .pfab{position:fixed;left:10px;bottom:10px;z-index:12}
 .pwin{position:fixed;inset:0;z-index:14;overflow:auto;background:#151228;padding:12px}
 .pwin .stage canvas{width:100%;max-height:45vh;object-fit:contain}
 .pwin .panel{max-width:560px;margin:0 auto}.pwin button{margin:3px}.pwin progress{width:35%}
 .scene-chest:active{transform:translate(-50%,-50%)}
-.map-settings.map-bag{right:60px}
-@media(max-width:600px){.map-settings.map-bag{right:52px}}
-.world-view .map-settings.map-bag{right:46px}
 .bag-grid{display:grid;grid-template-columns:repeat(auto-fill,56px);gap:6px;justify-content:center}
 .bag-grid .cell{position:relative;width:56px;height:56px;min-width:0;margin:0;padding:6px;border-width:2px}
 .bag-grid .cell.sel{box-shadow:0 0 0 2px #fff}.cell svg{width:100%;height:100%}.cell svg .m{fill:currentColor}.cell svg .d{fill:#b08b5a}
@@ -202,18 +198,23 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 .raid-intro .line{opacity:0;animation:intro-in .8s forwards}
 .raid-intro .count{height:6px;background:var(--gold);margin:10px 0;width:0;animation:intro-count linear forwards}
 @keyframes intro-in{to{opacity:1}}@keyframes intro-count{from{width:100%}to{width:0}}
-.map-settings.map-help{right:110px}
-@media(max-width:600px){.map-settings.map-help{right:94px}}
-.world-view .map-settings.map-help{right:86px}
 details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;color:var(--gold)}
 .howto{display:flex;gap:12px;align-items:flex-start;padding:6px 0}.howto>span{font-size:28px;flex:none;width:36px;text-align:center}.howto p{margin:2px 0}
 
-/* barra de zoom vertical (~4 cm) na lateral esquerda do mapa: para cima aproxima */
-.world-view .zoom-bar{position:absolute;order:0;left:-55px;top:93px;width:150px;height:28px;margin:0;z-index:6;transform:rotate(-90deg);accent-color:var(--gold);background:#28234499;border-radius:14px;padding:0 6px;touch-action:none;cursor:pointer}
 
 .raid-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:88dvh;overflow-y:auto;z-index:18;box-shadow:0 0 0 100vmax #0009}
 .raid-modal button{width:100%;margin-top:6px}
 #invite{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(94vw,440px);z-index:17;margin:0}
+
+/* v1.0: botões no canto (Mochila, Ajuda, Ajustes) e zoom logo abaixo da engrenagem, à direita */
+.map-tools{position:absolute;right:8px;top:8px;z-index:6;display:flex;gap:6px}
+.map-tools .map-settings{position:static;margin:0;height:40px;width:40px;min-width:40px;min-height:40px;font-size:21px;line-height:1}
+.zoom-box{--zl:150px;position:absolute;right:14px;top:56px;width:28px;height:var(--zl);z-index:6}
+.world-view .zoom-bar{position:absolute;width:var(--zl);max-width:none;min-height:0;height:28px;left:calc(14px - var(--zl) / 2);top:calc(var(--zl) / 2 - 14px);margin:0;transform:rotate(-90deg);accent-color:var(--gold);background:#28234499;border-radius:14px;padding:0 6px;touch-action:none;cursor:pointer}
+@media(max-width:800px){.map-tools{right:5px;top:5px;gap:4px}.map-tools .map-settings{width:32px;min-width:32px;height:32px;min-height:32px;font-size:17px}.zoom-box{--zl:84px;right:7px;top:42px}}
+.raid-art{display:block;width:100%;max-height:46vh;object-fit:contain;border:3px solid var(--line);background:#000;margin-bottom:8px}
+.guide img{display:block;width:100%;max-width:420px;margin:8px auto;border:2px solid var(--line);border-radius:6px}
+.guide .row{justify-content:space-between;align-items:center}
 </style>
 <main id="app"></main>
 <script>
@@ -724,7 +725,7 @@ const TX = {
   story:['Deu ruim em Yggdrasil: a árvore dos Nove Reinos está secando! As Nornas, sem ideia melhor, ligaram sua alma a um aventureiro de Midgard. A regra é simples: você sua aqui, ele fica forte lá. Bora salvar o mundo?',
     'Yggdrasil is in trouble: the tree of the Nine Realms is drying up! Out of better ideas, the Norns tied your soul to an adventurer in Midgard. The rule is simple: you sweat here, they get stronger there. Ready to save the world?',
     '¡Problemas en Yggdrasil: el árbol de los Nueve Reinos se está secando! Sin una idea mejor, las Nornas unieron tu alma a un aventurero de Midgard. La regla es simple: tú sudas aquí, él se hace fuerte allá. ¿Salvamos el mundo?'],
-  town:['Mapa','Map','Mapa'], portal:['Portais','Portals','Portales'], hero:['Herói','Hero','Héroe'], bag:['Mochila','Bag','Mochila'], altar:['Altar','Altar','Altar'], chron:['Crônica','Chronicle','Crónica'], conf:['Ajustes','Settings','Ajustes'],
+  town:['Mundo','World','Mundo'], portal:['Portais','Portals','Portales'], hero:['Herói','Hero','Héroe'], bag:['Mochila','Bag','Mochila'], altar:['Altar','Altar','Altar'], chron:['Crônica','Chronicle','Crónica'], conf:['Ajustes','Settings','Ajustes'],
   level:['Nv','Lv','Nv'], xp:['EXP','XP','EXP'], energy:['Energia','Energy','Energía'], gold:['Ouro','Gold','Oro'],
   welcome:['Os portais aguardam. Treine no seu mundo para crescer neste.','The portals await. Train in your world to grow in this one.','Los portales esperan. Entrena en tu mundo para crecer en este.'],
   pointsFree:['Você tem {0} pontos para distribuir.','You have {0} points to spend.','Tienes {0} puntos para repartir.'], canClass:['Escolha seu caminho na tela Herói.','Choose your path on the Hero screen.','Elige tu camino en la pantalla Héroe.'],
@@ -738,7 +739,7 @@ const TX = {
   enter:['Entrar','Enter','Entrar'], heroic:['Heroico','Heroic','Heroico'], rec:['Nível {0}','Level {0}','Nivel {0}'], noEnergy:['Energia insuficiente.','Not enough energy.','Energía insuficiente.'], rooms:['{0} salas','{0} rooms','{0} salas'],
   room:['Sala {0} de {1}','Room {0} of {1}','Sala {0} de {1}'], go:['Avançar','Advance','Avanzar'], flee2:['Voltar à cidade com o saque','Return to town with loot','Volver a la ciudad con el botín'], loot:['Saque ainda não garantido','Loot not yet secured','Botín aún no asegurado'],
   camp:['Um momento de calma.','A moment of calm.','Un momento de calma.'], chest:['Você encontrou um baú.','You found a chest.','Encontraste un cofre.'], open:['Abrir','Open','Abrir'],
-  shrine:['Um santuário rúnico. Escolha uma bênção.','A runic shrine. Choose a blessing.','Un santuario rúnico. Elige una bendición.'], sHeal:['Curar 40%','Heal 40%','Curar 40%'], sSp:['Restaurar Mana','Restore Mana','Restaurar Mana'], sGold:['Arriscar: ouro, mas perde 15% de vida','Risk it: gold, but lose 15% HP','Arriesgar: oro, pero pierdes 15% de vida'],
+  shrine:['Um santuário rúnico guarda uma oferenda.','A runic shrine holds an offering.','Un santuario rúnico guarda una ofrenda.'], sHeal:['Curar 40%','Heal 40%','Curar 40%'], sSp:['Restaurar Mana','Restore Mana','Restaurar Mana'], sGold:['Pegar a oferenda','Take the offering','Tomar la ofrenda'],
   attack:['Atacar','Attack','Atacar'], defend:['Defender','Defend','Defender'], target:['Toque num inimigo para mirar.','Tap an enemy to aim.','Toca un enemigo para apuntar.'],
   i_hit:['vai atacar','will attack','va a atacar'], i_bite:['vai causar sangramento','will cause bleeding','va a causar sangrado'], i_curse:['vai amaldiçoar','will curse','va a maldecir'], i_roar:['vai se enfurecer','will enrage','se va a enfurecer'], i_charge:['vai preparar um golpe','will wind up','va a preparar un golpe'], i_smash:['GOLPE DEVASTADOR! Interrompa ou defenda','DEVASTATING BLOW! Interrupt or defend','¡GOLPE DEVASTADOR! Interrumpe o defiende'],
   l_act:['{0} usa {1}','{0} uses {1}','{0} usa {1}'], l_dmg:['{0}: -{1}','{0}: -{1}','{0}: -{1}'], l_heal:['{0}: +{1}','{0}: +{1}','{0}: +{1}'], l_miss:['{0} esquivou','{0} dodged','{0} esquivó'], l_stun:['{0} está atordoado','{0} is stunned','{0} está aturdido'], l_int:['{0} foi interrompido!','{0} was interrupted!','¡{0} fue interrumpido!'],
@@ -766,7 +767,7 @@ const TX = {
   l3:['Explore os reinos, enfrente chefes e junte equipamentos raros.','Explore the realms, fight bosses and collect rare gear.','Explora los reinos, enfrenta jefes y consigue equipo raro.'],
   clsTitle:['Cinco caminhos (nível 10)','Five paths (level 10)','Cinco caminos (nivel 10)'],
   raidTitle:['Raid semanal','Weekly raid','Raid semanal'],
-  raidText:['De quinta a domingo, um chefe no Altar no centro de Midgard. Junte 3 amigos ou mais.','Thursday to Sunday, a boss at the Altar in the center of Midgard. Bring 3 or more friends.','De jueves a domingo, un jefe en el Altar del centro de Midgard. Reúne 3 amigos o más.'],
+  raidText:['De quinta a domingo, um chefe aparece em Midgard, cada um no seu lugar. Junte 3 amigos ou mais.','Thursday to Sunday, a boss appears in Midgard, each in its own place. Bring 3 or more friends.','De jueves a domingo, un jefe aparece en Midgard, cada uno en su lugar. Reúne 3 amigos o más.'],
   csvTitle:['Como exportar do Hevy','How to export from Hevy','Cómo exportar de Hevy'],
   csvSteps:['No Hevy: Perfil → Ajustes → Exportar dados. No jogo, escolha o arquivo na tela de treinos.','In Hevy: Profile → Settings → Export data. In the game, pick the file on the workouts screen.','En Hevy: Perfil → Ajustes → Exportar datos. En el juego, elige el archivo en entrenamientos.'],
   rune:['Runa do Renascimento','Rune of Rebirth','Runa del Renacimiento'], legend:['Lendário','Legendary','Legendario'],
@@ -790,7 +791,7 @@ const TX = {
   wipe:['Apagar personagem','Delete character','Borrar personaje'], local:['Salvo só neste aparelho. Faça backups.','Saved on this device only. Keep backups.','Guardado solo en este dispositivo. Haz copias.'],
   test:['Modo de teste','Test mode','Modo de prueba'], testD:['Um personagem separado para experimentar classes e dungeons. Não usa nem altera seu progresso real.','A separate character to try classes and dungeons. It never touches your real progress.','Un personaje aparte para probar clases y mazmorras. No toca tu progreso real.'],
   testOn:['Testar','Try it','Probar'], testOff:['Sair do teste','Leave test mode','Salir de la prueba'], testBar:['MODO DE TESTE: nada aqui é progresso real','TEST MODE: nothing here is real progress','MODO DE PRUEBA: nada es progreso real'], testLv:['+5 níveis','+5 levels','+5 niveles'],
-  tap:['Toque no mapa para andar. Chegue perto de moradores, monstros e lugares.','Tap the map to walk. Approach villagers, monsters and places.','Toca el mapa para caminar. Acércate a vecinos, monstruos y lugares.'],
+  tap:['Toque na tela para andar. Chegue perto de moradores, monstros e lugares.','Tap the screen to walk. Approach villagers, monsters and places.','Toca la pantalla para caminar. Acércate a vecinos, monstruos y lugares.'],
   close:['Fechar','Close','Cerrar'], wild:['Monstros selvagens','Wild monsters','Monstruos salvajes'], fight:['Lutar (⚡{0})','Fight (⚡{0})','Luchar (⚡{0})'],
   cave:['A entrada da gruta. Um cheiro de raiz podre sobe do escuro.','The cave mouth. A smell of rotten root rises from the dark.','La boca de la gruta. Sube un olor a raíz podrida.'],
   smith:['Ferro bom não é barato, mas é melhor que lutar de mãos vazias.','Good iron is not cheap, but it beats bare hands.','El buen hierro no es barato, pero es mejor que ir sin nada.'], forge:['{0}: {1} ouro','{0}: {1} gold','{0}: {1} oro'], bought:['Comprado. Veja na Mochila.','Bought. Check your Bag.','Comprado. Mira tu Mochila.'],
@@ -1274,11 +1275,26 @@ const MID_SPAWNS = [
   mob('d', 1620, 1420, 3, 'raven', 'slime'), mob('e', 2660, 1700, 5, 'wolf', 'raven'), mob('f', 760, 880, 6, 'wolf', 'wolf'),
   mob('g', 3380, 2120, 5, 'worm'), mob('h', 3700, 900, 7, 'worm', 'raven'),
 ];
+/* Um lugar por chefe da raid. A ordem é a mesma de RAIDS (raid.js). (x,y): altar; (mx,my): chefe. */
+const RAID_SPOTS = [
+  { key:'r_jormun', x:2950, y:1070, mx:3205, my:1120 },
+  { key:'r_fenrir', x:800, y:1150, mx:1030, my:1200 },
+  { key:'r_surtr', x:2950, y:1780, mx:3180, my:1830 },
+  { key:'r_hrae', x:3930, y:1150, mx:4150, my:1200 },
+];
+const raidSpotNow = (ms = Date.now()) => RAID_SPOTS[Math.round(weekStart(ms) / 6048e5) % RAID_SPOTS.length];
+const nearRaid = (x, y, r) => RAID_SPOTS.some(s => Math.hypot(s.x - x, s.y - y) < r || Math.hypot(s.mx - x, s.my - y) < r);
+function raidPlace() {
+  const s = raidSpotNow(), p = place('raid', 'raidstone', s.x, s.y, 300, 190, { raid:true, boss:s });
+  // O toque vale no altar e no chefe.
+  p.hit = [Math.min(s.x - 150, s.mx - 100), s.y - 190, Math.max(s.x + 150, s.mx + 100), s.y + 14];
+  return p;
+}
 const MID_PLACES = [
   portalTo('helheim', 3780, 560, 'next'),
   door('roots', 'rootgate', 2430, 1930, L('Raízes grossas formam um arco. A seiva ainda se mexe lá dentro.','Thick roots form an arch. The sap still stirs inside.','Gruesas raíces forman un arco. La savia aún se mueve dentro.')),
   door('gnaw', 'cave', 2860, 560, null, 'cave'),
-  place('raid', 'raidstone', 2160, 1440, 300, 190, { raid:true }),
+  raidPlace(),
 ];
 const ALF_NPCS = [ npc('elf', at(120, 0).x, at(0, 420).y, 'elfguide', { skin:0, sex:1, hair:1, hairColor:4 }, L('Lyra, a elfa','Lyra the elf','Lyra, la elfa')) ];
 const ALF_SPAWNS = [
@@ -1321,7 +1337,7 @@ const ZONES = {
   midgard:[
     Z(L('Floresta Antiga','Ancient Forest','Bosque Antiguo'), '#2f5a32', ['#1f4228','#4f8a42'], ['#d6405a','#e8e2f5'], [[.6,'pine',12],[.92,'oak',14],[1,'rock',14]], .62),
     Z(L('Colinas Rúnicas','Rune Hills','Colinas Rúnicas'), '#5a7a3a', ['#425c2a','#8aaa52'], F1, [[.45,'rock',14],[.65,'stone',9],[1,'oak',14]], .2),
-    Z(L('Costa dos Drakkar','Longship Coast','Costa de los Drakkar'), '#8a8a54', ['#6a6a3c','#b4b070'], F1, [[.6,'rock',14],[.85,'reeds',0],[1,'pine',12]], .16, [[300,-520,420,260],[-340,-620,260,170]]),
+    Z(L('Costa dos Drakkar','Longship Coast','Costa de los Drakkar'), '#8a8a54', ['#6a6a3c','#b4b070'], F1, [[.6,'rock',14],[.85,'reeds',0],[1,'pine',12]], .16, [[300,-520,420,260],[-340,-620,260,170],[505,375,170,105]]),
     Z(L('Montes Cinzentos','Grey Mountains','Montes Grises'), '#5c6458', ['#454c42','#808a76'], ['#e8e2f5'], [[.5,'boulder',22],[.75,'rock',14],[1,'pine',12]], .38),
     Z(L('Bosque das Bétulas','Birch Wood','Bosque de Abedules'), '#4a7a40', ['#36602f','#7aae58'], F1, [[.75,'birch',11],[.9,'oak',14],[1,'rock',14]], .42),
     Z(L('Vila de Midgard','Midgard Village','Aldea de Midgard'), '#3f6b38', ['#2b5230','#6a9a48'], F1, [[.6,'pine',12],[.85,'oak',14],[1,'rock',14]], .3),
@@ -1367,8 +1383,7 @@ function zoneIndex(x, y) {
   return Math.max(0, Math.min(3, wx / ZONE_W | 0)) + (wy < ZONE_H ? 0 : 4);
 }
 const zoneCenter = i => [(i % 4) * ZONE_W + ZONE_W / 2, (i < 4 ? 0 : 1) * ZONE_H + ZONE_H / 2];
-const waterOf = realm => ZONES[realm].flatMap((z, i) => z.water.map(([dx, dy, rx, ry]) => ({ x:zoneCenter(i)[0] + dx, y:zoneCenter(i)[1] + dy, rx, ry })))
-  .filter(w => realm !== 'midgard' || ((2160 - w.x) / (w.rx + 130)) ** 2 + ((1440 - w.y) / (w.ry + 130)) ** 2 >= 1);
+const waterOf = realm => ZONES[realm].flatMap((z, i) => z.water.map(([dx, dy, rx, ry]) => ({ x:zoneCenter(i)[0] + dx, y:zoneCenter(i)[1] + dy, rx, ry })));
 const inWater = (water, x, y, pad = 0) => water.some(w => ((x - w.x) / (w.rx + pad)) ** 2 + ((y - w.y) / (w.ry + pad)) ** 2 < 1);
 
 /* ---------- Estradas: uma malha que liga o centro das 8 regiões, mais os ramais ---------- */
@@ -1379,7 +1394,7 @@ const TRUNK = [
   [[2700,2160],[2760,1700],[2620,1250],[2700,720]], [[3780,2160],[3700,1650],[3820,1200],[3780,720]],
 ];
 const ROADS = {
-  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]], [[3780,720],[3780,574]], [[1600,1400],[1880,1480],[2160,1472]]]),
+  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]], [[3780,720],[3780,574]], [[2640,1190],[2950,1084]], [[500,1200],[800,1164]], [[2745,1740],[2950,1794]], [[3810,1180],[3930,1164]]]),
   alfheim:TRUNK.concat([[[2700,720],[2560,574]], [[1300,2220],[1300,2180]], [[3780,720],[3780,574]]]),
   helheim:TRUNK.concat([[[1620,720],[1640,614]], [[1340,2200],[1400,2164]], [[3780,720],[3780,574]]]),
   jotunheim:TRUNK.concat([[[3780,720],[3780,574]], [[1340,2200],[1400,2164]]]),
@@ -1409,7 +1424,7 @@ function buildDecor(realm, seed, npcs, spawns, places, water) {
   const keep = npcs.concat(spawns);
   const clear = (x, y) => inVillage(x, y) && (realm === 'midgard' || realm === 'alfheim') || keep.some(p => Math.hypot(p.x - x, p.y - y) < 96)
     || places.some(p => x > p.hit[0] - 56 && x < p.hit[2] + 56 && y > p.hit[1] - 20 && y < p.hit[3] + 100)
-    || places.some(p => p.raid && Math.hypot(p.x - x, p.base - y) < 270)
+    || realm === 'midgard' && nearRaid(x, y, 175)
     || roadDist(realm, x, y) < 52 || inWater(water, x, y, 22);
   const pick = z => { const k = r(); return z.kinds.find(q => k <= q[0]); };
   for (let gy = 100; gy < WORLD.h - 30; gy += 76) for (let gx = 30; gx < WORLD.w - 20; gx += 76) {
@@ -1533,7 +1548,7 @@ function scatter(id, seed, start, npcs, spawns, places, water) {
     if (x < 90 || x > WORLD.w - 90 || y < 160 || y > WORLD.h - 60 || inWater(water, x, y, 60)
       || (inVillage(x, y) && (id === 'midgard' || id === 'alfheim')) || Math.hypot(x - start.x, y - start.y) < 240
       || npcs.concat(out).some(p => Math.hypot(p.x - x, p.y - y) < 170)
-      || places.some(p => (p.raid && Math.hypot(p.x - x, p.y - y) < 260) || x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
+      || (id === 'midgard' && nearRaid(x, y, 200)) || places.some(p => !p.raid && x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
     const near = spawns.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b);
     const foes = [pick()]; if (near.lv > 1 && r() < .4) foes.push(pick());
     out.push(mob(id[0] + z + '_' + n++, x, y, near.lv, ...foes));
@@ -1551,6 +1566,14 @@ const REGIONS = {
   helheim:realm('helheim', 29, L('Helheim','Helheim','Helheim'), 'crypt', { x:1400, y:2230 }, HEL_NPCS, HEL_SPAWNS, HEL_PLACES),
   jotunheim:realm('jotunheim', 41, L('Jotunheim','Jotunheim','Jotunheim'), 'snow', { x:1400, y:2230 }, [], JOT_SPAWNS, JOT_PLACES),
 };
+
+/* Se a semana virar com o jogo aberto, o altar muda de lugar. */
+function syncRaidSpot() {
+  const i = MID_PLACES.findIndex(p => p.raid);
+  if (MID_PLACES[i].boss === raidSpotNow()) return;
+  MID_PLACES[i] = raidPlace();
+  REGIONS.midgard = realm('midgard', 5, L('Midgard','Midgard','Midgard'), 'forest', WORLD.start, MID_NPCS, MID_SPAWNS, MID_PLACES);
+}
 
 /* Missões da campanha e loja de Sigrun */
 const q3 = (pt, en, es) => tr(L(pt, en, es));
@@ -1618,7 +1641,7 @@ function questAction(kind, i, r) {
 function questWin() { const f = freya(); if (f && !f.done) { f.done = 1; S.tickets = (S.tickets || 0) + 1; log('ticket'); } }
 
 /* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const GAME_VER = '1.0.1', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const GAME_VER = '1.0.0', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -1658,7 +1681,7 @@ async function joinGame(code) {
     const peer = await peerNew(), c = peer.connect('ygg-' + code.trim().toUpperCase(), { reliable:true });
     const timer = setTimeout(() => { if (GRP && GRP.wait) { GRP = { error:1 }; peer.destroy(); draw(); } }, 15000);
     peer.on('error', () => { GRP = { error:1 }; draw(); });
-    c.on('open', () => { clearTimeout(timer); GRP = { peer, conn:c, me:peer.id, hidden:true, others:{}, world:{ rooms:[] } }; c.send(myHello()); msg = P3('Você entrou no grupo. Seus amigos aparecem no mapa.','You joined the party. Your friends show up on the map.','Entraste al grupo. Tus amigos aparecen en el mapa.'); render(); draw(); });
+    c.on('open', () => { clearTimeout(timer); GRP = { peer, conn:c, me:peer.id, hidden:true, others:{}, world:{ rooms:[] } }; c.send(myHello()); msg = P3('Você entrou no grupo. Seus amigos aparecem no mundo.','You joined the party. Your friends show up in the world.','Entraste al grupo. Tus amigos aparecen en el mundo.'); render(); draw(); });
     c.on('data', m => { if (!GRP) return; if (m.t === 'view') gotView(m.view); if (m.t === 'world') gotWorld(m); if (m.t === 'loot') takeLoot(m); if (m.t === 'solo') soloFight(m.s); if (m.t === 'full') { GRP = { error:2 }; draw(); } });
     c.on('close', () => { if (GRP && GRP.conn === c) { GRP = { error:3 }; draw(); } });
   } catch (e) { GRP = { error:1 }; draw(); }
@@ -1792,7 +1815,7 @@ let fightSeq = 0;
 function startFight(ids, what) {
   const F = { id:++fightSeq, ...what, members:ids.slice(), phase:'fight', room:0, log:[], fx:null, acts:{} };
   const d = dgOf(F);
-  F.units = ids.map(i => { const p = GRP.players[i], u = Object.assign({}, p.unit, { pid:i, st:{}, cds:{}, taunt:0 }); if (F.map && p.res) { u.hp = p.res.hp; u.sp = p.res.sp; } return u; });
+  F.units = ids.map(i => { const p = GRP.players[i], u = Object.assign({}, p.unit, { pid:i, st:{}, cds:{}, taunt:0 }); u.hp = u.maxHp; u.sp = u.maxSp; return u; });
   ids.forEach(i => { leaveRoom(i); GRP.cur[i] = F; }); GRP.fights[F.id] = F;
   ids.forEach(i => send(i, { t:'loot', energy:d.energy, start:true })); nextRoom(F);
   if (F.raid) { F.battle.foes = [raidFoe(F.battle.party.map(u => Object.assign(u, { level:GRP.players[u.pid].level, loan:{ ...RAID_LOAN } })))]; F.st = { turn:0, phase:1 }; }
@@ -1809,7 +1832,7 @@ function nextRoom(F) {
   const d = dgOf(F), r = d.rooms[F.room];
   if (r === undefined) return endFight(F, 'win');
   if (!Array.isArray(r)) { if (r === 'chest') F.units.forEach(u => send(u.pid, { t:'loot', level:d.level, source:'chest', gold:chestGold(d.level) })); F.room++; return nextRoom(F); }
-  F.units.forEach(u => { if (u.hp <= 0 && GRP.players[u.pid]) u.hp = Math.round(u.maxHp * 0.25); u.st = {}; u.cds = {}; });
+  F.units.forEach(u => { u.hp = u.maxHp; u.sp = u.maxSp; u.st = {}; u.cds = {}; });
   const here = F.units.filter(u => GRP.players[u.pid]);
   F.battle = new Battle(here, groupFoes(r, d.level, here.length)); F.battle.round = 1; F.acts = {};
 }
@@ -1855,7 +1878,6 @@ function takeLoot(m) {
   if (m.end) {
     const win = m.end === 'win', gold = win ? GRP.bag.gold : Math.floor(GRP.bag.gold / 2); S.char.gold += gold; if (win) GRP.bag.items.forEach(it => { S.inv.push(it); log('item', itemName(it)); });
     if (m.map) {
-      S.res = { hp:Math.max(1, m.hp), sp:m.sp, at:now() }; barCache = null;
       if (win) { (S.mapKills || (S.mapKills = {}))[m.map.s] = now(); if (S.quest && S.quest.step === 1 && m.map.r === 'midgard') S.quest.kills++; }
       else { if (S.pos) delete S.pos[m.map.r]; resetMap(); }
     }
@@ -1893,15 +1915,15 @@ function draw() {
     if (pBox.innerHTML !== h) pBox.innerHTML = h; return;
   }
   const v = GRP.view, b = (a, label, x = '') => `<button data-mp="${a}" ${x}>${label}</button>`, meter = (u, c) => `<progress class="${c}" max="${u.maxHp}" value="${u.hp}"></progress> ${u.hp}/${u.maxHp}`;
-  const map = P3('Voltar ao mapa','Back to map','Volver al mapa'), leave = P3('Sair do grupo','Leave party','Salir del grupo');
+  const map = P3('Voltar ao Mundo','Back to World','Volver al Mundo'), leave = P3('Sair do grupo','Leave party','Salir del grupo');
   let h = '', foot = b('quit', T('close'));
   if (GRP.wait) h = `<p>${P3('Conectando…','Connecting…','Conectando…')}</p>`;
   else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
-  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar no centro de Midgard.','Weekly raid: go to the Altar at the center of Midgard.','Raid semanal: ve al Altar en el centro de Midgard.')}</p>`;
+  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar ⚔ marcado no minimapa.','Weekly raid: go to the ⚔ Altar marked on the minimap.','Raid semanal: ve al Altar ⚔ marcado en el minimapa.')}</p>`;
   else if (!v) { h = '<p>…</p>'; foot = b('hide', map) + b('quit', leave); }
   else if (v.phase === 'intro') { foot = (GRP.host ? b('now', P3('Começar agora','Start now','Empezar ahora'), 'class="main"') : '') + b('quit', leave); h = raidIntro(v.boss); }
   else if (v.phase === 'lobby') { foot = b('hide', map) + b('quit', leave);
-    h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao mapa. Para uma dungeon, escolha abaixo.','To explore together, go back to the map. For a dungeon, pick below.','Para explorar juntos, vuelve al mapa. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao mapa para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the map to explore together. The host can also start a dungeon.','Vuelve al mapa para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
+    h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao Mundo. Para uma dungeon, escolha abaixo.','To explore together, go back to the World. For a dungeon, pick below.','Para explorar juntos, vuelve al Mundo. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao Mundo para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the World to explore together. The host can also start a dungeon.','Vuelve al Mundo para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
     h = `<h3>${tr(dgOf(v).n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.warn ? `<p class="toast"><b>${esc(v.warn)}</b></p>` : ''}${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
     ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${v.raid ? ['potion', 'mpotion'].map(k => b('do:' + k, `${k === 'potion' ? T('potion') : P3('Poção de Mana','Mana Potion','Poción de Maná')} (${me.loan[k]})`, me.loan[k] ? '' : 'disabled')).join('') : b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, me.sp < s.cost || me.cds[s.id] > 0 ? 'disabled' : '')).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
@@ -1976,10 +1998,10 @@ document.addEventListener('click', e => {
   if (mpOn()) { GRP.hidden = false; if (GRP.host) { GRP.dg = i; GRP.raid = false; sync(); } else draw(); } else hostGame(i);
 });
 
-/* Altar da Raid (centro de Midgard): único lugar para abrir a raid */
+/* Altar da Raid (um lugar por chefe): único lugar para abrir a raid */
 function raidPanel(close) {
   const r = raidNow(), guest = mpOn() && !GRP.host;
-  return `<div class="raid-modal panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p>${tr(r.tip)}</p><p>${P3('Prêmio','Reward','Premio')}: ${BASES[r.drop].filter(b => b.set).map(b => tr(b.n)).join(P3(' ou ',' or ',' o '))}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
+  return `<div class="raid-modal panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p class="dim">📍 ${tr(RAID_WHERE[r.key])}</p><p><i>“${tr(STORY[r.key][3])}”</i></p><p>${tr(r.tip)}</p><p>${P3('Prêmio','Reward','Premio')}: ${BASES[r.drop].filter(b => b.set).map(b => tr(b.n)).join(P3(' ou ',' or ',' o '))}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
     + (raidOpen() ? btn('raidgo', guest ? P3('Ver o grupo','View party','Ver el grupo') : P3('Abrir a raid','Open the raid','Abrir la raid'), 'class="main"') : `<p>${P3('Fechada. Volte na quinta.','Closed. Come back on Thursday.','Cerrada. Vuelve el jueves.')}</p>`) + close + '</div>';
 }
 function openRaid() {
@@ -2040,12 +2062,18 @@ const RAID_ART = {
   },
   r_jormun(g, t) {
     const s = Math.sin(t / 600), body = grad(g, -170, 0, '#5fb3a3', '#123a44');
-    shp(g, body, [[-85, -8], [-70, -62, 0, -52], [80, -66, 92, -14], [60, 4], [-55, 4]]);
-    const neck = i => [26 + Math.sin(i / 2.6 + t / 600) * 22 - i * 3.2, -30 - i * 10.5];
-    for (let i = 0; i < 10; i++) { const [x, y] = neck(i), r = 29 - i;
-      shp(g, '#2d7f7a', [[x + r - 6, y - 8], [x + r + 14, y - 14], [x + r - 2, y + 4]]);
-      g.fillStyle = body; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#0d2b33'; g.stroke();
-      shp(g, '#d6cf9a', [[x - r + 2, y - 5], [x - 3, y - 1], [x - r + 5, y + 6]], null); }
+    // Anéis do corpo saindo da água
+    shp(g, body, [[-96, 4], [-84, -44, -50, -40], [-20, -38, -14, 4], [-36, 4], [-40, -18, -56, -18], [-72, -18, -72, 4]]);
+    shp(g, body, [[30, 4], [40, -58, 82, -54], [112, -48, 112, 4], [86, 4], [86, -28, 74, -28], [58, -28, 56, 4]]);
+    const neck = i => [26 + Math.sin(i / 2.6 + t / 600) * 22 - i * 3.2, -6 - i * 13];
+    const L_ = [], R_ = [], mid = [];
+    for (let i = 0; i <= 10; i++) { const [x, y] = neck(i), [ax, ay] = neck(i - 1), [bx, by] = neck(i + 1), len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len, r = 32 - i * 1.4;
+      L_.push([x + nx * r, y + ny * r]); R_.push([x - nx * r, y - ny * r]); mid.push([x, y, nx, ny, r]); }
+    for (let i = 1; i < 10; i++) { const [x, y, nx, ny, r] = mid[i]; shp(g, '#2d7f7a', [[x - nx * (r - 3), y - ny * (r - 3) + 7], [x - nx * (r + 17), y - ny * (r + 17) - 7], [x - nx * (r - 3), y - ny * (r - 3) - 7]]); }
+    shp(g, body, [...L_, ...R_.reverse()]);
+    for (let i = 0; i < 10; i++) { const [x, y, nx, ny, r] = mid[i], [u, v, mx, my, q] = mid[i + 1]; // placas do ventre e escamas
+      shp(g, i % 2 ? '#d6cf9a' : '#c2b97f', [[x + nx * r * .95, y + ny * r * .95], [x + nx * r * .25, y + ny * r * .25], [u + mx * q * .25, v + my * q * .25], [u + mx * q * .95, v + my * q * .95]]);
+      g.strokeStyle = '#0d2b3366'; g.lineWidth = 2; for (const k of [-.55, -.15]) { g.beginPath(); g.arc(x - nx * r * k * -1, y - ny * r * k * -1, 7, .15, Math.PI - .15); g.stroke(); } }
     const [x, y] = neck(10); g.translate(x, y - 2);
     shp(g, grad(g, -30, 25, '#7fcdbb', '#1f5a60'), [[26, -6], [10, -34, -18, -22], [-58, -6], [-56, 4], [-14, 2], [20, 14]]);
     shp(g, '#5c0f1c', [[-54, 4], [-14, 2], [14, 12], [-10, 22 + s * 5], [-48, 16 + s * 6]]);
@@ -2094,6 +2122,15 @@ function raidScene(g, key, t) {
   for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(190,200,215,${key === 'r_surtr' ? .06 : .1})`; g.beginPath(); g.ellipse(((t / (90 + i * 30) + i * 97) % 500) - 60, 128 + i * 14, 60, 9, 0, 0, TAU); g.fill(); }
   g.fillStyle = dot; for (let i = 0; i < 45; i++) { const x = ((i * i * 61 + i * 17 + t * vx / 1000) % 384 + 384) % 384, y = ((i * 97 + t * vy / 1000) % 216 + 216) % 216; g.fillRect(x | 0, y | 0, 2, key === 'r_hrae' ? 7 : 2); }
   if (key === 'r_hrae' && t % 3700 < 150) { g.fillStyle = '#dff6'; g.fillRect(0, 0, 384, 216); }
+}
+
+/* Marcas no chão do lugar onde o chefe aparece (tela do jogo) */
+function raidGround(g, s, t) {
+  const oval = (x, y, rx, ry, c, line) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); if (line) { g.strokeStyle = c; g.lineWidth = 2; g.stroke(); } else { g.fillStyle = c; g.fill(); } };
+  if (s.key === 'r_jormun') for (let i = 0; i < 3; i++) { const p = (t / 2200 + i / 3) % 1; oval(s.mx, s.my, 70 + p * 60, 14 + p * 20, `rgba(220,245,255,${.7 * (1 - p)})`, true); }
+  if (s.key === 'r_fenrir') { oval(s.mx, s.my, 110, 30, 'rgba(10,8,20,.4)'); g.strokeStyle = '#b99a4a'; g.lineWidth = 3; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(s.mx + d * 120, s.my + 12); g.quadraticCurveTo(s.mx + d * 90, s.my - 14, s.mx + d * 58, s.my + 8); g.stroke(); } }
+  if (s.key === 'r_surtr') { oval(s.mx, s.my, 125, 42, 'rgba(25,10,6,.7)'); for (let i = 0; i < 16; i++) { const x = s.mx + Math.cos(i * 2.4) * (40 + i * 5), y = s.my + Math.sin(i * 2.4) * (12 + i * 1.6), h = 8 + Math.sin(t / 120 + i * 3) * 4; shp(g, i % 2 ? '#ff7a1e' : '#ffd45c', [[x - 4, y], [x, y - h * 2], [x + 4, y]], null); } }
+  if (s.key === 'r_hrae') { oval(s.mx, s.my, 80, 18, 'rgba(10,14,30,.35)'); g.strokeStyle = 'rgba(225,240,255,.6)'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const x = s.mx - 150 + (t / 5 + i * 47) % 300, y = s.my - 140 + i * 26; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 6, x + 30, y); g.stroke(); } }
 }
 
 /* Raid semanal (quinta a domingo): sem energia, 1 a 8 jogadores (solo e dupla são bem difíceis), um chefe por semana */
@@ -2158,30 +2195,42 @@ function raidReward() {
   return [it];
 }
 
-/* Introdução antes da luta: a arte do chefe (pasta raid/) e a fala da Vala. Dura INTRO_MS. */
+/* Introdução antes da luta: a arte animada do chefe e a fala da Vala. Dura INTRO_MS. */
 const INTRO_MS = 25000;
 const STORY = {
-  r_hrae:[L('Na borda do céu, Hræsvelgr bate as asas, e todo vento do mundo nasce dali.','At the edge of the sky Hræsvelgr beats its wings, and every wind in the world is born there.','Al borde del cielo Hræsvelgr bate las alas, y allí nace todo viento del mundo.'),
-    L('Agora a tempestade desce sobre Midgard. Segurem-se uns aos outros!','Now the storm falls upon Midgard. Hold on to one another!','Ahora la tormenta cae sobre Midgard. ¡Sujétense unos a otros!')],
-  r_jormun:[L('A Serpente de Midgard soltou a própria cauda, e os mares se levantaram.','The Midgard Serpent has let go of its tail, and the seas have risen.','La Serpiente de Midgard soltó su cola y los mares se alzaron.'),
-    L('Seu veneno derrubou até Thor. Não respirem fundo!','Its venom felled even Thor. Do not breathe deep!','Su veneno derribó hasta a Thor. ¡No respiren hondo!')],
-  r_fenrir:[L('A fita Gleipnir se rompeu. Fenrir, o lobo que os deuses temem, está solto.','The ribbon Gleipnir has snapped. Fenrir, the wolf the gods fear, is loose.','La cinta Gleipnir se rompió. Fenrir, el lobo que los dioses temen, está libre.'),
-    L('Ele fareja quem está ferido. Protejam os seus!','He smells the wounded. Guard your own!','Él huele a los heridos. ¡Protejan a los suyos!')],
-  r_surtr:[L('Surtr deixou Muspelheim com a espada em chamas, como nas profecias do Ragnarök.','Surtr has left Muspelheim with his blazing sword, as the Ragnarök prophecies told.','Surtr dejó Muspelheim con su espada en llamas, como en las profecías del Ragnarök.'),
-    L('Se ele atravessar, Yggdrasil arde. Não o deixem passar!','If he crosses, Yggdrasil burns. Do not let him pass!','Si cruza, Yggdrasil arderá. ¡No lo dejen pasar!')],
+  r_jormun:[L('Filha de Loki, ela foi lançada ao mar por Odin ainda pequena.','Child of Loki, she was cast into the sea by Odin while still small.','Hija de Loki, Odín la arrojó al mar cuando aún era pequeña.'),
+    L('Cresceu no escuro até abraçar o mundo inteiro e morder a própria cauda.','She grew in the dark until she circled the whole world and bit her own tail.','Creció en la oscuridad hasta abrazar el mundo entero y morderse la cola.'),
+    L('Thor já a fisgou uma vez, e não conseguiu matá-la.','Thor hooked her once, and could not kill her.','Thor la pescó una vez y no pudo matarla.'),
+    L('Esta noite ela soltou a cauda, e a costa dos Drakkar está sumindo sob as ondas.','Tonight she let go of her tail, and the Longship Coast is sinking under the waves.','Esta noche soltó la cola, y la costa de los Drakkar se hunde bajo las olas.')],
+  r_fenrir:[L('Os próprios deuses o criaram, até ele ficar grande demais para caber no medo deles.','The gods raised him themselves, until he grew too large for their fear.','Los propios dioses lo criaron, hasta que creció demasiado para su miedo.'),
+    L('Duas correntes ele partiu. Só a fita Gleipnir, feita pelos anões, o segurou.','He broke two chains. Only Gleipnir, the ribbon forged by dwarves, held him.','Rompió dos cadenas. Solo Gleipnir, la cinta de los enanos, lo sujetó.'),
+    L('Para prendê-lo, Tyr pagou com a própria mão. Fenrir não esqueceu.','To bind him, Tyr paid with his own hand. Fenrir has not forgotten.','Para atarlo, Tyr pagó con su mano. Fenrir no lo ha olvidado.'),
+    L('A fita se rompeu na Floresta Antiga. Ele fareja quem está ferido: protejam os seus!','The ribbon has snapped in the Ancient Forest. He smells the wounded: guard your own!','La cinta se rompió en el Bosque Antiguo. Huele a los heridos: ¡protejan a los suyos!')],
+  r_surtr:[L('Antes de existir Midgard, Surtr já vigiava a fronteira de Muspelheim.','Before Midgard existed, Surtr already guarded the border of Muspelheim.','Antes de existir Midgard, Surtr ya vigilaba la frontera de Muspelheim.'),
+    L('Sua espada brilha mais que o sol, e ele espera o Ragnarök para usá-la.','His sword shines brighter than the sun, and he waits for Ragnarök to wield it.','Su espada brilla más que el sol, y espera el Ragnarök para usarla.'),
+    L('A profecia diz que seu fogo engolirá os nove mundos.','The prophecy says his fire will swallow the nine worlds.','La profecía dice que su fuego devorará los nueve mundos.'),
+    L('Os Campos de Cevada já queimam. Se ele passar, Yggdrasil arde!','The Barley Fields already burn. If he gets through, Yggdrasil burns!','Los Campos de Cebada ya arden. Si pasa, ¡Yggdrasil arderá!')],
+  r_hrae:[L('Na borda do céu senta um gigante em forma de águia: o Devorador de Cadáveres.','At the edge of the sky sits a giant in eagle form: the Corpse Swallower.','En el borde del cielo se sienta un gigante con forma de águila: el Devorador de Cadáveres.'),
+    L('Todo vento que sopra sobre os homens nasce do bater das suas asas.','Every wind that blows over humankind is born from the beat of its wings.','Todo viento que sopla sobre los hombres nace del batir de sus alas.'),
+    L('Ele nunca tinha deixado o seu posto. Algo no Ragnarök o chamou.','It had never left its post. Something in Ragnarök has called it.','Nunca había dejado su puesto. Algo del Ragnarök lo ha llamado.'),
+    L('A tempestade desceu sobre os Montes Cinzentos. Segurem-se uns aos outros!','The storm has fallen on the Grey Mountains. Hold on to one another!','La tormenta cayó sobre los Montes Grises. ¡Sujétense unos a otros!')],
+};
+const RAID_WHERE = {
+  r_jormun:L('Costa dos Drakkar','Longship Coast','Costa de los Drakkar'), r_fenrir:L('Floresta Antiga','Ancient Forest','Bosque Antiguo'),
+  r_surtr:L('Campos de Cevada','Barley Fields','Campos de Cebada'), r_hrae:L('Montes Cinzentos','Grey Mountains','Montes Grises'),
 };
 function raidIntro(key) {
   const r = RAIDS.find(x => x.key === key);
-  return `<div class="raid-intro"><img src="./raid/${key}.jpg" alt="${tr(r.n)}"><h2>${tr(r.n)}</h2><p class="dim">${tr(L('Vala, a vidente','Vala the seer','Vala, la vidente'))}</p>${STORY[key].map((t, i) => `<p class="line" style="animation-delay:${0.5 + i * 4}s">“${tr(t)}”</p>`).join('')}<div class="count" style="animation-duration:${INTRO_MS}ms"></div></div>`;
+  return `<div class="raid-intro"><canvas class="raid-art" data-key="${key}" width="384" height="216" role="img" aria-label="${tr(r.n)}"></canvas><h2>${tr(r.n)}</h2><p class="dim">${tr(L('Vala, a vidente','Vala the seer','Vala, la vidente'))}</p>${STORY[key].map((t, i) => `<p class="line" style="animation-delay:${0.5 + i * 4}s">“${tr(t)}”</p>`).join('')}<div class="count" style="animation-duration:${INTRO_MS}ms"></div></div>`;
 }
 
 const HELP = [
-  [L('Primeiros passos','Getting started','Primeros pasos'), L('Toque no mapa para andar. Toque em pessoas, monstros e entradas para interagir. 🎒 abre a mochila, ⚙️ as configurações.','Tap the map to walk. Tap people, monsters and entrances to interact. 🎒 opens your bag, ⚙️ the settings.','Toca el mapa para caminar. Toca personas, monstruos y entradas para interactuar. 🎒 abre la mochila, ⚙️ los ajustes.')],
+  [L('Primeiros passos','Getting started','Primeros pasos'), L('Toque na tela para andar. Toque em pessoas, monstros e entradas para interagir. 🎒 abre a mochila, ⚙️ as configurações.','Tap the screen to walk. Tap people, monsters and entrances to interact. 🎒 opens your bag, ⚙️ the settings.','Toca la pantalla para caminar. Toca personas, monstruos y entradas para interactuar. 🎒 abre la mochila, ⚙️ los ajustes.')],
   [L('Experiência e níveis','Experience and levels','Experiencia y niveles'), L('Exporte o CSV do Hevy e importe no jogo. Treino de 30 min ou mais dá EXP (um por dia). Hábitos também dão, uma vez por dia cada. Classe no nível 10, especialização no 20.','Export the CSV from Hevy and import it. Workouts of 30+ min give XP (one per day). Habits too, once a day each. Class at level 10, specialization at 20.','Exporta el CSV de Hevy e impórtalo. Entrenos de 30 min o más dan EXP (uno por día). Los hábitos también, una vez al día cada uno. Clase en nivel 10, especialización en 20.')],
-  [L('Energia','Energy','Energía'), L('Máximo 100, volta 10 por hora. Luta no mapa gasta 1, dungeon de 5 a 7. Com 50 EXP no dia ela enche toda (1 vez).','Max 100, restores 10 per hour. Map fights cost 1, dungeons 5 to 7. Earning 50 XP in a day refills it (once).','Máximo 100, recupera 10 por hora. Pelea en el mapa cuesta 1, mazmorra 5 a 7. Con 50 EXP en el día se llena (1 vez).')],
-  [L('Batalha e equipamentos','Battle and gear','Batalla y equipo'), L('Ataque, use habilidades e poções ou defenda. Explore fraquezas. Na vila há ferreira, poções e adornos. Equipe itens pela mochila.','Attack, use skills and potions, or defend. Exploit weaknesses. The village has a smith, potions and adornments. Equip items from your bag.','Ataca, usa habilidades y pociones o defiende. Aprovecha debilidades. En la aldea hay herrera, pociones y adornos. Equipa desde la mochila.')],
+  [L('Energia','Energy','Energía'), L('Máximo 100, volta 10 por hora. Luta no mundo gasta 1, dungeon de 5 a 7. Com 50 EXP no dia ela enche toda (1 vez).','Max 100, restores 10 per hour. World fights cost 1, dungeons 5 to 7. Earning 50 XP in a day refills it (once).','Máximo 100, recupera 10 por hora. Pelea en el mundo cuesta 1, mazmorra 5 a 7. Con 50 EXP en el día se llena (1 vez).')],
+  [L('Batalha e equipamentos','Battle and gear','Batalla y equipo'), L('Ataque, use habilidades e poções ou defenda. Explore fraquezas. Ao sair de cada luta, Vida e Mana voltam ao máximo. Na vila há ferreira, poções e adornos. Equipe itens pela mochila.','Attack, use skills and potions, or defend. Exploit weaknesses. HP and Mana are fully restored after every fight. The village has a smith, potions and adornments. Equip items from your bag.','Ataca, usa habilidades y pociones o defiende. Aprovecha debilidades. Al salir de cada pelea, Vida y Maná vuelven al máximo. En la aldea hay herrera, pociones y adornos. Equipa desde la mochila.')],
   [L('Jogar com amigos','Playing with friends','Jugar con amigos'), L('Toque em 👥 Grupo: um cria e passa o código, os outros entram (até 8). Precisa de internet e da mesma versão.','Tap 👥 Party: one hosts and shares the code, others join (up to 8). Needs internet and the same version.','Toca 👥 Grupo: uno crea y comparte el código, los demás entran (hasta 8). Requiere internet y la misma versión.')],
-  [L('Raid semanal','Weekly raid','Raid semanal'), L('De quinta a domingo, no altar ⚔ no centro de Midgard, sem energia. Quando o chefe avisar o golpe, DEFENDA. Vitória dá 1 peça por semana: Valquíria (65%) ou Divina (35%). Junte 2 ou 4 peças para bônus.','Thursday to Sunday at the ⚔ altar in central Midgard, no energy. When the boss warns, DEFEND. One piece per week: Valkyrie (65%) or Divine (35%). Collect 2 or 4 for bonuses.','De jueves a domingo en el altar ⚔ del centro de Midgard, sin energía. Cuando el jefe avise, DEFIENDE. Una pieza por semana: Valquiria (65%) o Divina (35%). Junta 2 o 4 para bonos.')],
+  [L('Raid semanal','Weekly raid','Raid semanal'), L('De quinta a domingo, no altar ⚔ de Midgard (cada chefe em um lugar: veja o minimapa), sem energia. Quando o chefe avisar o golpe, DEFENDA. Vitória dá 1 peça por semana: Valquíria (65%) ou Divina (35%). Junte 2 ou 4 peças para bônus.','Thursday to Sunday at the ⚔ altar in Midgard (each boss has its own place: check the minimap), no energy. When the boss warns, DEFEND. One piece per week: Valkyrie (65%) or Divine (35%). Collect 2 or 4 for bonuses.','De jueves a domingo en el altar ⚔ de Midgard (cada jefe en un lugar: mira el minimapa), sin energía. Cuando el jefe avise, DEFIENDE. Una pieza por semana: Valquiria (65%) o Divina (35%). Junta 2 o 4 para bonos.')],
 ];
 
 /* Trilha sonora. Para trocar uma música, substitua o arquivo em audio/ (ou mude a lista). */
@@ -2228,24 +2277,12 @@ document.addEventListener('input', e => {
   try { localStorage.setItem('ygg.audio', JSON.stringify(au)); } catch (err) {}
 });
 
-/* Vida e Mana persistentes, regeneração de 5% a cada 30 s fora de combate, poções e partículas */
-const REGEN_MS = 30000;
+/* Vida e Mana voltam ao máximo sempre que uma luta termina. */
 function resNow() {
-  const m = heroUnit(hero()), r = S.res || (S.res = { hp:m.maxHp, sp:m.maxSp, at:now() });
-  if (run && !run.over) { r.hp = run.unit.hp; r.sp = run.unit.sp; r.at = now(); }
-  else {
-    const n = Math.floor((now() - r.at) / REGEN_MS);
-    if (n > 0) { r.hp += Math.ceil(m.maxHp * 0.05) * n; r.sp += Math.ceil(m.maxSp * 0.05) * n; r.at += n * REGEN_MS; }
-  }
-  r.hp = Math.max(1, Math.min(m.maxHp, r.hp)); r.sp = Math.max(0, Math.min(m.maxSp, r.sp));
-  return { ...r, maxHp:m.maxHp, maxSp:m.maxSp };
+  const m = heroUnit(hero()), on = run && !run.over;
+  return { hp:on ? run.unit.hp : m.maxHp, sp:on ? run.unit.sp : m.maxSp, maxHp:m.maxHp, maxSp:m.maxSp };
 }
-function restedUnit() { const r = resNow(), u = heroUnit(hero()); u.hp = r.hp; u.sp = r.sp; return u; }
-function vitals() {
-  const r = resNow(), regen = r.hp < r.maxHp || r.sp < r.maxSp;
-  return `<div class="mini" id="vitals"><span>${T('hp')} ${r.hp}/${r.maxHp}</span>${bar(r.hp, r.maxHp, 'hp')}<span>${T('sp')} ${r.sp}/${r.maxSp}</span>${bar(r.sp, r.maxSp, 'sp')}</div>${regen ? `<p class="dim">${tr(L('Recuperando 5% a cada 30 s','Recovering 5% every 30 s','Recuperando 5% cada 30 s'))}</p>` : ''}`;
-}
-setInterval(() => { const el = $('#vitals'); if (el && S && !run) { const d = document.createElement('div'); d.innerHTML = vitals(); el.replaceWith(d.firstChild); save(); } }, REGEN_MS / 3);
+const restedUnit = () => heroUnit(hero());
 const manaShop = () => `<p class="dim">${tr(L('Poções de Mana','Mana Potions','Pociones de Maná'))}: ${S.manaPotions || 0}</p>${btn('buymp', tr(L('Comprar poção de Mana (15 ouro)','Buy Mana potion (15 gold)','Comprar poción de Maná (15 oro)')), S.char.gold < 15 || S.manaPotions >= 9 ? 'disabled' : '')}`;
 const cosmeticBag = () => { const own = Object.keys(S.owned || {}); return own.length ? `<div class="panel"><h3>${tr(L('Aparência (sem atributos)','Appearance (no stats)','Apariencia'))}</h3>${own.map(i => `<div class="row"><span class="grow">${tr(COSMETICS[i][0])}</span>${btn('q:wear:' + i, S.cos === +i + 1 ? T('unequip') : T('equip'))}</div>`).join('')}</div>` : ''; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2259,15 +2296,6 @@ function particles(g, c, t) {
     g.fillRect(x | 0, y | 0, !elf && i % 3 ? 3 : 2, 2);
   }
   g.globalAlpha = 1;
-}
-/* Barrinhas de Vida e Mana embaixo do personagem, no mapa */
-let barCache = null, barAt = 0;
-function playerBars(g, x, y) {
-  if (!barCache || Date.now() - barAt > 500) { barCache = resNow(); barAt = Date.now(); }
-  const r = barCache;
-  [[r.hp / r.maxHp, '#e8525f', 4], [r.sp / r.maxSp, '#4aa8ff', 9]].forEach(([v, color, dy]) => {
-    g.fillStyle = '#0d0a1c'; g.fillRect(x - 17, y + dy, 34, 4); g.fillStyle = color; g.fillRect(x - 16, y + dy + 1, Math.round(32 * v), 2);
-  });
 }
 
 /* v0.9: posição salva, equipamentos da Sigrun e poções na mochila */
@@ -2311,16 +2339,9 @@ function syncSigrun() {
 }
 const sigLook = () => { const it = S.inv.find(i => i.uid === S.equip.hat), b = it && BASES.hat[it.base]; return b && b.sig !== undefined ? b.sig + 1 : 0; };
 
-let drinkAt = 0;
 function potionPanel() {
-  const r = resNow();
-  return `<div class="panel">${[['potions', 'hp', 'maxHp', L('Poção de Vida','Health Potion','Poción de Vida'), '❤️'], ['manaPotions', 'sp', 'maxSp', L('Poção de Mana','Mana Potion','Poción de Maná'), '💙']].map(([k, cur, max, n, icon]) =>
-    `<div class="row"><span class="grow">${icon} ${tr(n)} × ${S[k] || 0}<br><span class="dim">+${Math.round(r[max] * 0.4)}</span></span>${btn('drink:' + k, tr(L('Usar','Use','Usar')), S[k] > 0 && r[cur] < r[max] ? '' : 'disabled')}</div>`).join('')}</div>`;
-}
-function drink(k) {
-  const r = resNow(), [cur, max] = k === 'potions' ? ['hp', 'maxHp'] : ['sp', 'maxSp'];
-  if (run || Date.now() - drinkAt < 500 || !(S[k] > 0) || r[cur] >= r[max]) return;
-  drinkAt = Date.now(); S[k]--; S.res[cur] = Math.min(r[max], r[cur] + Math.round(r[max] * 0.4)); barCache = null; save();
+  return `<div class="panel">${[['potions', L('Poção de Vida','Health Potion','Poción de Vida'), '❤️'], ['manaPotions', L('Poção de Mana','Mana Potion','Poción de Maná'), '💙']].map(([k, n, icon]) =>
+    `<div class="row"><span class="grow">${icon} ${tr(n)} × ${S[k] || 0}</span></div>`).join('')}<p class="dim">${tr(L('As poções são usadas durante a luta. Ao sair dela, Vida e Mana voltam ao máximo.','Potions are used in battle. When you leave it, HP and Mana are fully restored.','Las pociones se usan en la pelea. Al salir, Vida y Maná vuelven al máximo.'))}</p></div>`;
 }
 
 /* Mochila em grade, ícones em pixel art e comparação de equipamentos */
@@ -2460,14 +2481,25 @@ function viewLanding() {
   <div class="panel"><h2>${T('raidTitle')}</h2><p>${T('raidText')}</p></div>
   <div class="panel"><h2>${T('csvTitle')}</h2><p>${T('csvSteps')}</p>${btn('begin', T('begin'), 'class="main"')}</div>`;
 }
+/* Guia passo a passo: [ícone, título, texto, animação da pasta guide/] */
 const HOWTO = [
-  ['🏋️', L('Treine de verdade','Train for real','Entrena de verdad'), L('Seu treino no Hevy vira EXP: exporte o CSV e importe no jogo. Hábitos do dia também contam.','Your Hevy workout becomes XP: export the CSV and import it. Daily habits count too.','Tu entreno en Hevy se vuelve EXP: exporta el CSV e impórtalo. Los hábitos del día también cuentan.')],
-  ['⬆️', L('Evolua','Level up','Sube de nivel'), L('Você começa como Aprendiz. No nível 10 escolhe a classe e no 20 a especialização.','You start as a Novice. Pick a class at level 10 and a specialization at 20.','Empiezas como Aprendiz. Eliges clase en el nivel 10 y especialización en el 20.')],
-  ['🗺️', L('Explore','Explore','Explora'), L('Toque no mapa para andar. Toque em um monstro para lutar. Na vila há armas, poções e adornos.','Tap the map to walk. Tap a monster to fight. The village sells weapons, potions and adornments.','Toca el mapa para caminar. Toca un monstruo para pelear. En la aldea hay armas, pociones y adornos.')],
-  ['⚔️', L('Lute','Fight','Pelea'), L('Ataque, use habilidades e poções. Quando um golpe forte for anunciado, defenda.','Attack, use skills and potions. When a heavy blow is announced, defend.','Ataca, usa habilidades y pociones. Cuando se anuncie un golpe fuerte, defiende.')],
-  ['👥', L('Junte os amigos','Bring your friends','Reúne a tus amigos'), L('Toque em Grupo e compartilhe o código. De quinta a domingo há raid no centro de Midgard.','Tap Party and share the code. Thursday to Sunday there is a raid in central Midgard.','Toca Grupo y comparte el código. De jueves a domingo hay raid en el centro de Midgard.')],
+  ['🎨', L('Crie seu herói','Create your hero','Crea tu héroe'), L('Escolha idioma, nome e sexo. As setas ao lado do boneco mudam a cor do cabelo, o penteado e a pele. Depois toque no botão de começar.','Pick a language, name and sex. The arrows beside the hero change hair color, hairstyle and skin. Then tap the start button.','Elige idioma, nombre y sexo. Las flechas junto al héroe cambian el color de pelo, el peinado y la piel. Luego toca el botón de empezar.'), 'criar'],
+  ['🚶', L('Ande pelo Mundo','Walk around the World','Camina por el Mundo'), L('Toque na tela para onde quer ir. O minimapa, no canto de baixo, mostra onde você está. A barra da direita aproxima e afasta.','Tap the screen where you want to go. The minimap in the bottom corner shows where you are. The bar on the right zooms in and out.','Toca la pantalla adonde quieras ir. El minimapa, abajo, muestra dónde estás. La barra de la derecha acerca y aleja.'), 'andar'],
+  ['🗣️', L('Converse','Talk','Conversa'), L('Toque em um morador para ouvir o que ele tem a dizer. Use Continuar e escolha uma das opções. Vala dá missões, Brokka vende e encanta armas, Eir vende poções.','Tap a villager to hear them out. Press Continue and choose an option. Vala gives quests, Brokka sells and enchants weapons, Eir sells potions.','Toca a un aldeano para escucharlo. Pulsa Continuar y elige una opción. Vala da misiones, Brokka vende y encanta armas, Eir vende pociones.'), 'conversar'],
+  ['⚔️', L('Lute','Fight','Pelea'), L('Toque em um monstro e em Iniciar batalha. Na sua vez, ataque, use uma habilidade, beba uma poção ou defenda. Quando um golpe forte for anunciado, defenda. Ao sair da luta, vida e mana voltam ao máximo.','Tap a monster, then Start battle. On your turn attack, use a skill, drink a potion or defend. When a heavy blow is announced, defend. HP and mana are fully restored after the fight.','Toca un monstruo y luego Iniciar batalla. En tu turno ataca, usa una habilidad, bebe una poción o defiende. Cuando se anuncie un golpe fuerte, defiende. Al salir, vida y maná vuelven al máximo.'), 'lutar'],
+  ['🎒', L('Vista seus itens','Wear your items','Equipa tus objetos'), L('Toque em 🎒, escolha um item da grade para comparar e equipe. A aba Herói tem atributos e habilidades.','Tap 🎒, pick an item in the grid to compare it and equip it. The Hero tab has attributes and skills.','Toca 🎒, elige un objeto para compararlo y equípalo. La pestaña Héroe tiene atributos y habilidades.'), 'mochila'],
+  ['🏋️', L('Transforme treino em EXP','Turn training into XP','Convierte entreno en EXP'), L('No Hevy: Perfil → Ajustes → Exportar dados. No jogo: 🎒 → aba Herói → Treinos, e escolha o arquivo CSV. Conta treino de 30 minutos ou mais, um por dia. Os hábitos do dia ficam logo abaixo.','In Hevy: Profile → Settings → Export Data. In the game: 🎒 → Hero tab → Workouts, then pick the CSV file. Workouts of 30+ minutes count, one per day. Daily habits are right below.','En Hevy: Perfil → Ajustes → Exportar datos. En el juego: 🎒 → pestaña Héroe → Entrenos y elige el CSV. Cuentan entrenos de 30 minutos o más, uno por día. Los hábitos están justo debajo.'), 'treino'],
+  ['⬆️', L('Evolua','Level up','Sube de nivel'), L('Você começa como Aprendiz. A cada nível ganha pontos de atributo. No nível 10 escolhe a classe e no 20 a especialização, tudo na aba Herói.','You start as a Novice and gain attribute points each level. Pick a class at level 10 and a specialization at 20, all in the Hero tab.','Empiezas como Aprendiz y ganas puntos en cada nivel. Eliges clase en el nivel 10 y especialización en el 20, en la pestaña Héroe.'), ''],
+  ['👥', L('Junte os amigos','Bring your friends','Reúne a tus amigos'), L('Toque em 👥 Grupo. Um toca em Host game e passa o código; os outros digitam e tocam em Join game. Todos precisam da mesma versão.','Tap 👥 Party. One taps Host game and shares the code; the others type it and tap Join game. Everyone needs the same version.','Toca 👥 Grupo. Uno toca Host game y comparte el código; los demás lo escriben y tocan Join game. Todos necesitan la misma versión.'), 'grupo'],
+  ['🐍', L('Raid semanal','Weekly raid','Raid semanal'), L('De quinta a domingo o chefe da semana aparece em Midgard. Procure o ⚔ no minimapa, toque no altar ou no monstro e abra a raid.','Thursday to Sunday the boss of the week appears in Midgard. Find the ⚔ on the minimap, tap the altar or the monster and open the raid.','De jueves a domingo el jefe de la semana aparece en Midgard. Busca el ⚔ en el minimapa, toca el altar o el monstruo y abre la raid.'), 'raid'],
 ];
-const howToPanel = () => `<div class="panel"><h2>${tr(L('Como jogar','How to play','Cómo jugar'))}</h2>${HOWTO.map(([icon, h, x], i) => `<div class="howto"><span aria-hidden="true">${icon}</span><div><b class="gold">${i + 1}. ${tr(h)}</b><p>${tr(x)}</p></div></div>`).join('')}<p class="dim">${tr(L('Depois, o botão ❓ no mapa abre o manual.','Later, the ❓ button on the map opens the manual.','Luego, el botón ❓ del mapa abre el manual.'))}</p></div>`;
+let guideStep = 0;
+function howToPanel() {
+  const [icon, h, x, img] = HOWTO[guideStep];
+  return `<div class="panel guide"><h2>${tr(L('Como jogar','How to play','Cómo jugar'))} · ${guideStep + 1}/${HOWTO.length}</h2><h3>${icon} ${tr(h)}</h3>${img ? `<img src="./guide/${img}.webp" alt="${tr(h)}">` : ''}<p>${tr(x)}</p>
+  <div class="row">${btn('guide:-1', '◀ ' + tr(L('Anterior','Previous','Anterior')), guideStep ? '' : 'disabled')}${btn('guide:1', tr(L('Próximo','Next','Siguiente')) + ' ▶', guideStep < HOWTO.length - 1 ? '' : 'disabled')}</div>
+  <p class="dim">${tr(L('Este guia também fica no botão ❓ da tela do jogo.','This guide is also under the ❓ button on the game screen.','Esta guía también está en el botón ❓ de la pantalla del juego.'))}</p></div>`;
+}
 function viewCreate() {
   return `<h1>Yggdrasil RPG</h1>${scene('town')}<div class="panel"><p>${T('story')}</p></div>${howToPanel()}<div class="panel">
   <label>${T('lang')} ${select('lang', ['Português', 'English', 'Español'], draft.lang)}</label>
@@ -2486,7 +2518,7 @@ function header() {
 }
 const nav = () => ['bag','hero'].includes(screen) ? `<nav class="character-tabs" aria-label="Navegação principal">${[['town','← ' + T('town')],['bag',T('equipWin')],['hero',T('hero')]].map(([key,label]) => btn('go:' + key, label, screen === key ? 'class="selected-tab" aria-current="page"' : '')).join('')}</nav>` : '';
 
-/* ---------- Mapa ---------- */
+/* ---------- Mundo (tela do jogo) ---------- */
 const mp = { x:WORLD.start.x, y:WORLD.start.y, path:[], goal:null, talk:null, last:0 };
 const alive = s => now() - ((S.mapKills || {})[s.id] || 0) > WORLD.respawnMin * 60000;
 const quest = () => S.quest || { step:0, kills:0 };
@@ -2543,7 +2575,7 @@ function hiRes(cv) {
   const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; return g;
 }
 function drawMap(cv, t) {
-  walk(Math.min(0.1, (t - (mp.last || t)) / 1000)); mp.last = t;
+  syncRaidSpot(); walk(Math.min(0.1, (t - (mp.last || t)) / 1000)); mp.last = t;
   const R = region(), g = hiRes(cv), c = camera();
   const seen = (o, m = 130) => o.x > c.x - m && o.x < c.x + WORLD.vw + m && o.y > c.y - m && o.y < c.y + WORLD.vh + m;
   g.save(); g.translate(-c.x, -c.y); drawGround(g, R, c);
@@ -2551,6 +2583,11 @@ function drawMap(cv, t) {
   const list = decorNear(R, c).map(([n, x, y]) => ({ y, draw: () => drawProp(g, n, x, y) }));
   const tags = [], label = (...a) => tags.push(a), paint = (text, x, y, color) => { g.font = `bold ${Math.round(11 * (1 + (zoom - 1) * 0.7))}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); };
   particles(g, c, t);
+  const lair = R.places.find(p => p.raid);
+  if (lair && raidOpen() && seen({ x:lair.boss.mx, y:lair.boss.my }, 260)) {
+    const s = lair.boss; raidGround(g, s, t);
+    list.push({ y:s.my, draw: () => { g.save(); g.translate(s.mx, s.my); g.scale(1.05, 1.05); RAID_ART[s.key](g, t); g.restore(); label(tr(RAIDS.find(r => r.key === s.key).n), s.mx, s.my + 16, '#ff9a8a'); } });
+  }
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
   for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
   for (const s of R.spawns) if ((alive(s) || mpRoom(s.id)) && seen(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
@@ -2562,7 +2599,6 @@ function drawMap(cv, t) {
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); if (S.char.aura) aura(g, mp.x, mp.y, t, false); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); if (S.char.aura) aura(g, mp.x, mp.y, t, true); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   for (const p of R.places) if ((p.to || p.dungeon || p.raid) && seen(p)) label(placeName(p), p.x, Math.min(p.base, Math.max(p.hit[1] - 2, c.y + 32)), p.to ? '#c8b4ff' : '#ffd45c');
-  playerBars(g, Math.round(mp.x), Math.round(mp.y));
   tags.forEach(a => paint(...a));
   g.restore();
   paint(tr(R.zone(mp.x, mp.y).n), WORLD.vw / 2, 16 * zoom, '#fff3c4');
@@ -2633,7 +2669,7 @@ function equipWindow() {
   const cell = (pos, col, row) => { const it = S.inv.find(i => i.uid === S.equip[pos]), key = pos === 'acc2' ? 'acc' : pos;
     const name = pos === 'acc' ? T('accL') : pos === 'acc2' ? T('accR') : tr(SLOTS[key]);
     return `<button class="slot" style="grid-area:${row}/${col}" data-act="slot:${pos}" aria-pressed="${slotSel === pos}"><small>${name}</small>${it ? `<b style="color:${itemColor(it)}">${tr(BASES[it.slot][it.base].n)}</b>` : '<span class="dim">—</span>'}</button>`; };
-  return `${setPanel()}<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><button type="button" class="doll-return" data-act="go:town" aria-label="Voltar ao mapa" title="Voltar ao mapa"><canvas id="doll" width="72" height="80"></canvas><span class="doll-back-label">↩ Mapa</span></button>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
+  return `${setPanel()}<div class="panel"><h2>${T('equipWin')}</h2><div class="doll"><button type="button" class="doll-return" data-act="go:town" aria-label="← ${T('town')}" title="← ${T('town')}"><canvas id="doll" width="72" height="80"></canvas><span class="doll-back-label">↩ ${T('town')}</span></button>${[['hat',1,1],['mid',3,1],['weapon',1,2],['armor',3,2],['cape',1,3],['glove',3,3],['boot',1,4],['acc',1,5],['acc2',3,5]].map(c => cell(...c)).join('')}</div></div>`;
 }
 // Abertura do baú: suspense e depois o prêmio
 function lootBox() {
@@ -2642,8 +2678,8 @@ function lootBox() {
   return `<div id="loot"><div class="panel box"><div class="chest">🎁</div><div class="prize"><h2>${T('youGot')}</h2>${reveal.pot ? `<h3>🧪 ${tr(reveal.pot === 'potions' ? L('Poção de Vida','Health Potion','Poción de Vida') : L('Poção de Mana','Mana Potion','Poción de Maná'))}</h3>` : ''}${it ? `<h3 style="color:${itemColor(it)}">${itemName(it)}</h3><p class="dim">${tr(SLOTS[it.slot])} · ${Object.entries(it.st).map(([k, v]) => T(k) + ' +' + v).join(' · ')}</p>` : ''}<p>🪙 +${reveal.gold}</p>${btn('okloot', T('goOn'), 'class="main"')}</div></div></div>`;
 }
 const views = {
-  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><input type="range" id="zoom" class="zoom-bar" min="-3" max="-1" step="0.05" value="${-zoom}" aria-label="Zoom" title="Zoom"><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button>${btn('go:bag', '🎒', 'class="map-settings map-bag" aria-label="' + T('equipWin') + '"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}${btn('go:help', '❓', 'class="map-settings map-help" aria-label="Ajuda" title="Ajuda"')}<canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
-  help: () => `<div class="panel"><h2>${tr(L('Manual do jogo','Game manual','Manual del juego'))}</h2>${HELP.map(([h, x], i) => `<details${i ? '' : ' open'}><summary>${tr(h)}</summary><p>${tr(x)}</p></details>`).join('')}</div>${btn('go:town', tr(L('Voltar','Back','Volver')), 'class="main"')}`,
+  town: () => `<div class="world-view"><canvas id="map" width="${WORLD.vw}" height="${WORLD.vh}"></canvas><div class="map-tools">${btn('go:bag', '🎒', 'class="map-settings" aria-label="' + T('equipWin') + '" title="' + T('equipWin') + '"')}${btn('go:help', '❓', 'class="map-settings" aria-label="Ajuda" title="Ajuda"')}${btn('go:conf', '⚙️', 'class="map-settings" aria-label="Configurações" title="Configurações"')}</div><div class="zoom-box"><input type="range" id="zoom" class="zoom-bar" min="-3" max="-1" step="0.05" value="${-zoom}" aria-label="Zoom" title="Zoom"></div><button type="button" class="fullscreen-toggle" aria-label="Alternar tela cheia" title="Tela cheia" data-fullscreen="1">⛶</button><canvas id="minimap" width="180" height="120" role="img" aria-label="Minimapa"></canvas>${mp.talk && mp.talk[0] === 'mob' ? `<div class="mob-bubble" style="left:${Math.max(15,Math.min(85,(region().spawns.find(m=>m.id===mp.talk[1]).x-camera().x)/WORLD.vw*100))}%;top:${Math.max(22,Math.min(78,(region().spawns.find(m=>m.id===mp.talk[1]).y-camera().y)/WORLD.vh*100-17))}%;bottom:auto">${mobButtons(mp.talk[1])}</div>` : ''}${talkPanel()}</div>`,
+  help: () => `${howToPanel()}<div class="panel"><h2>${tr(L('Manual do jogo','Game manual','Manual del juego'))}</h2>${HELP.map(([h, x], i) => `<details${i ? '' : ' open'}><summary>${tr(h)}</summary><p>${tr(x)}</p></details>`).join('')}</div>${btn('go:town', tr(L('Voltar','Back','Volver')), 'class="main"')}`,
   portal: () => `${scene('town')}${DUNGEONS.map((d, i) => dungeonCard(d, i)).join('')}`,
   hero: () => {
     const u = heroUnit(hero()), c = S.char, l = lv().level, free = freePoints();
@@ -2718,12 +2754,12 @@ function roomCleared() {
     if (boss) drop(run.extra ? 'heroic' : 'boss'); else if (Math.random() < NORMAL_DROP) drop('normal');
   }
   run.room++;
+  run.unit.hp = run.unit.maxHp; run.unit.sp = run.unit.maxSp;   // saiu da luta: cura tudo
   if (run.spawn) { (S.mapKills = S.mapKills || {})[run.spawn] = now(); if (S.quest && S.quest.step === 1 && region() === REGIONS.midgard) S.quest.kills++; finish('win'); return; }
   if (run.room >= run.d.rooms.length) { S.cleared[run.d.id] = 1; log('clear', run.d.n); finish('win'); }
   else startRoom();
 }
 function finish(result) {
-  S.res = { hp:Math.max(1, run.unit.hp), sp:run.unit.sp, at:now() };
   const gold = result === 'lose' ? Math.floor(run.gold / 2) : run.gold, items = result === 'lose' ? [] : run.items;
   S.char.gold += gold;
   if (result !== 'lose') { S.stones = S.stones || {}; for (const [e,n] of Object.entries(run.stones || {})) { S.stones[e] = (S.stones[e] || 0) + n; log('stone', tr(STONES[e]), n); } }
@@ -2815,7 +2851,7 @@ function viewRun() {
     <div class="panel log">${logLines.slice(0, 12).map(l => `<div>${l}</div>`).join('')}</div>`;
   const head = `<div class="stage chest-stage"><div class="battle-title">${tr(run.d.n)} · ${T('room', run.room + 1, run.d.rooms.length)}</div>${scene(run.d.bg)}${r === 'chest' ? btn('chest', '🎁', 'class="scene-chest" aria-label="' + T('open') + '"') : ''}</div>`;
   const body = r === 'chest' ? ''
-    : r === 'shrine' ? `<p>${T('shrine')}</p>${btn('shrine:heal', T('sHeal'))}${btn('shrine:sp', T('sSp'))}${btn('shrine:gold', T('sGold'))}` : '';
+    : r === 'shrine' ? `<p>${T('shrine')}</p>${btn('shrine:gold', T('sGold'), 'class="main"')}` : '';
   return `${head}${status}<div class="panel">${body}<p class="dim">${T('loot')}: 🪙${run.gold} ${run.items.map(it => `<span style="color:${itemColor(it)}">${itemName(it)}</span>`).join(', ')}</p>${btn('retreat', T('flee2'))}</div>`;
 }
 
@@ -2826,6 +2862,7 @@ function frame() {
   for (const el of document.querySelectorAll('.cos')) { const g = el.getContext('2d'); g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { ...S.char, cos:+el.dataset.i }, S.char.cls, null); }
   for (const el of document.querySelectorAll('.lc')) { const g = el.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 72, 80); drawHero(g, 36, 77, { sex:'sword thief'.includes(el.dataset.cls) ? 0 : 1, skin:0, hair:1, hairColor:1 }, el.dataset.cls, null); }
   const map = $('#map'); if (map) drawMap(map, now());
+  for (const el of document.querySelectorAll('.raid-art')) { const g = hiRes(el), t = now(), k = el.dataset.key; g.imageSmoothingEnabled = true; raidScene(g, k, t); g.save(); g.translate(192, 206); g.scale(1.08, 1.08); RAID_ART[k](g, t); g.restore(); }
     const portrait = $('#dialogue-portrait'); if (portrait && mp.talk && mp.talk[0] === 'npc') {
       const n = region().npcs.find(n => n.id === mp.talk[1]);
       if (n) { const g = portrait.getContext('2d'); g.clearRect(0,0,72,80); drawHero(g,36,77,n.look,n.cls,null); }
@@ -2877,8 +2914,7 @@ function frame() {
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
   if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
-  if (S) resNow();
-  $('#app').innerHTML = (S && !run && screen !== 'town' ? vitals() : '') + html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
+  $('#app').innerHTML = html + lootBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
 /* ---------- Ações ---------- */
@@ -2923,18 +2959,18 @@ function action(act) {
   else if (a === 'chest' && run.d.rooms[run.room] === 'chest') { const roll = Math.random(), pot = roll < 0.4 ? 'potions' : roll < 0.75 ? 'manaPotions' : null;
     if (pot) S[pot] = (S[pot] || 0) + 1; else drop('chest'); if (run.extra > 0) rollStone(STONE_SPECIAL_CHEST_CHANCE); const gold = chestGold(run.d.level); run.gold += gold; reveal = { gold, item: pot ? null : run.items[run.items.length - 1], pot }; roomCleared(); }
   else if (a === 'q') questAction(b, c, act.split(':')[3]);
-  else if (a === 'drink') drink(b);
   else if (a === 'pick') bagSel = b || null;
   else if (a === 'cat') bagCat = b;
   else if (a === 'sort') bagSort = b;
   else if (a === 'okloot') reveal = null;
   else if (a === 'slot') slotSel = slotSel === b ? null : b;
-  else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { const u = run.unit; if (b === 'heal') u.hp = Math.min(u.maxHp, Math.round(u.hp + u.maxHp * 0.4)); else if (b === 'sp') u.sp = u.maxSp; else { u.hp = Math.max(1, Math.round(u.hp - u.maxHp * 0.15)); run.gold += shrineGold(run.d.level); } roomCleared(); }
+  else if (a === 'shrine' && run.d.rooms[run.room] === 'shrine') { run.gold += shrineGold(run.d.level); roomCleared(); }
   else if (a === 'retreat') finish('retreat');
   else if (a === 'leave') { run = null; screen = 'town'; msg = ''; mp.talk = null; }
   else if (a === 'backup') backup();
   else if (a === 'wipe') { if (confirmed()) { store.del(KEY); S = null; screen = 'town'; } }
   else if (a === 'sex') { draft.sex = +b; if (!HAIRS[+b].includes(draft.hair)) draft.hair = HAIRS[+b][0]; msg = ''; }
+  else if (a === 'guide') guideStep = Math.max(0, Math.min(HOWTO.length - 1, guideStep + +b));
   else if (a === 'hc') draft.hairColor = (draft.hairColor + +b + HAIR_COLORS.length) % HAIR_COLORS.length;
   else if (a === 'hs') { const h = HAIRS[draft.sex || 0]; draft.hair = h[(h.indexOf(draft.hair) + +b + h.length) % h.length]; }
   else if (a === 'sk') draft.skin = (draft.skin + +b + SKINS.length) % SKINS.length;
