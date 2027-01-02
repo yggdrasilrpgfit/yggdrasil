@@ -100,4 +100,5 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Imagens novas em sprites/: NPCs, monstros, 4 chefes de raid, casas, árvores e entradas (src/sprites.js).
 - Herói e heroína com a arte nova (sets, capacetes, classes da heroína) e cerca nova.
 - Pendente: estilos de cabelo e tons de pele, baús, fogueira e poço.
+- Batalha: herói virado para o monstro; de frente só na vitória. Arte nova do Nisse, Lindorm, Altar de Raid e cogumelo do cenário.
 - Arte gerada com Microsoft Copilot.
