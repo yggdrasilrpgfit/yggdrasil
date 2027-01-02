@@ -58,7 +58,7 @@ async def main():
             assert await ev(pg, "!!S.mapKills.a && S.char.gold>50"), await ev(pg, "JSON.stringify([S.mapKills,S.char.gold])")
             await pg.click('[data-mp="hide"]'); assert await pg.locator('.pwin').count() == 0
         # sala some quando o dono se afasta; o outro herda o comando
-        await near(h, 'd'); await until(g, "!!mpRoom('d')", "sala d"); await near(g, 'd'); await g.click('[data-act="mproom:join.d"]'); await h.wait_for_selector('text=Ana + Bia')
+        await near(h, 'd'); await until(g, "!!mpRoom('d')", "sala d"); await g.click('[data-invite^="join.d"]'); await h.wait_for_selector('text=Ana + Bia')
         await ev(h, "mp.talk=null; render()"); await g.wait_for_selector('[data-act="mproom:start.d"]')
         await ev(g, "mp.talk=null; render()"); await until(h, "mpRooms().length===0", "sala ficou presa")
         # o anfitrião sozinho usa a luta normal

@@ -1,6 +1,6 @@
 /* Raid semanal (quinta a domingo): sem energia, 1 a 8 jogadores (solo e dupla são bem difíceis), um chefe por semana */
-// Força do chefe por tamanho do grupo: [vida, ataque]. De 5 a 8 usa o padrão [0.97, 0.93] (em raidFoe).
-const RAID_SCALE = { 1:[0.65, 0.6], 2:[0.85, 0.85], 3:[0.88, 0.86], 4:[0.92, 0.91] };
+// Força do chefe por tamanho do grupo: [vida, ataque]. De 5 a 8 usa o padrão [1.25, 1.2] (em raidFoe).
+const RAID_SCALE = { 1:[1.5, 1.3], 2:[1.1, 1.0], 3:[1.15, 1.15], 4:[1.2, 1.18] };
 // Aprendizes (sem classe) sofrem: com o grupo todo Aprendiz, o chefe ganha este bônus de vida e ataque.
 const RAID_NOVICE = 0.15;
 const RAID_MIN = 1, RAID_LOAN = { potion:3, mpotion:2 };
@@ -16,7 +16,7 @@ const raidWeek = () => Math.round(weekStart(now()) / 6048e5);
 const raidNow = () => RAIDS[raidWeek() % RAIDS.length];
 const dgOf = v => v.map ? { id:'map', n:TX.wild, bg:REGIONS[v.map.r].bg, energy:WORLD.fightEnergy, level:mapSpawn(v.map).lv, rooms:[mapSpawn(v.map).foes] } : v.raid ? { n:raidNow().n, bg:DUNGEONS[DUNGEONS.length - 1].bg, energy:0, level:1, rooms:[[raidNow().key]] } : DUNGEONS[v.dg];
 function raidFoe(units) {
-  const n = units.length, [hpK, atkK] = RAID_SCALE[n] || [0.97, 0.93], avg = k => units.reduce((a, u) => a + u[k], 0) / n;
+  const n = units.length, [hpK, atkK] = RAID_SCALE[n] || [1.25, 1.2], avg = k => units.reduce((a, u) => a + u[k], 0) / n;
   const nov = 1 + RAID_NOVICE * units.filter(u => u.base === 'novice').length / n;
   const f = monsterUnit(raidNow().key, Math.round(avg('level') || 10));
   f.maxHp = f.hp = Math.round(units.reduce((a, u) => a + Math.max(u.atk, u.matk), 0) * 60 / (60 + (f.def || 0) * 1.5) * 12 * hpK * nov);

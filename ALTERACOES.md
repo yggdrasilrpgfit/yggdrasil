@@ -78,3 +78,7 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Introdução de 25 s com botão para o anfitrião começar antes. Altar maior com ícone no minimapa. Manual no botão ❓.
 - Passo a passo "Como jogar" na criação do personagem.
 - Barra de zoom na lateral do mapa (até 3x mais longe).
+- Painel do altar abre no centro da tela. Convite para lutas contra monstros comuns em grupo. Em português a raid virou Reide; em espanhol, Incursión.
+
+## v1.0.1
+- Raid muito mais difícil (solo praticamente impossível). Voltou o nome Raid.

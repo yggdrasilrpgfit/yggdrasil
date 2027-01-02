@@ -1,5 +1,5 @@
 /* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const GAME_VER = '1.0.0', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+const GAME_VER = '1.0.1', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -85,7 +85,7 @@ function roomOp(id, op, r, s) {
   broadcastWorld(); sync();
 }
 function mpRoomAct(arg) {
-  const [op, s] = arg.split('.'), r = region().id;
+  const [op, s, realm] = arg.split('.'), r = realm || region().id;
   if (!mpOn()) return;
   if (GRP.host) { Object.assign(GRP.players.h, myHello(), { where:myWhere() }); roomOp('h', op, r, s); }
   else { GRP.conn.send({ t:'pos', where:myWhere(), me:myHello() }); GRP.conn.send({ t:'room', op, r, s }); }
@@ -358,14 +358,39 @@ document.addEventListener('click', e => {
 });
 
 /* Altar da Raid (centro de Midgard): único lugar para abrir a raid */
-function raidPanel() {
+function raidPanel(close) {
   const r = raidNow(), guest = mpOn() && !GRP.host;
-  return `<div class="panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p>${tr(r.tip)}</p><p>${P3('Prêmio','Reward','Premio')}: ${BASES[r.drop].filter(b => b.set).map(b => tr(b.n)).join(P3(' ou ',' or ',' o '))}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
-    + (raidOpen() ? btn('raidgo', guest ? P3('Ver o grupo','View party','Ver el grupo') : P3('Abrir a raid','Open the raid','Abrir la raid'), 'class="main"') : `<p>${P3('Fechada. Volte na quinta.','Closed. Come back on Thursday.','Cerrada. Vuelve el jueves.')}</p>`) + '</div>';
+  return `<div class="raid-modal panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p>${tr(r.tip)}</p><p>${P3('Prêmio','Reward','Premio')}: ${BASES[r.drop].filter(b => b.set).map(b => tr(b.n)).join(P3(' ou ',' or ',' o '))}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
+    + (raidOpen() ? btn('raidgo', guest ? P3('Ver o grupo','View party','Ver el grupo') : P3('Abrir a raid','Open the raid','Abrir la raid'), 'class="main"') : `<p>${P3('Fechada. Volte na quinta.','Closed. Come back on Thursday.','Cerrada. Vuelve el jueves.')}</p>`) + close + '</div>';
 }
 function openRaid() {
   if (!raidOpen()) return;
   if (!mpOn()) return void hostGame(0, true);
   GRP.hidden = false;
   if (GRP.host) { GRP.raid = true; GRP.note = ''; sync(); } else draw();
+}
+
+/* Convite de luta contra monstro: aparece para quem está no grupo, em qualquer lugar do mapa */
+const ignored = new Set();
+function inviteTick() {
+  let el = document.getElementById('invite');
+  const room = mpOn() && !run && !(GRP.view && ['fight', 'intro'].includes(GRP.view.phase)) && mpRooms().find(x => !ignored.has(x.r + x.s + x.members[0].id) && !x.members.some(m => m.id === GRP.me) && x.members.length < PARTY_MAX);
+  if (!room) return void (el && el.remove());
+  const spawn = REGIONS[room.r].spawns.find(x => x.id === room.s), foes = spawn.foes.map(k => tr(MONSTERS[k].n)).join(' + ');
+  const html = `<p>⚔ <b>${esc(room.members[0].name)}</b> ${P3('chama o grupo para lutar contra','calls the party to fight','llama al grupo a pelear contra')} <b>${foes}</b> (${P3('nv','lv','nv')} ${spawn.lv})</p><div class="row"><button data-invite="join.${room.s}.${room.r}" class="main" ${energy() < WORLD.fightEnergy ? 'disabled' : ''}>${P3('Entrar na batalha','Join battle','Unirse a la batalla')}</button><button data-invite="no" data-key="${room.r + room.s + room.members[0].id}">${P3('Agora não','Not now','Ahora no')}</button></div>`;
+  if (!el) { el = document.createElement('div'); el.id = 'invite'; el.className = 'panel'; document.body.append(el); }
+  if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+}
+setInterval(inviteTick, 500);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-invite]'); if (!b || b.disabled) return;
+  if (b.dataset.invite === 'no') ignored.add(b.dataset.key); else acceptInvite(b.dataset.invite);
+  inviteTick();
+});
+// aceitar leva o herói até o monstro (quem se afasta sai da sala) e entra na batalha
+function acceptInvite(arg) {
+  const [, s, r] = arg.split('.'), spawn = REGIONS[r].spawns.find(x => x.id === s);
+  if (region().id !== r) travelRealm(r);
+  screen = 'town'; mp.x = spawn.x - 30; mp.y = spawn.y + 4; mp.path = []; mp.goal = null; mp.talk = ['mob', s]; askedRoom = s; render();
+  mpRoomAct(arg);
 }

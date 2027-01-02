@@ -208,7 +208,7 @@ function talkPanel() {
   const [type, id] = mp.talk, x = btn('closeTalk', T('close'));
   if (type === 'quest') return questPanel(id);
   if (type === 'mob') return '';
-  if (type === 'place') { const p = region().places.find(q => q.id === id); if (p.raid) return raidPanel() + x; const i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${p.text ? tr(p.text) : T(p.id)}</p>`)}${partyInvite(i)}${x}`; }
+  if (type === 'place') { const p = region().places.find(q => q.id === id); if (p.raid) return raidPanel(x); const i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${p.text ? tr(p.text) : T(p.id)}</p>`)}${partyInvite(i)}${x}`; }
   const n = region().npcs.find(p => p.id === id), q = quest();
   let body = '';
   if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
@@ -524,7 +524,7 @@ function action(act) {
   else if (a === 'forge') { const w = wares().find(x => x.slot === b); if (S.char.gold >= w.price) { S.char.gold -= w.price; const it = Object.assign({}, w.it, { uid: now().toString(36) + Math.random().toString(36).slice(2, 6) }); S.inv.push(it); log('item', itemName(it)); msg = T('bought'); save(); } }
   else if (a === 'enchant') { const w = gear().find(i => i.slot === 'weapon'); if (w && ELEMENTS[b] && S.char.gold >= enchantPrice(w) && (S.stones || {})[b] > 0 && confirmed()) { S.stones[b]--; S.char.gold -= enchantPrice(w); w.elem = b; log('enchant', itemName(w)); msg = T('enchanted', itemName(w)); save(); } }
   else if (a === 'travel') { /* Region travel requires walking to a portal. */ }
-  else if (a === 'raidgo') openRaid();
+  else if (a === 'raidgo') { mp.talk = null; openRaid(); render(); }
   else if (a === 'go') { mp.path = []; mp.goal = null; mp.talk = null; screen = b; msg = ''; backupText = ''; }
   else if (a === 'attr' && freePoints() > 0) { S.char.attrs[b]++; log('attr', TX[b]); save(); }
   else if (a === 'respec') {
