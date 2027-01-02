@@ -102,3 +102,10 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Pendente: estilos de cabelo e tons de pele, baús, fogueira e poço.
 - Batalha: herói virado para o monstro; de frente só na vitória. Arte nova do Nisse, Lindorm, Altar de Raid e cogumelo do cenário.
 - Arte gerada com Microsoft Copilot.
+
+## v1.1.0
+- Sessão única e automática: o primeiro que abre o jogo vira anfitrião; os outros veem "Já existe uma sessão de jogo. Conectar?" (Sim / Não). Sem código.
+- Quem escolhe Não joga sozinho e pode entrar depois em 👥 Grupo.
+- Se o anfitrião sair, outro jogador assume. Luta em andamento é cancelada, devolvendo energia e poções.
+- Botões Host game, Join game e o código foram removidos.
+- GAME_VER 1.1.0: todos precisam recarregar.

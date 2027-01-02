@@ -9,13 +9,13 @@ async def player(b, name, e):
     pg = await (await b.new_context(viewport={"width":390,"height":800})).new_page(); pg.on("pageerror", lambda x: e.append(str(x)))
     await pg.add_init_script("window.PARTY_SERVER={host:'127.0.0.1',port:9000,path:'/',secure:false}")
     await pg.goto(url); await pg.add_script_tag(path="/tmp/ps/node_modules/peerjs/dist/peerjs.min.js")
-    await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name", name); await pg.click('[data-act="create"]'); await pg.click('[data-mp="open"]'); return pg
+    await pg.click('[data-act="begin"] >> nth=0'); await pg.fill("#name", name); await pg.click('[data-act="create"]'); return pg
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--disable-features=WebRtcHideLocalIpsWithMdns"]); e = []
-        h = await player(b, "Ana", e); await h.click('[data-mp="quit"]'); await h.evaluate("window.__raid()"); code = await h.locator('.pwin h3 b').inner_text()
-        g = await player(b, "Bia", e); await g.fill('#pcode', code); await g.click('[data-mp="join"]')
-        c2 = await player(b, "Cris", e); await c2.fill('#pcode', code); await c2.click('[data-mp="join"]'); await h.wait_for_selector('text=3/8'); await h.click('[data-mp="start"]'); await g.wait_for_selector('.raid-intro canvas'); await g.wait_for_timeout(5000); await g.screenshot(path="/tmp/i.png"); await h.click('[data-mp="now"]'); await g.wait_for_selector('[data-mp="do:attack"]'); await g.wait_for_timeout(600); await g.screenshot(path="/tmp/f.png")
+        h = await player(b, "Ana", e); await h.wait_for_selector('.pfab >> text=1'); await h.evaluate("window.__raid()"); await h.wait_for_selector('[data-mp="start"]')
+        g = await player(b, "Bia", e); await g.click('[data-mp="yes"]'); await g.click('[data-mp="open"]')
+        c2 = await player(b, "Cris", e); await c2.click('[data-mp="yes"]'); await c2.click('[data-mp="open"]'); await h.wait_for_selector('text=3/8'); await h.click('[data-mp="start"]'); await g.wait_for_selector('.raid-intro canvas'); await g.wait_for_timeout(5000); await g.screenshot(path="/tmp/i.png"); await h.click('[data-mp="now"]'); await g.wait_for_selector('[data-mp="do:attack"]'); await g.wait_for_timeout(600); await g.screenshot(path="/tmp/f.png")
         for pg in (h, g): await pg.click('[data-mp="do:attack"]')
         await g.wait_for_timeout(400); assert "turno 1" in await g.locator('.pwin h3').inner_text()
         await c2.click('[data-mp="do:mpotion"]'); await h.wait_for_selector('text=turno 2'); await h.wait_for_timeout(500); await h.screenshot(path="/tmp/r.png")

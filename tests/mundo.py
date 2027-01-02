@@ -21,10 +21,9 @@ async def main():
             raise AssertionError(what)
         async def near(pg, s):   # chega ao lado do monstro, como depois de tocar nele
             await ev(pg, f"(()=>{{const s=region().spawns.find(m=>m.id==='{s}');mp.x=s.x-30;mp.y=s.y+4;mp.path=[];mp.goal=['mob','{s}'];arrive()}})()")
-        h = await player("Ana"); g = await player("Bia")
-        await h.click('[data-mp="open"]'); await h.click('[data-mp="host"]'); code = await h.locator('.pwin h3 b').inner_text()
-        await h.click('[data-mp="hide"]')
-        await g.click('[data-mp="open"]'); await g.fill('#pcode', code); await g.click('[data-mp="join"]')
+        h = await player("Ana")
+        await h.wait_for_selector('.pfab >> text=1')
+        g = await player("Bia"); await g.click('[data-mp="yes"]')
         await until(h, "mpPeers('midgard').length===1", "anfitrião não vê o amigo"); await until(g, "mpPeers('midgard').length===1", "amigo não vê o anfitrião")
         assert await g.locator('.pwin').count() == 0
         # movimento aparece no outro aparelho
@@ -44,7 +43,7 @@ async def main():
         await h.click('[data-act="mproom:start.a"]'); await h.wait_for_selector('[data-mp="do:attack"]'); await g.wait_for_selector('[data-mp="do:attack"]')
         e1 = [await ev(h, "energy()"), await ev(g, "energy()")]; assert [round(x) for x in e1] == [round(x)-1 for x in e0], (e0, e1)
         # terceiro jogador entra no meio e luta em outro monstro ao mesmo tempo
-        c = await player("Cris"); await c.click('[data-mp="open"]'); await c.fill('#pcode', code); await c.click('[data-mp="join"]')
+        c = await player("Cris"); await c.click('[data-mp="yes"]')
         await until(c, "mpPeers('midgard').length===2", "terceiro não vê os outros")
         await near(c, 'b'); await c.wait_for_selector('[data-act="mproom:start.b"]'); await c.click('[data-act="mproom:start.b"]')
         await until(c, "screen==='run' && !!battle", "sozinho deveria usar a luta normal")
@@ -68,7 +67,7 @@ async def main():
         await h.click('[data-mp="open"]'); await h.click('[data-mp="start"]'); await h.wait_for_selector('[data-mp="do:attack"]'); await g.wait_for_selector('[data-mp="do:attack"]')
         # quem sai não trava a luta
         await h.click('[data-mp="do:attack"]'); await g.click('[data-mp="quit"]'); await h.wait_for_selector('text=turno 2')
-        await h.click('[data-mp="quit"]'); await until(c, "!GRP || GRP.error===3 || !mpOn()", "cliente não soube que o anfitrião saiu")
+        await h.click('[data-mp="quit"]'); await until(c, "!!GRP && GRP.host===true && !!GRP.peer", "quem ficou não assumiu a sessão")
         assert not errs, errs; print("mundo compartilhado: 3 jogadores OK"); await b.close()
 srv = subprocess.Popen(["/tmp/ps/node_modules/.bin/peerjs", "--port", "9000", "--host", "127.0.0.1"], stdout=subprocess.DEVNULL); time.sleep(2)
 try: asyncio.run(main())
