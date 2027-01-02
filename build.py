@@ -15,4 +15,4 @@ print("OK: docs/index.html")
 
 import shutil
 shutil.copytree(root / "audio", root / "docs" / "audio", dirs_exist_ok=True)
-shutil.copytree(root / "raid", root / "docs" / "raid", dirs_exist_ok=True)
+shutil.copytree(root / "guide", root / "docs" / "guide", dirs_exist_ok=True)

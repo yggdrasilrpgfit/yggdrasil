@@ -82,3 +82,13 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 
 ## v1.0.1
 - Raid muito mais difícil (solo praticamente impossível). Voltou o nome Raid.
+
+## v1.0.0 (lançamento)
+- Guia "Como jogar" passo a passo, com animações gravadas do jogo (pasta guide/), na criação do personagem e no ❓.
+- "Mapa" virou "Mundo" (aba) e "tela" (instruções); "mapa" só aparece em minimapa.
+- Raid: um lugar em Midgard por chefe (RAID_SPOTS em src/map.js). O monstro aparece animado de quinta a domingo.
+- História nova dos quatro chefes. Arte própria (canvas) no lugar das imagens; pasta raid/ removida.
+- Vida e Mana voltam ao máximo ao sair de qualquer luta, inclusive entre salas de dungeon. Poções só na batalha. Santuário só dá ouro, sem custo de vida.
+- Botões: Mochila, Ajuda, Ajustes; zoom abaixo da engrenagem; tela cheia fora da tela do jogo, à direita; botão Grupo no canto esquerdo.
+- GAME_VER 1.0.0: todos precisam recarregar.
+- Pendente: prints da exportação do Hevy para o guia; registro de hábitos (aguardando definição com os amigos).
