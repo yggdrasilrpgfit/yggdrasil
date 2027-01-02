@@ -1643,8 +1643,9 @@ function questAction(kind, i, r) {
 }
 function questWin() { const f = freya(); if (f && !f.done) { f.done = 1; S.tickets = (S.tickets || 0) + 1; log('ticket'); } }
 
-/* Grupo (até 8): Host game / Join game. O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
-const GAME_VER = '1.0.0', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+/* Grupo (até 8): uma sessão única e automática. O primeiro a entrar vira anfitrião; se ele sair, outro assume.
+   O anfitrião calcula a luta; cada um escolhe o próprio golpe. */
+const GAME_VER = '1.1.0', PARTY_MAX = 8, PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
 // Cole aqui o endereço de credenciais do Open Relay (conta gratuita em metered.ca)
 const TURN_URL = '';
 let GRP = null; // estado local do grupo
@@ -1654,23 +1655,108 @@ async function peerNew(id) {
   if (!window.Peer) await new Promise((ok, no) => document.head.appendChild(Object.assign(document.createElement('script'), { src:PEER_LIB, onload:ok, onerror:no })));
   const opt = Object.assign({}, window.PARTY_SERVER);
   if (TURN_URL) try { opt.config = { iceServers:[{ urls:'stun:stun.l.google.com:19302' }, ...await (await fetch(TURN_URL)).json()] }; } catch (e) {}
-  return new Promise((ok, no) => { const peer = id ? new Peer(id, opt) : new Peer(opt); peer.on('open', () => ok(peer)); peer.on('error', no); });
+  return new Promise((ok, no) => {
+    const peer = id ? new Peer(id, opt) : new Peer(opt), fail = e => { clearTimeout(timer); peer.destroy(); no(e); };
+    const timer = setTimeout(() => fail({ type:'timeout' }), 10000);
+    peer.once('error', fail); peer.once('open', () => { clearTimeout(timer); peer.off('error', fail); ok(peer); });
+  });
 }
 const myHello = () => { const r = resNow(); return { t:'hello', ver:GAME_VER, unit:Object.assign(heroUnit(hero()), { look:S.char, cls:S.char.cls, hat:partyHat() }), level:lv().level, energy:energy(), res:{ hp:r.hp, sp:r.sp } }; };
 const partyHat = () => { const h = gear().find(i => i.slot === 'hat'); return h ? BASES.hat[h.base].look : null; };
 const myWhere = () => ({ r:region().id, x:Math.round(mp.x), y:Math.round(mp.y), busy:!!run });
-async function hostGame(dg = 0, raid = false) {
-  GRP = { host:true, wait:true }; draw();
-  try {
-    const code = Math.random().toString(36).slice(2, 8).toUpperCase(), peer = await peerNew('ygg-' + code);
-    GRP = { host:true, me:'h', code, peer, conns:{}, players:{ h:myHello() }, dg, raid, rooms:{}, fights:{}, cur:{}, others:{}, note:'' };
-    peer.on('connection', c => c.on('open', () => {
-      c.on('data', m => hostGet(c.peer, m, c));
-      c.on('close', () => dropPlayer(c.peer));
-    }));
-  } catch (e) { GRP = { error:1 }; }
+/* ---------- Sessão automática ---------- */
+// Endereço fixo da sessão: quem conseguir registrá-lo é o anfitrião; os outros se conectam a ele.
+const SESSION_ID = window.PARTY_SESSION || 'yggdrasil-rpg-sessao-unica-7f3k9q';
+const HOST_SILENCE = 8000, GUEST_SILENCE = 20000, JOIN_TIMEOUT = 6000;
+let netGen = 0, asked = false; // netGen muda a cada nova tentativa; as antigas desistem sozinhas
+const pause = ms => new Promise(ok => setTimeout(ok, ms));
+// mode: 'auto' (ao abrir o jogo: pergunta se já existe sessão), 'join' (quer entrar), 'migrate' (anfitrião saiu)
+async function connect(mode, show = false) {
+  const gen = ++netGen, tries = mode === 'migrate' ? 40 : mode === 'join' ? 4 : 1;
+  if (mode !== 'auto') { GRP = { wait:true, hidden:!show }; draw(); }
+  for (let i = 0; i < tries && gen === netGen; i++) {
+    if (i) await pause(1500 + Math.random() * 1500);
+    if (gen !== netGen) return;
+    try {
+      const peer = await peerNew(SESSION_ID);
+      if (gen !== netGen) return peer.destroy();
+      return becomeHost(peer, show);
+    } catch (e) { if (e.type !== 'unavailable-id') continue; }
+    if (gen !== netGen) return;
+    if (mode === 'auto') { GRP = { ask:true }; return draw(); }
+    try {
+      await joinSession(gen, show);
+      if (mode === 'join' && gen === netGen) { msg = P3('Você entrou na sessão. Seus amigos aparecem no mundo.','You joined the session. Your friends show up in the world.','Entraste a la sesión. Tus amigos aparecen en el mundo.'); render(); }
+      return;
+    } catch (e) {}
+  }
+  if (gen !== netGen || mode === 'auto') return;
+  GRP = { error:1, hidden:!show && mode !== 'migrate' }; draw();
+}
+function becomeHost(peer, show) {
+  GRP = { host:true, me:'h', peer, conns:{}, players:{ h:myHello() }, dg:0, raid:false, rooms:{}, fights:{}, cur:{}, others:{}, note:'', hidden:!show };
+  peer.on('connection', c => c.on('open', () => {
+    c.on('data', m => { if (GRP && GRP.peer === peer) hostGet(c.peer, m, c); });
+    c.on('close', () => { if (GRP && GRP.peer === peer) dropPlayer(c.peer); });
+  }));
+  // outro jogador tomou o endereço enquanto este aparelho estava fora do ar: volta como convidado
+  peer.on('error', e => { if (e.type === 'unavailable-id' && GRP && GRP.peer === peer) hostLost(); });
   sync();
 }
+function joinSession(gen, show) {
+  return new Promise(async (ok, no) => {
+    let peer;
+    try { peer = await peerNew(); } catch (e) { return no(e); }
+    if (gen !== netGen) { peer.destroy(); return ok(); }
+    const c = peer.connect(SESSION_ID, { reliable:true }), fail = () => { clearTimeout(timer); peer.destroy(); no(); };
+    const timer = setTimeout(fail, JOIN_TIMEOUT);
+    peer.on('error', e => { if (e.type === 'peer-unavailable') fail(); });
+    c.on('open', () => {
+      clearTimeout(timer);
+      if (gen !== netGen) { peer.destroy(); return ok(); }
+      GRP = { peer, conn:c, me:peer.id, hidden:!show, others:{}, world:{ rooms:[] }, seen:Date.now() };
+      c.send(myHello()); render(); draw(); ok();
+    });
+    c.on('data', m => {
+      if (!GRP || GRP.conn !== c) return; GRP.seen = Date.now();
+      if (m.t === 'view') gotView(m.view); if (m.t === 'world') gotWorld(m); if (m.t === 'loot') takeLoot(m); if (m.t === 'solo') soloFight(m.s);
+      if (m.t === 'bye') hostLost();
+      if (m.t === 'full') { netGen++; peer.destroy(); GRP = { error:2 }; draw(); }
+    });
+    c.on('close', () => { if (GRP && GRP.conn === c) hostLost(); });
+  });
+}
+// O anfitrião sumiu: a luta em andamento é cancelada sem custo e alguém assume a sessão.
+function hostLost() {
+  const g = GRP; if (!g) return;
+  const bag = g.bag && !g.result ? g.bag : null;
+  if (bag) { setEnergy(energy() + bag.energy); S.potions += bag.potions; save(); }
+  GRP = null; if (g.peer) g.peer.destroy();
+  roomSig = askedRoom = '';
+  msg = bag ? P3('O anfitrião saiu. A luta foi cancelada e sua energia voltou.','The host left. The battle was cancelled and your energy was returned.','El anfitrión salió. La batalla se canceló y recuperaste tu energía.')
+    : P3('O anfitrião mudou. A sessão continua.','The host changed. The session goes on.','El anfitrión cambió. La sesión continúa.');
+  render(); connect('migrate');
+}
+function leaveSession() {
+  netGen++;
+  const g = GRP; GRP = null; roomSig = askedRoom = '';
+  if (!g || !g.peer) return;
+  if (g.host) Object.values(g.conns).forEach(c => { try { c.send({ t:'bye' }); } catch (e) {} });
+  setTimeout(() => g.peer.destroy(), 100); // dá tempo de o aviso sair
+}
+// Abre a sessão para começar uma dungeon ou raid (entra nela, ou cria se estiver vazia).
+async function openSession(dg, raid) {
+  await connect('join', true);
+  if (GRP && GRP.host) { GRP.dg = dg; GRP.raid = raid; sync(); }
+}
+setInterval(() => {
+  if (!S) { if (asked) { asked = false; leaveSession(); draw(); } return; }
+  if (!asked) { asked = true; connect('auto'); }
+}, 500);
+addEventListener('online', () => { if (S && !GRP) connect('auto'); });
+let wasIn = false;
+addEventListener('pagehide', () => { wasIn = !!(GRP && GRP.peer); if (wasIn) { const g = GRP; leaveSession(); g.peer.destroy(); } });
+addEventListener('pageshow', e => { if (e.persisted && wasIn) connect('join'); });
 function dropPlayer(id) {
   if (!GRP || !GRP.host || !GRP.players) return;
   leaveRoom(id); const f = fightOf(id);
@@ -1678,22 +1764,12 @@ function dropPlayer(id) {
   if (f) { const u = f.battle && f.battle.party.find(x => x.pid === id); if (u) u.hp = 0; if (!f.members.some(m => GRP.players[m])) delete GRP.fights[f.id]; else tryRound(f); }
   sync(); broadcastWorld();
 }
-async function joinGame(code) {
-  GRP = { wait:true }; draw();
-  try {
-    const peer = await peerNew(), c = peer.connect('ygg-' + code.trim().toUpperCase(), { reliable:true });
-    const timer = setTimeout(() => { if (GRP && GRP.wait) { GRP = { error:1 }; peer.destroy(); draw(); } }, 15000);
-    peer.on('error', () => { GRP = { error:1 }; draw(); });
-    c.on('open', () => { clearTimeout(timer); GRP = { peer, conn:c, me:peer.id, hidden:true, others:{}, world:{ rooms:[] } }; c.send(myHello()); msg = P3('Você entrou no grupo. Seus amigos aparecem no mundo.','You joined the party. Your friends show up in the world.','Entraste al grupo. Tus amigos aparecen en el mundo.'); render(); draw(); });
-    c.on('data', m => { if (!GRP) return; if (m.t === 'view') gotView(m.view); if (m.t === 'world') gotWorld(m); if (m.t === 'loot') takeLoot(m); if (m.t === 'solo') soloFight(m.s); if (m.t === 'full') { GRP = { error:2 }; draw(); } });
-    c.on('close', () => { if (GRP && GRP.conn === c) { GRP = { error:3 }; draw(); } });
-  } catch (e) { GRP = { error:1 }; draw(); }
-}
 function hostGet(id, m, c) {
   if (!GRP || !GRP.players) return;
   if (m.t === 'hello') { if (m.ver !== GAME_VER) { GRP.note = P3('Alguém tentou entrar com outra versão. Recarreguem o jogo.','Someone tried to join with another version. Reload the game.','Alguien intentó entrar con otra versión. Recarguen el juego.'); c.send({ t:'full' }); return sync(); }
-    if (Object.keys(GRP.players).length >= PARTY_MAX) return c.send({ t:'full' }); GRP.conns[id] = c; GRP.players[id] = m; sync(); return broadcastWorld(); }
+    if (Object.keys(GRP.players).length >= PARTY_MAX) return c.send({ t:'full' }); GRP.conns[id] = c; GRP.players[id] = m; m.seen = Date.now(); sync(); return broadcastWorld(); }
   const p = GRP.players[id]; if (!p) return;
+  p.seen = Date.now();
   if (m.t === 'pos') { p.where = m.where; if (m.me) { const { t, ...me } = m.me; Object.assign(p, me); } return; }
   if (m.t === 'room') return roomOp(id, m.op, m.r, m.s);
   if (m.t === 'done') { if (!fightOf(id)) delete GRP.cur[id]; return sync(); }
@@ -1773,9 +1849,13 @@ function mpPeers(realm, t) {
   }
   return list;
 }
-let beatAt = 0, posSent = '', askedRoom = '';
+let beatAt = 0, posSent = '', askedRoom = '', tickAt = 0;
 function mpTick() {
+  const t = Date.now(), slept = t - tickAt > 3000; tickAt = t;
   if (!mpOn() || !S) return;
+  // se este aparelho ficou suspenso, ninguém é considerado ausente por causa disso
+  if (GRP.host) Object.entries(GRP.conns).forEach(([id, c]) => { const p = GRP.players[id]; if (slept) p.seen = t; else if (t - p.seen > GUEST_SILENCE) { c.close(); dropPlayer(id); } });
+  else if (slept) GRP.seen = t; else if (t - GRP.seen > HOST_SILENCE) return hostLost();
   const where = myWhere(), key = JSON.stringify(where), beat = Date.now() - beatAt > 1000;
   if (beat) beatAt = Date.now();
   if (GRP.host) { if (beat) Object.assign(GRP.players.h, myHello()); GRP.players.h.where = where; broadcastWorld(); }
@@ -1875,7 +1955,7 @@ function tryRound(F) {
 /* Cada jogador guarda o próprio saque; só entra na mochila no fim */
 function takeLoot(m) {
   if (m.reward) GRP.bag.items.push(...raidReward());
-  if (m.start) { setEnergy(energy() - m.energy); GRP.bag = { gold:0, items:[] }; GRP.result = null; mp.path = []; mp.talk = null; save(); }
+  if (m.start) { setEnergy(energy() - m.energy); GRP.bag = { gold:0, items:[], energy:m.energy, potions:0 }; GRP.result = null; mp.path = []; mp.talk = null; save(); }
   if (m.gold) GRP.bag.gold += m.gold;
   if (m.source) { const me = heroUnit(hero()); GRP.bag.items.push(makeItem(m.level, rollRarity(me.attrs.luk, m.source), undefined, Math.random, me.base)); }
   if (m.end) {
@@ -1884,7 +1964,7 @@ function takeLoot(m) {
       if (win) { (S.mapKills || (S.mapKills = {}))[m.map.s] = now(); if (S.quest && S.quest.step === 1 && m.map.r === 'midgard') S.quest.kills++; }
       else { if (S.pos) delete S.pos[m.map.r]; resetMap(); }
     }
-    GRP.result = { gold, items:win ? GRP.bag.items : [] }; save(); render(); draw();
+    GRP.result = { gold, items:win ? GRP.bag.items : [] }; GRP.bag = null; save(); render(); draw();
   }
 }
 const heroView = (u, F) => ({ pid:u.pid, name:u.name, look:u.look, cls:u.cls, hat:u.hat, level:GRP.players[u.pid] && GRP.players[u.pid].level, hp:u.hp, maxHp:u.maxHp, sp:u.sp, maxSp:u.maxSp, cds:u.cds || {}, loan:u.loan, skills:u.skills.map(s => ({ id:s.id, n:s.n, cost:s.cost, tg:s.tg })), ready:!!(F && F.acts[u.pid]) });
@@ -1905,14 +1985,14 @@ function choose(type, id) {
   const v = GRP.view, me = v.heroes.find(h => h.pid === GRP.me), sk = me.skills.find(s => s.id === id);
   const ally = sk && (sk.tg === 'ally'), F = GRP.host && fightOf('h');
   if (v.raid && me.loan && type in me.loan) { if (!me.loan[type]) return; const u = F && F.battle.party.find(x => x.pid === 'h'); if (u) u.loan[type]--; }
-  else if (type === 'potion') { if (!S.potions) return; S.potions--; save(); }
+  else if (type === 'potion') { if (!S.potions) return; S.potions--; if (GRP.bag) GRP.bag.potions++; save(); }
   const a = { type, id, target:ally ? v.foes.length + GRP.ally : GRP.foe };
   if (GRP.host) { if (F) { F.acts.h = a; tryRound(F); } sync(); } else GRP.conn.send({ t:'act', a, fid:v.fid, round:v.round });
 }
 const size = () => GRP.view ? (GRP.host ? Object.keys(GRP.players).length : Object.keys(GRP.others).length + 1) : 1;
 function draw() {
   if (GRP && GRP.view && GRP.view.phase === 'intro') GRP.hidden = false;
-  const open = !!GRP && !GRP.hidden, show = S && screen === 'town' && !run;
+  const open = !!GRP && !GRP.hidden && !(GRP.ask && startNotice), show = S && screen === 'town' && !run;
   if (!open) {
     const h = show ? `<button class="pfab" data-mp="open">👥 ${P3('Grupo','Party','Grupo')}${GRP ? ` · ${size()}` : ''}</button>` : '';
     if (pBox.innerHTML !== h) pBox.innerHTML = h; return;
@@ -1920,30 +2000,29 @@ function draw() {
   const v = GRP.view, b = (a, label, x = '') => `<button data-mp="${a}" ${x}>${label}</button>`, meter = (u, c) => `<progress class="${c}" max="${u.maxHp}" value="${u.hp}"></progress> ${u.hp}/${u.maxHp}`;
   const map = P3('Voltar ao Mundo','Back to World','Volver al Mundo'), leave = P3('Sair do grupo','Leave party','Salir del grupo');
   let h = '', foot = b('quit', T('close'));
-  if (GRP.wait) h = `<p>${P3('Conectando…','Connecting…','Conectando…')}</p>`;
-  else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
-  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar ⚔ marcado no minimapa.','Weekly raid: go to the ⚔ Altar marked on the minimap.','Raid semanal: ve al Altar ⚔ marcado en el minimapa.')}</p>`;
+  if (GRP.ask) { foot = ''; h = `<h3>${P3('Já existe uma sessão de jogo. Conectar?','There is already a game session. Connect?','Ya existe una sesión de juego. ¿Conectar?')}</h3><div class="row">${b('yes', P3('Sim','Yes','Sí'), 'class="main"')}${b('no', P3('Não','No','No'))}</div>`; }
+  else if (GRP.wait) h = `<p>${P3('Conectando…','Connecting…','Conectando…')}</p>`;
+  else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira a internet.','Could not connect. Check your network.','No se pudo conectar. Revisa tu conexión.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.')][GRP.error - 1]}</p>`;
   else if (!v) { h = '<p>…</p>'; foot = b('hide', map) + b('quit', leave); }
   else if (v.phase === 'intro') { foot = (GRP.host ? b('now', P3('Começar agora','Start now','Empezar ahora'), 'class="main"') : '') + b('quit', leave); h = raidIntro(v.boss); }
   else if (v.phase === 'lobby') { foot = b('hide', map) + b('quit', leave);
-    h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao Mundo. Para uma dungeon, escolha abaixo.','To explore together, go back to the World. For a dungeon, pick below.','Para explorar juntos, vuelve al Mundo. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao Mundo para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the World to explore together. The host can also start a dungeon.','Vuelve al Mundo para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
+    h = `${GRP.host ? `<h3>${P3('Você é o anfitrião','You are the host','Eres el anfitrión')}</h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao Mundo. Para uma dungeon, escolha abaixo.','To explore together, go back to the World. For a dungeon, pick below.','Para explorar juntos, vuelve al Mundo. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao Mundo para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the World to explore together. The host can also start a dungeon.','Vuelve al Mundo para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
     h = `<h3>${tr(dgOf(v).n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.warn ? `<p class="toast"><b>${esc(v.warn)}</b></p>` : ''}${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
     ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${v.raid ? ['potion', 'mpotion'].map(k => b('do:' + k, `${k === 'potion' ? T('potion') : P3('Poção de Mana','Mana Potion','Poción de Maná')} (${me.loan[k]})`, me.loan[k] ? '' : 'disabled')).join('') : b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, `data-tip="${s.id}"` + (me.sp < s.cost || me.cds[s.id] > 0 ? ' aria-disabled="true"' : ''))).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
   else { foot = b('hide', map, 'class="main"') + b('quit', leave);
     h = `<div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div><h3>${v.phase === 'win' ? P3('Vitória!','Victory!','¡Victoria!') : P3('O grupo caiu.','The party fell.','El grupo cayó.')}</h3>${GRP.result ? `<p>🪙 +${GRP.result.gold}</p>${GRP.result.items.map(it => `<p>${itemName(it)}</p>`).join('')}` : ''}`; }
   const old = v && v.ver !== GAME_VER ? `<p class="toast">${P3('O anfitrião está com outra versão. Recarreguem o jogo nos dois aparelhos.','The host has another version. Reload the game on both devices.','El anfitrión tiene otra versión. Recarguen el juego en ambos.')}</p>` : '';
-  const html = `<div class="pwin"><div class="panel">${old}${h}<p class="dim">v${GAME_VER}</p>${foot}</div></div>`;
+  const html = `<div class="pwin"><div class="panel">${old}${h}${GRP.ask ? '' : `<p class="dim">v${GAME_VER}</p>`}${foot}</div></div>`;
   if (pBox.dataset.html !== html || !pBox.querySelector('.pwin')) { pBox.dataset.html = html; pBox.innerHTML = html; }
 }
 pBox.addEventListener('click', e => {
   const el = e.target.closest('[data-mp]'); if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return; e.stopPropagation();
   const [a, x, y] = el.dataset.mp.split(':');
-  if (a === 'open') { if (GRP) GRP.hidden = false; else GRP = { menu:true }; }
-  if (a === 'host') return hostGame();
-  if (a === 'raid') return hostGame(0, true);
-  if (a === 'join') return joinGame($('#pcode').value);
-  if (a === 'quit') { if (GRP.peer) GRP.peer.destroy(); GRP = null; roomSig = askedRoom = ''; render(); }
+  if (a === 'open') { if (GRP) GRP.hidden = false; else return void connect('join', true); }
+  if (a === 'yes') return void connect('join');
+  if (a === 'no') { GRP = null; render(); }
+  if (a === 'quit') { leaveSession(); render(); }
   if (a === 'hide') {
     GRP.hidden = true;
     if (GRP.view && (GRP.view.phase === 'win' || GRP.view.phase === 'lose')) { if (GRP.host) { delete GRP.cur.h; sync(); } else GRP.conn.send({ t:'done' }); }
@@ -1957,7 +2036,7 @@ pBox.addEventListener('click', e => {
   if (a === 'do') choose(x, y);
   draw();
 });
-setInterval(() => { if (!GRP || GRP.hidden) draw(); }, 500);
+setInterval(() => { if (!GRP || GRP.hidden || GRP.ask) draw(); }, 500);
 
 /* Cena animada do grupo: heróis pequenos em duas fileiras, monstros grandes */
 let act3 = null, seenSeq = 0;
@@ -1999,7 +2078,7 @@ requestAnimationFrame(paintParty);
 const partyInvite = i => `<button class="main" data-party="${i}">👥 ${P3('Convidar grupo','Invite party','Invitar grupo')}</button>`;
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-party]'); if (!el) return; const i = +el.dataset.party;
-  if (mpOn()) { GRP.hidden = false; if (GRP.host) { GRP.dg = i; GRP.raid = false; sync(); } else draw(); } else hostGame(i);
+  if (mpOn()) { GRP.hidden = false; if (GRP.host) { GRP.dg = i; GRP.raid = false; sync(); } else draw(); } else openSession(i, false);
 });
 
 /* Altar da Raid (um lugar por chefe): único lugar para abrir a raid */
@@ -2010,7 +2089,7 @@ function raidPanel(close) {
 }
 function openRaid() {
   if (!raidOpen()) return;
-  if (!mpOn()) return void hostGame(0, true);
+  if (!mpOn()) return void openSession(0, true);
   GRP.hidden = false;
   if (GRP.host) { GRP.raid = true; GRP.note = ''; sync(); } else draw();
 }
@@ -2538,7 +2617,7 @@ const HOWTO = [
   ['🎒', L('Vista seus itens','Wear your items','Equipa tus objetos'), L('Toque em 🎒, escolha um item da grade para comparar e equipe. A aba Herói tem atributos e habilidades.','Tap 🎒, pick an item in the grid to compare it and equip it. The Hero tab has attributes and skills.','Toca 🎒, elige un objeto para compararlo y equípalo. La pestaña Héroe tiene atributos y habilidades.'), 'mochila'],
   ['🏋️', L('Transforme treino em EXP','Turn training into XP','Convierte entreno en EXP'), L('No Hevy: Perfil → Ajustes → Exportar dados. No jogo: 🎒 → aba Herói → Treinos, e escolha o arquivo CSV. Conta treino de 30 minutos ou mais, um por dia. Os hábitos do dia ficam logo abaixo.','In Hevy: Profile → Settings → Export Data. In the game: 🎒 → Hero tab → Workouts, then pick the CSV file. Workouts of 30+ minutes count, one per day. Daily habits are right below.','En Hevy: Perfil → Ajustes → Exportar datos. En el juego: 🎒 → pestaña Héroe → Entrenos y elige el CSV. Cuentan entrenos de 30 minutos o más, uno por día. Los hábitos están justo debajo.'), 'treino'],
   ['⬆️', L('Evolua','Level up','Sube de nivel'), L('Você começa como Aprendiz. A cada nível ganha pontos de atributo. No nível 10 escolhe a classe e no 20 a especialização, tudo na aba Herói.','You start as a Novice and gain attribute points each level. Pick a class at level 10 and a specialization at 20, all in the Hero tab.','Empiezas como Aprendiz y ganas puntos en cada nivel. Eliges clase en el nivel 10 y especialización en el 20, en la pestaña Héroe.'), ''],
-  ['👥', L('Junte os amigos','Bring your friends','Reúne a tus amigos'), L('Toque em 👥 Grupo. Um toca em Host game e passa o código; os outros digitam e tocam em Join game. Todos precisam da mesma versão.','Tap 👥 Party. One taps Host game and shares the code; the others type it and tap Join game. Everyone needs the same version.','Toca 👥 Grupo. Uno toca Host game y comparte el código; los demás lo escriben y tocan Join game. Todos necesitan la misma versión.'), 'grupo'],
+  ['👥', L('Junte os amigos','Bring your friends','Reúne a tus amigos'), L('Ao abrir o jogo, se já houver uma sessão, toque em Sim para entrar. Também dá para entrar depois em 👥 Grupo. Todos precisam da mesma versão.','When you open the game, if a session already exists, tap Yes to join. You can also join later in 👥 Party. Everyone needs the same version.','Al abrir el juego, si ya hay una sesión, toca Sí para entrar. También puedes entrar después en 👥 Grupo. Todos necesitan la misma versión.'), 'grupo'],
   ['🐍', L('Raid semanal','Weekly raid','Raid semanal'), L('De quinta a domingo o chefe da semana aparece em Midgard. Procure o ⚔ no minimapa, toque no altar ou no monstro e abra a raid.','Thursday to Sunday the boss of the week appears in Midgard. Find the ⚔ on the minimap, tap the altar or the monster and open the raid.','De jueves a domingo el jefe de la semana aparece en Midgard. Busca el ⚔ en el minimapa, toca el altar o el monstruo y abre la raid.'), 'raid'],
 ];
 let guideStep = 0;
