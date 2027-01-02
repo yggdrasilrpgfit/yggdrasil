@@ -1,7 +1,9 @@
 # Requer: npm i peer@1 peerjs@1.5.5 em /tmp/ps
 import asyncio, pathlib, subprocess, time
 from playwright.async_api import async_playwright
-url = (pathlib.Path(__file__).parent.parent/"docs/index.html").as_uri()
+tmp = pathlib.Path("/tmp/raid.html")
+tmp.write_text((pathlib.Path(__file__).parent.parent/"docs/index.html").read_text().replace("\n})();\n</script>", "\nwindow.__raid=openRaid;\n})();\n</script>"))
+url = tmp.as_uri()
 # raid: só de quinta a domingo
 async def player(b, name, e):
     pg = await (await b.new_context(viewport={"width":390,"height":800})).new_page(); pg.on("pageerror", lambda x: e.append(str(x)))
@@ -11,7 +13,7 @@ async def player(b, name, e):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--disable-features=WebRtcHideLocalIpsWithMdns"]); e = []
-        h = await player(b, "Ana", e); await h.click('[data-mp="raid"]'); code = await h.locator('.pwin h3 b').inner_text()
+        h = await player(b, "Ana", e); await h.click('[data-mp="quit"]'); await h.evaluate("window.__raid()"); code = await h.locator('.pwin h3 b').inner_text()
         g = await player(b, "Bia", e); await g.fill('#pcode', code); await g.click('[data-mp="join"]')
         c2 = await player(b, "Cris", e); await c2.fill('#pcode', code); await c2.click('[data-mp="join"]'); await h.wait_for_selector('text=3/8'); await h.click('[data-mp="start"]'); await g.wait_for_selector('[data-mp="do:attack"]')
         for pg in (h, g): await pg.click('[data-mp="do:attack"]')

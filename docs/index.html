@@ -728,8 +728,8 @@ const TX = {
   l2:['Importe o arquivo CSV: só o seu esforço dá EXP.','Import the CSV file: only your effort gives XP.','Importa el CSV: solo tu esfuerzo da EXP.'],
   l3:['Explore os reinos, enfrente chefes e junte equipamentos raros.','Explore the realms, fight bosses and collect rare gear.','Explora los reinos, enfrenta jefes y consigue equipo raro.'],
   clsTitle:['Cinco caminhos (nível 10)','Five paths (level 10)','Cinco caminos (nivel 10)'],
-  raidTitle:['Grupo e raids (em breve)','Parties and raids (coming soon)','Grupo y raids (pronto)'],
-  raidText:['Junte 2 ou 3 amigos para um desafio diferente a cada semana.','Team up with 2 or 3 friends for a new challenge every week.','Reúne 2 o 3 amigos para un reto distinto cada semana.'],
+  raidTitle:['Raid semanal','Weekly raid','Raid semanal'],
+  raidText:['De quinta a domingo, um chefe no Altar no centro de Midgard. Junte 3 amigos ou mais.','Thursday to Sunday, a boss at the Altar in the center of Midgard. Bring 3 or more friends.','De jueves a domingo, un jefe en el Altar del centro de Midgard. Reúne 3 amigos o más.'],
   csvTitle:['Como exportar do Hevy','How to export from Hevy','Cómo exportar de Hevy'],
   csvSteps:['No Hevy: Perfil → Ajustes → Exportar dados. No jogo, escolha o arquivo na tela de treinos.','In Hevy: Profile → Settings → Export data. In the game, pick the file on the workouts screen.','En Hevy: Perfil → Ajustes → Exportar datos. En el juego, elige el archivo en entrenamientos.'],
   rune:['Runa do Renascimento','Rune of Rebirth','Runa del Renacimiento'], legend:['Lendário','Legendary','Legendario'],
@@ -1073,6 +1073,12 @@ function monsterSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; re
 
 /* ---------- Objetos de cenário (base centrada embaixo) ---------- */
 const PROPS = {
+  raidstone: [160, 104, s => {
+    s.part('#4b4f66', E(80, 88, 74, 14)); s.part('#6a6f8a', E(80, 84, 58, 10), { line:false });
+    for (const [x, y, h] of [[14, 88, 52], [38, 74, 58], [122, 74, 58], [146, 88, 52]]) { s.part('#7d8296', P([x - 11, y], [x - 9, y - h + 8], [x, y - h], [x + 9, y - h + 10], [x + 11, y])); s.dot('#7dffea', x - 1, y - h + 14, 3, 14); s.dot('#7dffea', x - 4, y - h + 19, 9, 3); }
+    s.part('#3a2a52', P([62, 82], [68, 58], [92, 58], [98, 82])); s.part('#8a1f3a', E(80, 56, 17, 6));
+    s.part('#ff7a1e', P([68, 55], [72, 30], [77, 42], [81, 14], [87, 40], [91, 28], [93, 55])); s.part('#ffd45c', P([74, 55], [80, 34], [86, 55]), { line:false });
+  }],
   pine: [52, 84, s => { s.part(WOOD, Rr(22, 66, 8, 17)); for (const [y, w] of [[68, 25], [52, 22], [37, 18], [23, 13]]) s.part('#1f5f46', P([26 - w, y], [26, y - 24], [26 + w, y], [26 + w / 3, y - 4], [26, y + 3], [26 - w / 3, y - 4])); }],
   oak: [70, 80, s => { s.part('#6e4526', P([27, 78], [31, 44], [39, 44], [44, 78])); s.part('#2f7a3a', [E(35, 30, 28, 23), E(17, 42, 15, 12), E(53, 42, 15, 12), E(35, 14, 18, 12)]); s.part('#4a9a3f', [E(26, 20, 11, 8), E(47, 28, 9, 7), E(19, 38, 7, 5)], { line:false }); }],
   rock: [36, 26, s => { s.part('#7d8296', P([2, 24], [6, 9], [15, 3], [27, 6], [34, 24])); s.dot('#565b70', 16, 10, 1, 9).dot('#4a7a3a', 5, 22, 9, 3); }],
@@ -1203,6 +1209,7 @@ const MID_PLACES = [
   portalTo('helheim', 3780, 560, 'next'),
   door('roots', 'rootgate', 2430, 1930, L('Raízes grossas formam um arco. A seiva ainda se mexe lá dentro.','Thick roots form an arch. The sap still stirs inside.','Gruesas raíces forman un arco. La savia aún se mueve dentro.')),
   door('gnaw', 'cave', 2860, 560, null, 'cave'),
+  place('raid', 'raidstone', 2160, 1440, 160, 104, { raid:true }),
 ];
 const ALF_NPCS = [ npc('elf', at(120, 0).x, at(0, 420).y, 'elfguide', { skin:0, sex:1, hair:1, hairColor:4 }, L('Lyra, a elfa','Lyra the elf','Lyra, la elfa')) ];
 const ALF_SPAWNS = [
@@ -1291,7 +1298,8 @@ function zoneIndex(x, y) {
   return Math.max(0, Math.min(3, wx / ZONE_W | 0)) + (wy < ZONE_H ? 0 : 4);
 }
 const zoneCenter = i => [(i % 4) * ZONE_W + ZONE_W / 2, (i < 4 ? 0 : 1) * ZONE_H + ZONE_H / 2];
-const waterOf = realm => ZONES[realm].flatMap((z, i) => z.water.map(([dx, dy, rx, ry]) => ({ x:zoneCenter(i)[0] + dx, y:zoneCenter(i)[1] + dy, rx, ry })));
+const waterOf = realm => ZONES[realm].flatMap((z, i) => z.water.map(([dx, dy, rx, ry]) => ({ x:zoneCenter(i)[0] + dx, y:zoneCenter(i)[1] + dy, rx, ry })))
+  .filter(w => realm !== 'midgard' || ((2160 - w.x) / (w.rx + 130)) ** 2 + ((1440 - w.y) / (w.ry + 130)) ** 2 >= 1);
 const inWater = (water, x, y, pad = 0) => water.some(w => ((x - w.x) / (w.rx + pad)) ** 2 + ((y - w.y) / (w.ry + pad)) ** 2 < 1);
 
 /* ---------- Estradas: uma malha que liga o centro das 8 regiões, mais os ramais ---------- */
@@ -1302,7 +1310,7 @@ const TRUNK = [
   [[2700,2160],[2760,1700],[2620,1250],[2700,720]], [[3780,2160],[3700,1650],[3820,1200],[3780,720]],
 ];
 const ROADS = {
-  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]], [[3780,720],[3780,574]]]),
+  midgard:TRUNK.concat([[[1340,2020],[1600,2040]], [[2400,2200],[2430,1944]], [[2700,720],[2860,574]], [[3780,720],[3780,574]], [[1600,1400],[1880,1480],[2160,1472]]]),
   alfheim:TRUNK.concat([[[2700,720],[2560,574]], [[1300,2220],[1300,2180]], [[3780,720],[3780,574]]]),
   helheim:TRUNK.concat([[[1620,720],[1640,614]], [[1340,2200],[1400,2164]], [[3780,720],[3780,574]]]),
   jotunheim:TRUNK.concat([[[3780,720],[3780,574]], [[1340,2200],[1400,2164]]]),
@@ -1332,6 +1340,7 @@ function buildDecor(realm, seed, npcs, spawns, places, water) {
   const keep = npcs.concat(spawns);
   const clear = (x, y) => inVillage(x, y) && (realm === 'midgard' || realm === 'alfheim') || keep.some(p => Math.hypot(p.x - x, p.y - y) < 96)
     || places.some(p => x > p.hit[0] - 56 && x < p.hit[2] + 56 && y > p.hit[1] - 20 && y < p.hit[3] + 100)
+    || places.some(p => p.raid && Math.hypot(p.x - x, p.base - y) < 210)
     || roadDist(realm, x, y) < 52 || inWater(water, x, y, 22);
   const pick = z => { const k = r(); return z.kinds.find(q => k <= q[0]); };
   for (let gy = 100; gy < WORLD.h - 30; gy += 76) for (let gx = 30; gx < WORLD.w - 20; gx += 76) {
@@ -1455,7 +1464,7 @@ function scatter(id, seed, start, npcs, spawns, places, water) {
     if (x < 90 || x > WORLD.w - 90 || y < 160 || y > WORLD.h - 60 || inWater(water, x, y, 60)
       || (inVillage(x, y) && (id === 'midgard' || id === 'alfheim')) || Math.hypot(x - start.x, y - start.y) < 240
       || npcs.concat(out).some(p => Math.hypot(p.x - x, p.y - y) < 170)
-      || places.some(p => x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
+      || places.some(p => (p.raid && Math.hypot(p.x - x, p.y - y) < 260) || x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
     const near = spawns.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b);
     const foes = [pick()]; if (near.lv > 1 && r() < .4) foes.push(pick());
     out.push(mob(id[0] + z + '_' + n++, x, y, near.lv, ...foes));
@@ -1695,7 +1704,7 @@ const mapSpawn = m => REGIONS[m.r].spawns.find(s => s.id === m.s);
 function startDungeon() {
   const d = dgOf(GRP), ids = Object.keys(GRP.players).filter(i => !fightOf(i) && !(GRP.players[i].where || {}).busy);
   GRP.note = '';
-  if (GRP.raid && (!raidOpen() || ids.length < RAID_MIN)) { GRP.note = P3('A raid precisa de 3 jogadores e abre de quinta a domingo.','The raid needs 3 players and opens Thursday to Sunday.','La raid necesita 3 jugadores y abre de jueves a domingo.'); return sync(); }
+  if (GRP.raid && (!raidOpen() || ids.length < RAID_MIN)) { GRP.note = P3('A raid só abre de quinta a domingo.','The raid only opens Thursday to Sunday.','La raid solo abre de jueves a domingo.'); return sync(); }
   if (!ids.includes('h') || ids.some(i => GRP.players[i].energy < d.energy)) { GRP.note = P3('Alguém está sem energia.','Someone lacks energy.','Alguien no tiene energía.'); return sync(); }
   startFight(ids, { dg:GRP.dg, raid:GRP.raid });
 }
@@ -1807,10 +1816,10 @@ function draw() {
   let h = '', foot = b('quit', T('close'));
   if (GRP.wait) h = `<p>${P3('Conectando…','Connecting…','Conectando…')}</p>`;
   else if (GRP.error) h = `<p>${[P3('Não deu para conectar. Confira o código e a internet.','Could not connect. Check the code and network.','No se pudo conectar. Revisa el código y la red.'), P3('Sala cheia ou com outra versão do jogo.','Room full or on another game version.','Sala llena o con otra versión.'), P3('O anfitrião saiu.','The host left.','El anfitrión salió.')][GRP.error - 1]}</p>`;
-  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><h3>${P3('Raid semanal','Weekly raid','Raid semanal')}: ${tr(raidNow().n)}</h3>${raidOpen() ? b('raid', P3('Hospedar raid','Host raid','Crear raid')) : `<p class="dim">${P3('Fechada. Abre de quinta a domingo.','Closed. Opens Thursday to Sunday.','Cerrada. Abre de jueves a domingo.')}</p>`}`;
+  else if (GRP.menu) h = `${b('host', 'Host game', 'class="main"')}<p><input id="pcode" maxlength="6" placeholder="${P3('Código','Code','Código')}"> ${b('join', 'Join game')}</p><hr><p class="dim">${P3('Raid semanal: vá até o Altar no centro de Midgard.','Weekly raid: go to the Altar at the center of Midgard.','Raid semanal: ve al Altar en el centro de Midgard.')}</p>`;
   else if (!v) { h = '<p>…</p>'; foot = b('hide', map) + b('quit', leave); }
   else if (v.phase === 'lobby') { foot = b('hide', map) + b('quit', leave);
-    h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('3 a 8 jogadores · sem energia','3 to 8 players · no energy','3 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao mapa. Para uma dungeon, escolha abaixo.','To explore together, go back to the map. For a dungeon, pick below.','Para explorar juntos, vuelve al mapa. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao mapa para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the map to explore together. The host can also start a dungeon.','Vuelve al mapa para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
+    h = `${GRP.host ? `<h3>${P3('Código','Code','Código')}: <b>${GRP.code}</b></h3>` : ''}<p>${v.heroes.length}/${PARTY_MAX}</p>${v.heroes.map(u => `<p>${esc(u.name)} · Nv ${u.level}</p>`).join('')}${v.raid ? `<h3>${tr(raidNow().n)}</h3><p>${tr(raidNow().tip)}</p><p class="dim">${P3('1 a 8 jogadores · sem energia','1 to 8 players · no energy','1 a 8 jugadores · sin energía')}</p>` + (GRP.host ? b('start', P3('Começar','Start','Empezar'), 'class="main"') : '') : GRP.host ? `<p class="dim">${P3('Para andar juntos, volte ao mapa. Para uma dungeon, escolha abaixo.','To explore together, go back to the map. For a dungeon, pick below.','Para explorar juntos, vuelve al mapa. Para una mazmorra, elige abajo.')}</p>` + DUNGEONS.map((d, i) => b('dg:' + i, `${v.dg === i ? '✔ ' : ''}${tr(d.n)} (⚡${d.energy})`)).join('') + b('start', P3('Começar dungeon','Start dungeon','Empezar mazmorra'), 'class="main"') : `<p class="dim">${P3('Volte ao mapa para andar junto. O anfitrião também pode puxar uma dungeon.','Go back to the map to explore together. The host can also start a dungeon.','Vuelve al mapa para explorar juntos. El anfitrión también puede iniciar una mazmorra.')}</p>`}<p>${esc(v.note || '')}</p>`; }
   else if (v.phase === 'fight') { const me = v.heroes.find(u => u.pid === GRP.me); GRP.foe = v.foes[GRP.foe] && v.foes[GRP.foe].hp > 0 ? GRP.foe : Math.max(0, v.foes.findIndex(f => f.hp > 0)); GRP.ally = GRP.ally || 0; foot = b('quit', leave);
     h = `<h3>${tr(dgOf(v).n)} · ${P3('turno','turn','turno')} ${v.round}</h3><div class="stage"><canvas id="pcv" width="384" height="216"></canvas></div>${v.warn ? `<p class="toast"><b>${esc(v.warn)}</b></p>` : ''}${v.foes.map((f, i) => `<div>${b('foe:' + i, (GRP.foe === i ? '🎯 ' : '') + tr(f.name), f.hp ? '' : 'disabled')} ${meter(f, 'hp')}</div>`).join('')}<hr>${v.heroes.map((u, i) => `<div>${b('ally:' + i, (GRP.ally === i ? '✚ ' : '') + esc(u.name))} ${meter(u, 'hp')} ${u.hp <= 0 ? '💀' : u.ready ? '✔' : '⏳'}</div>`).join('')}
     ${me && me.hp > 0 ? (me.ready ? `<p>${P3('Aguardando os outros…','Waiting for others…','Esperando a los demás…')}</p>` : `<p>${T('sp')} ${me.sp}/${me.maxSp}</p>${b('do:attack', P3('Atacar','Attack','Atacar'))}${b('do:defend', P3('Defender','Defend','Defender'))}${v.raid ? ['potion', 'mpotion'].map(k => b('do:' + k, `${k === 'potion' ? T('potion') : P3('Poção de Mana','Mana Potion','Poción de Maná')} (${me.loan[k]})`, me.loan[k] ? '' : 'disabled')).join('') : b('do:potion', `${T('potion')} (${S.potions})`, S.potions ? '' : 'disabled')}${me.skills.map(s => b('do:skill:' + s.id, `${tr(s.n)} (${s.cost})`, me.sp < s.cost || me.cds[s.id] > 0 ? 'disabled' : '')).join('')}`) : ''}<p class="dim">${v.log.map(esc).join(' · ')}</p>`; }
@@ -1875,11 +1884,28 @@ requestAnimationFrame(paintParty);
 const partyInvite = i => `<button class="main" data-party="${i}">👥 ${P3('Convidar grupo','Invite party','Invitar grupo')}</button>`;
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-party]'); if (!el) return; const i = +el.dataset.party;
-  if (mpOn()) { GRP.hidden = false; if (GRP.host) { GRP.dg = i; sync(); } else draw(); } else hostGame(i);
+  if (mpOn()) { GRP.hidden = false; if (GRP.host) { GRP.dg = i; GRP.raid = false; sync(); } else draw(); } else hostGame(i);
 });
 
-/* Raid semanal (quinta a domingo): sem energia, 3 a 8 jogadores, um chefe por semana */
-const RAID_MIN = 3, RAID_LOAN = { potion:3, mpotion:2 };
+/* Altar da Raid (centro de Midgard): único lugar para abrir a raid */
+function raidPanel() {
+  const r = raidNow(), guest = mpOn() && !GRP.host;
+  return `<div class="panel"><h2>${P3('Altar da Raid','Raid Altar','Altar de Raid')}</h2><h3>${tr(r.n)}</h3><p>${tr(r.tip)}</p><p class="dim">${P3('Quinta a domingo, qualquer horário · sem energia · sozinho ou em dupla é bem difícil; leve 3 ou mais.','Thursday to Sunday, any time · no energy · very hard solo or as a pair; bring 3 or more.','Jueves a domingo, a cualquier hora · sin energía · muy difícil solo o en pareja; lleva 3 o más.')}</p>`
+    + (raidOpen() ? btn('raidgo', guest ? P3('Ver o grupo','View party','Ver el grupo') : P3('Abrir a raid','Open the raid','Abrir la raid'), 'class="main"') : `<p>${P3('Fechada. Volte na quinta.','Closed. Come back on Thursday.','Cerrada. Vuelve el jueves.')}</p>`) + '</div>';
+}
+function openRaid() {
+  if (!raidOpen()) return;
+  if (!mpOn()) return void hostGame(0, true);
+  GRP.hidden = false;
+  if (GRP.host) { GRP.raid = true; GRP.note = ''; sync(); } else draw();
+}
+
+/* Raid semanal (quinta a domingo): sem energia, 1 a 8 jogadores (solo e dupla são bem difíceis), um chefe por semana */
+// Força do chefe por tamanho do grupo: [vida, ataque]. De 5 a 8 usa o padrão [0.97, 0.93] (em raidFoe).
+const RAID_SCALE = { 1:[0.65, 0.6], 2:[0.85, 0.85], 3:[0.88, 0.86], 4:[0.92, 0.91] };
+// Aprendizes (sem classe) sofrem: com o grupo todo Aprendiz, o chefe ganha este bônus de vida e ataque.
+const RAID_NOVICE = 0.15;
+const RAID_MIN = 1, RAID_LOAN = { potion:3, mpotion:2 };
 const RAIDS = [
   { key:'r_jormun', mul:1, n:L('Jörmungandr','Jörmungandr','Jörmungandr'), base:'worm', color:['#3f8f5a','#12321f'], weak:'ice', tip:L('Envenena o grupo a cada fase.','Poisons the party each phase.','Envenena al grupo en cada fase.') },
   { key:'r_fenrir', mul:1.35, n:L('Fenrir','Fenrir','Fenrir'), base:'wolf', color:['#55556a','#14141f'], weak:'holy', tip:L('Caça o jogador mais ferido.','Hunts the most wounded player.','Caza al jugador más herido.') },
@@ -1892,10 +1918,11 @@ const raidWeek = () => Math.round(weekStart(now()) / 6048e5);
 const raidNow = () => RAIDS[raidWeek() % RAIDS.length];
 const dgOf = v => v.map ? { id:'map', n:TX.wild, bg:REGIONS[v.map.r].bg, energy:WORLD.fightEnergy, level:mapSpawn(v.map).lv, rooms:[mapSpawn(v.map).foes] } : v.raid ? { n:raidNow().n, bg:DUNGEONS[DUNGEONS.length - 1].bg, energy:0, level:1, rooms:[[raidNow().key]] } : DUNGEONS[v.dg];
 function raidFoe(units) {
-  const n = units.length, avg = k => units.reduce((a, u) => a + u[k], 0) / n;
+  const n = units.length, [hpK, atkK] = RAID_SCALE[n] || [0.97, 0.93], avg = k => units.reduce((a, u) => a + u[k], 0) / n;
+  const nov = 1 + RAID_NOVICE * units.filter(u => u.base === 'novice').length / n;
   const f = monsterUnit(raidNow().key, Math.round(avg('level') || 10));
-  f.maxHp = f.hp = Math.round(units.reduce((a, u) => a + Math.max(u.atk, u.matk), 0) * 60 / (60 + (f.def || 0) * 1.5) * 12);
-  f.atk = f.matk = Math.round((0.028 + 0.0015 * n) * avg('maxHp') * (60 + avg('def') * 1.5) / 60 * raidNow().mul);
+  f.maxHp = f.hp = Math.round(units.reduce((a, u) => a + Math.max(u.atk, u.matk), 0) * 60 / (60 + (f.def || 0) * 1.5) * 12 * hpK * nov);
+  f.atk = f.matk = Math.round((0.028 + 0.0015 * n) * avg('maxHp') * (60 + avg('def') * 1.5) / 60 * raidNow().mul * atkK * nov);
   return f;
 }
 /* Mecânicas aplicadas ao fim de cada turno; devolve o aviso do próximo */
@@ -2288,13 +2315,13 @@ function drawMap(cv, t) {
   const hat = gear().find(i => i.slot === 'hat'), step = mp.path.length ? Math.abs(Math.sin(t / 90)) * 3 : 0;
   list.push({ y:mp.y, draw: () => { shadow(g, mp.x, mp.y, 16); drawHero(g, mp.x, mp.y - step, S.char, S.char.cls, hat ? BASES.hat[hat.base].look : null); } });
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
-  for (const p of R.places) if ((p.to || p.dungeon) && seen(p)) label(placeName(p), p.x, Math.min(p.base, Math.max(p.hit[1] - 2, c.y + 32)), p.to ? '#c8b4ff' : '#ffd45c');
+  for (const p of R.places) if ((p.to || p.dungeon || p.raid) && seen(p)) label(placeName(p), p.x, Math.min(p.base, Math.max(p.hit[1] - 2, c.y + 32)), p.to ? '#c8b4ff' : '#ffd45c');
   playerBars(g, Math.round(mp.x), Math.round(mp.y));
   tags.forEach(a => paint(...a));
   g.restore();
   paint(tr(R.zone(mp.x, mp.y).n), WORLD.vw / 2, 16, '#fff3c4');
 }
-const placeName = p => p.to ? tr(REGIONS[p.to].n) : tr(DUNGEONS.find(d => d.id === p.dungeon).n);
+const placeName = p => p.raid ? tr(L('⚔ Altar da Raid','⚔ Raid Altar','⚔ Altar de Raid')) : p.to ? tr(REGIONS[p.to].n) : tr(DUNGEONS.find(d => d.id === p.dungeon).n);
 function wares() {
   const l = lv().level, base = myBase();
   return ['weapon', 'armor', 'hat'].map((slot, i) => { let s = l * 31 + i * 7 + 1; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -2310,7 +2337,7 @@ function talkPanel() {
   const [type, id] = mp.talk, x = btn('closeTalk', T('close'));
   if (type === 'quest') return questPanel(id);
   if (type === 'mob') return '';
-  if (type === 'place') { const p = region().places.find(q => q.id === id), i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${p.text ? tr(p.text) : T(p.id)}</p>`)}${partyInvite(i)}${x}`; }
+  if (type === 'place') { const p = region().places.find(q => q.id === id); if (p.raid) return raidPanel() + x; const i = DUNGEONS.findIndex(d => d.id === p.dungeon); return `${dungeonCard(DUNGEONS[i], i, `<p class="dim">${p.text ? tr(p.text) : T(p.id)}</p>`)}${partyInvite(i)}${x}`; }
   const n = region().npcs.find(p => p.id === id), q = quest();
   let body = '';
   if (id === 'smith') body = `${wares().map(w => btn('forge:' + w.slot, T('forge', `${itemName(w.it)} · ${Object.entries(w.it.st).map(([k, v]) => T(k) + ' +' + v).join(' ')}`, w.price), S.char.gold < w.price ? 'disabled' : '')).join('')}${enchantPanel()}`;
@@ -2624,6 +2651,7 @@ function action(act) {
   else if (a === 'forge') { const w = wares().find(x => x.slot === b); if (S.char.gold >= w.price) { S.char.gold -= w.price; const it = Object.assign({}, w.it, { uid: now().toString(36) + Math.random().toString(36).slice(2, 6) }); S.inv.push(it); log('item', itemName(it)); msg = T('bought'); save(); } }
   else if (a === 'enchant') { const w = gear().find(i => i.slot === 'weapon'); if (w && ELEMENTS[b] && S.char.gold >= enchantPrice(w) && (S.stones || {})[b] > 0 && confirmed()) { S.stones[b]--; S.char.gold -= enchantPrice(w); w.elem = b; log('enchant', itemName(w)); msg = T('enchanted', itemName(w)); save(); } }
   else if (a === 'travel') { /* Region travel requires walking to a portal. */ }
+  else if (a === 'raidgo') openRaid();
   else if (a === 'go') { mp.path = []; mp.goal = null; mp.talk = null; screen = b; msg = ''; backupText = ''; }
   else if (a === 'attr' && freePoints() > 0) { S.char.attrs[b]++; log('attr', TX[b]); save(); }
   else if (a === 'respec') {

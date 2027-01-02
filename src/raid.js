@@ -1,5 +1,9 @@
-/* Raid semanal (quinta a domingo): sem energia, 3 a 8 jogadores, um chefe por semana */
-const RAID_MIN = 3, RAID_LOAN = { potion:3, mpotion:2 };
+/* Raid semanal (quinta a domingo): sem energia, 1 a 8 jogadores (solo e dupla são bem difíceis), um chefe por semana */
+// Força do chefe por tamanho do grupo: [vida, ataque]. De 5 a 8 usa o padrão [0.97, 0.93] (em raidFoe).
+const RAID_SCALE = { 1:[0.65, 0.6], 2:[0.85, 0.85], 3:[0.88, 0.86], 4:[0.92, 0.91] };
+// Aprendizes (sem classe) sofrem: com o grupo todo Aprendiz, o chefe ganha este bônus de vida e ataque.
+const RAID_NOVICE = 0.15;
+const RAID_MIN = 1, RAID_LOAN = { potion:3, mpotion:2 };
 const RAIDS = [
   { key:'r_jormun', mul:1, n:L('Jörmungandr','Jörmungandr','Jörmungandr'), base:'worm', color:['#3f8f5a','#12321f'], weak:'ice', tip:L('Envenena o grupo a cada fase.','Poisons the party each phase.','Envenena al grupo en cada fase.') },
   { key:'r_fenrir', mul:1.35, n:L('Fenrir','Fenrir','Fenrir'), base:'wolf', color:['#55556a','#14141f'], weak:'holy', tip:L('Caça o jogador mais ferido.','Hunts the most wounded player.','Caza al jugador más herido.') },
@@ -12,10 +16,11 @@ const raidWeek = () => Math.round(weekStart(now()) / 6048e5);
 const raidNow = () => RAIDS[raidWeek() % RAIDS.length];
 const dgOf = v => v.map ? { id:'map', n:TX.wild, bg:REGIONS[v.map.r].bg, energy:WORLD.fightEnergy, level:mapSpawn(v.map).lv, rooms:[mapSpawn(v.map).foes] } : v.raid ? { n:raidNow().n, bg:DUNGEONS[DUNGEONS.length - 1].bg, energy:0, level:1, rooms:[[raidNow().key]] } : DUNGEONS[v.dg];
 function raidFoe(units) {
-  const n = units.length, avg = k => units.reduce((a, u) => a + u[k], 0) / n;
+  const n = units.length, [hpK, atkK] = RAID_SCALE[n] || [0.97, 0.93], avg = k => units.reduce((a, u) => a + u[k], 0) / n;
+  const nov = 1 + RAID_NOVICE * units.filter(u => u.base === 'novice').length / n;
   const f = monsterUnit(raidNow().key, Math.round(avg('level') || 10));
-  f.maxHp = f.hp = Math.round(units.reduce((a, u) => a + Math.max(u.atk, u.matk), 0) * 60 / (60 + (f.def || 0) * 1.5) * 12);
-  f.atk = f.matk = Math.round((0.028 + 0.0015 * n) * avg('maxHp') * (60 + avg('def') * 1.5) / 60 * raidNow().mul);
+  f.maxHp = f.hp = Math.round(units.reduce((a, u) => a + Math.max(u.atk, u.matk), 0) * 60 / (60 + (f.def || 0) * 1.5) * 12 * hpK * nov);
+  f.atk = f.matk = Math.round((0.028 + 0.0015 * n) * avg('maxHp') * (60 + avg('def') * 1.5) / 60 * raidNow().mul * atkK * nov);
   return f;
 }
 /* Mecânicas aplicadas ao fim de cada turno; devolve o aviso do próximo */

@@ -59,3 +59,9 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - 40 grupos de monstros extras por reino e 10 monstros novos.
 - Energia: máximo 100, luta 1, dungeons 5 a 7, +10 por hora; 50 EXP no dia enche tudo (1x por dia).
 - Hábitos sem teto diário ou semanal (cada um continua valendo 1x por dia).
+
+## v0.9.6
+- Altar da Raid no centro de Midgard (quinta a domingo). Solo e dupla liberados, com chefe ajustado por tamanho do grupo (RAID_SCALE em raid.js).
+
+## v0.9.7
+- Raid bem mais difícil para Aprendizes (RAID_NOVICE em raid.js: +15% de vida e ataque do chefe com o grupo todo Aprendiz).
