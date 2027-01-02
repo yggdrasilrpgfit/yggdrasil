@@ -28,15 +28,15 @@ function tinted(name, look, cls) {
 }
 const baseHero = drawHero;
 drawHero = function (g, x, y, look, cls, hat, k = 1) {
-  const fem = look.sex === 1, now_ = performance.now(), battle = g.canvas.width === 384;
+  const fem = look.sex === 1, now_ = performance.now(), battle = (g.canvas.id === 'cv' || g.canvas.id === 'pcv') && !g.heroFront;
   let s = TRACK.get(look); if (!s) TRACK.set(look, s = { x, y, dir:'f', moved:0 });
-  if (!battle && g.canvas.width > 100) { const dx = x - s.x, dy = y - s.y; if (Math.abs(dx) > .4 || Math.abs(dy) > 4) { s.moved = now_; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'f' : 'b'); } s.x = x; s.y = y; }
-  const walking = !battle && now_ - s.moved < 150, dir = battle ? 'r' : s.dir, fr = walking ? 1 + (now_ / 180 & 1) : 0;
+  if (g.canvas.id === 'map') { const dx = x - s.x, dy = y - s.y; if (Math.abs(dx) > .4 || Math.abs(dy) > 4) { s.moved = now_; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'f' : 'b'); } s.x = x; s.y = y; }
+  const walking = !battle && now_ - s.moved < 150, dir = battle ? 'r' : g.canvas.id === 'map' ? s.dir : 'f', fr = walking ? 1 + (now_ / 180 & 1) : 0;
   const set = look.aura ? 'div' : look.val ? 'val' : !fem && CLS_F[cls] === 'mage' ? 'rune' : 'base';
-  let name = fem ? `f_${set}_${dir}${fr}` : `m_${set}_${dir === 'l' || dir === 'r' ? 's' : dir}${fr}`;
+  let name = fem ? `f_${set}_${dir === 'r' ? 'l' : dir}${fr}` : `m_${set}_${dir === 'l' || dir === 'r' ? 's' : dir}${fr}`;
   if (fem && set === 'base' && dir === 'f' && !walking && CLS_F[cls]) name = 'f_c_' + CLS_F[cls];
   const img = tinted(name, look, cls); if (!img) return baseHero(g, x, y, look, cls, hat, k);
   const h = (set === 'base' ? 66 : 74) * k, w = img.width * h / img.height, smooth = g.imageSmoothingEnabled;
-  g.save(); g.imageSmoothingEnabled = true; g.translate(x, y); if (!fem && dir === 'l') g.scale(-1, 1); g.drawImage(img, -w / 2, -h, w, h); g.restore(); g.imageSmoothingEnabled = smooth;
+  g.save(); g.imageSmoothingEnabled = true; g.translate(x, y); if ((dir === 'l' || dir === 'r') && (dir === 'l') !== (set === 'base')) g.scale(-1, 1); g.drawImage(img, -w / 2, -h, w, h); g.restore(); g.imageSmoothingEnabled = smooth;
   if (HAT_PIC[hat] && set === 'base' && dir === 'f') picDraw(g, HAT_PIC[hat], x, y - h + 34 * k, 42 * k, 38 * k);
 };

@@ -329,6 +329,7 @@ function paintParty(t) {
   const part = e ? ((t - act3.start) % act3.step) / act3.step : 0, jump = id => e && e.a === id ? Math.sin(part * Math.PI) * 30 : 0;
   const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216);
   const raidKey = v.raid && (v.foes[0] || {}).key; if (RAID_ART[raidKey]) raidScene(g, raidKey, t); else drawScene(g, dgOf(v).bg, t);
+  g.heroFront = v.phase === 'win';
   v.heroes.forEach((u, i) => {
     const many = v.heroes.length > 4, col = i % 4, row = Math.floor(i / 4), x = 26 + col * 44 + (many ? row * 20 : 0), y = many ? 146 + row * 58 : 200 - (col % 2) * 22; pos[u.pid] = [x, y];
     g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();

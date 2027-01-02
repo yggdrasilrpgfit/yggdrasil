@@ -510,7 +510,7 @@ function frame() {
       g.font = 'bold 13px system-ui, sans-serif'; g.textAlign = 'center';
       for (const f of fx) { if (t < f.t) continue; const i = battle.foes.indexOf(f.u), [x, y] = i >= 0 ? pos[i] : [72, 118], dy = (t - f.t) / 55.5, yy = Math.max(44, y + 16);
         g.fillStyle = '#000'; g.fillText(f.text, x + 1, yy + 1 - dy); g.fillStyle = f.color; g.fillText(f.text, x, yy - dy); }
-    } else { const x = S && screen === 'run' ? 192 : 192, y = S && screen === 'run' ? 196 : 206; shadow(g, x, y, 22); drawHero(g, x, y + (screen === 'run' ? 0 : bob(0)), look, S ? S.char.cls : 'novice', hat); }
+    } else { const x = S && screen === 'run' ? 192 : 192, y = S && screen === 'run' ? 196 : 206; shadow(g, x, y, 22); g.heroFront = true; drawHero(g, x, y + (screen === 'run' ? 0 : bob(0)), look, S ? S.char.cls : 'novice', hat); g.heroFront = false; }
   }
   const me = $('#me');
   if (me) { const g = me.getContext('2d'); g.clearRect(0, 0, 72, 80); const h = gear().find(i => i.slot === 'hat'); drawHero(g, 36, 77, S.char, S.char.cls, h ? BASES.hat[h.base].look : null); }
