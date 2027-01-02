@@ -344,7 +344,7 @@ function paintParty(t) {
     if (RAID_ART[keys[0]]) { const r = monsterSprite(k); pos['f' + i] = [214, 210]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return; r.draw(g, 214 - r.w / 2, 212 - r.h, 1); return; }
     const m = monsterSprite(k), s = BOSS_SCALE[k] || 1, x = keys.length > 1 ? 232 + (i % 2) * 96 : 286, y = 200 - (i % 2) * 8 - Math.floor(i / 2) * 60;
     pos['f' + i] = [x, y]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
-    shadow(g, x, y, m.w * s / 3); const br = 1 + Math.sin(t / 420 + i * 2) * 0.02; g.drawImage(m.canvas(), Math.round(x - m.w * s / 2 - jump('f' + i)), y - m.h * s * br, m.w * s, m.h * s * br);
+    shadow(g, x, y, m.w * s / 3); const br = 1 + Math.sin(t / 420 + i * 2) * 0.02; m.draw(g, x - m.w * s / 2 - jump('f' + i), y - m.h * s * br, s);
   });
   if (e && pos[e.t]) { const [x, y] = pos[e.t]; g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; const txt = (e.h ? '+' : '-') + e.v; g.strokeText(txt, x, y - 40 - part * 14); g.fillStyle = e.h ? '#7affc8' : '#ff8a8a'; g.fillText(txt, x, y - 40 - part * 14); }
 }

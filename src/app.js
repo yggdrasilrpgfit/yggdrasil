@@ -193,7 +193,7 @@ function drawMap(cv, t) {
     list.push({ y:s.my, draw: () => { g.save(); g.translate(s.mx, s.my); g.scale(1.05, 1.05); RAID_ART[s.key](g, t); g.restore(); label(tr(RAIDS.find(r => r.key === s.key).n), s.mx, s.my + 16, '#ff9a8a'); } });
   }
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
-  for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
+  for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawNpc(g, n.x, n.y, n); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
   for (const s of R.spawns) if ((alive(s) || mpRoom(s.id)) && seen(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
     s.foes.slice().reverse().forEach((k, i) => { const m = monsterSprite(k), x = s.x + (s.foes.length - 1 - i) * 30; shadow(g, x, s.y, m.w / 3); m.draw(g, x - m.w * 0.4, s.y - m.h * 0.8 + bob, 0.8); });
     label(T('level') + ' ' + s.lv, s.x + 6, s.y + 12, s.lv > lv().level + 2 ? '#ff7a8a' : '#fff');
@@ -469,7 +469,7 @@ function frame() {
   for (const el of document.querySelectorAll('.raid-art')) { const g = hiRes(el), t = now(), k = el.dataset.key; g.imageSmoothingEnabled = true; raidScene(g, k, t); g.save(); g.translate(192, 206); g.scale(1.08, 1.08); RAID_ART[k](g, t); g.restore(); }
     const portrait = $('#dialogue-portrait'); if (portrait && mp.talk && mp.talk[0] === 'npc') {
       const n = region().npcs.find(n => n.id === mp.talk[1]);
-      if (n) { const g = portrait.getContext('2d'); g.clearRect(0,0,72,80); drawHero(g,36,77,n.look,n.cls,null); }
+      if (n) { const g = portrait.getContext('2d'); g.clearRect(0,0,72,80); drawNpc(g,36,77,n); }
     }
     const text = $('.dialogue-text'); if (text) {
       const full = text.dataset.full || '';

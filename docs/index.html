@@ -1132,7 +1132,8 @@ const ART = {
   worm: [76, 76, s => wormBody(s, '#8a4a6a')], gnawer: [96, 96, s => wormBody(s, '#4f3f7a', true)],
 };
 const BOSS_SCALE = { alpha:1.5, jarl:1.5, thornking:1.4 };
-function monsterSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; return cached('m' + key, () => { const s = Sprite(w, h); draw(s);
+function monsterSprite(key) { const n = MONSTERS[key].sprite, P_ = { slime:'slime', alpha:'slime', wolf:'wolf', frost:'frost', raven:'raven', worm:'worm', draugr:'draugr', wight:'wight', troll:'troll', wisp:'wisp', thorn:'thorn', thornking:'thornking', stag:'stag', darkelf:'darkelf', giant:'giant' }[n], sp = baseSprite(key); return P_ ? skin(P_, sp) : sp; }
+function baseSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; return cached('m' + key, () => { const s = Sprite(w, h); draw(s);
   s.px.forEach((c, i) => { // volume: luz em cima, sombra embaixo, com pontilhado
     if (!c || c.length !== 7) return; const x = i % w, y = i / w | 0, step = Math.round((0.5 - y / h) * 4 + ((x + y) % 2 ? 0.25 : -0.25));
     if (step) s.px[i] = tone(c, step * 0.08);
@@ -1193,7 +1194,7 @@ function longhouse(s, roof) {
   for (const x of [22, 80]) { s.part('#5a3520', Rr(x, 66, 14, 14)); s.dot('#ffd56a', x + 2, 68, 10, 10).dot('#5a3520', x + 6, 68, 2, 10).dot('#5a3520', x + 2, 72, 10, 2); }
 }
 function prop(name) { return cached('p' + name, () => { const [w, h, draw] = PROPS[name], s = Sprite(w, h); draw(s); return s; }); }
-const drawProp = (g, name, x, y, k = 1) => { const p = prop(name); p.draw(g, x - p.w * k / 2, y - p.h * k, k); };
+const drawProp = (g, name, x, y, k = 1) => { const p = prop(name); (name === 'raidstone' ? p : skin('p_' + (name.startsWith('portal') ? 'portal' : name), p)).draw(g, x - p.w * k / 2, y - p.h * k, k); };
 function shadow(g, x, y, r) { g.fillStyle = 'rgba(15,10,35,.35)'; g.beginPath(); g.ellipse(x, y, r, r / 4, 0, 0, 7); g.fill(); }
 
 /* ---------- Fundos de batalha e da tela inicial (384x216) ---------- */
@@ -1988,7 +1989,7 @@ function paintParty(t) {
     if (RAID_ART[keys[0]]) { const r = monsterSprite(k); pos['f' + i] = [214, 210]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return; r.draw(g, 214 - r.w / 2, 212 - r.h, 1); return; }
     const m = monsterSprite(k), s = BOSS_SCALE[k] || 1, x = keys.length > 1 ? 232 + (i % 2) * 96 : 286, y = 200 - (i % 2) * 8 - Math.floor(i / 2) * 60;
     pos['f' + i] = [x, y]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
-    shadow(g, x, y, m.w * s / 3); const br = 1 + Math.sin(t / 420 + i * 2) * 0.02; g.drawImage(m.canvas(), Math.round(x - m.w * s / 2 - jump('f' + i)), y - m.h * s * br, m.w * s, m.h * s * br);
+    shadow(g, x, y, m.w * s / 3); const br = 1 + Math.sin(t / 420 + i * 2) * 0.02; m.draw(g, x - m.w * s / 2 - jump('f' + i), y - m.h * s * br, s);
   });
   if (e && pos[e.t]) { const [x, y] = pos[e.t]; g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#0d0a1c'; const txt = (e.h ? '+' : '-') + e.v; g.strokeText(txt, x, y - 40 - part * 14); g.fillStyle = e.h ? '#7affc8' : '#ff8a8a'; g.fillText(txt, x, y - 40 - part * 14); }
 }
@@ -2134,6 +2135,16 @@ function raidGround(g, s, t) {
   if (s.key === 'r_surtr') { oval(s.mx, s.my, 125, 42, 'rgba(25,10,6,.7)'); for (let i = 0; i < 16; i++) { const x = s.mx + Math.cos(i * 2.4) * (40 + i * 5), y = s.my + Math.sin(i * 2.4) * (12 + i * 1.6), h = 8 + Math.sin(t / 120 + i * 3) * 4; shp(g, i % 2 ? '#ff7a1e' : '#ffd45c', [[x - 4, y], [x, y - h * 2], [x + 4, y]], null); } }
   if (s.key === 'r_hrae') { oval(s.mx, s.my, 80, 18, 'rgba(10,14,30,.35)'); g.strokeStyle = 'rgba(225,240,255,.6)'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const x = s.mx - 150 + (t / 5 + i * 47) % 300, y = s.my - 140 + i * 26; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 6, x + 30, y); g.stroke(); } }
 }
+
+/* Pacote artístico A: troca o desenho procedural pelas imagens de sprites/ (usa o antigo até carregar) */
+const PIC = {};
+function pic(n) { const i = PIC[n] || (PIC[n] = Object.assign(new Image(), { src: 'sprites/' + n + '.webp' })); return i.complete && i.naturalWidth ? i : null; }
+function picDraw(g, n, cx, feet, w, h) { const i = pic(n); if (!i) return false; const k = Math.min(w / i.width, h / i.height), s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(i, cx - i.width * k / 2, feet - i.height * k, i.width * k, i.height * k); g.imageSmoothingEnabled = s; return true; }
+const skin = (n, sp, w = sp.w, h = sp.h) => ({ w: sp.w, h: sp.h, draw(g, x, y, k = 1) { if (!picDraw(g, n, x + sp.w * k / 2, y + sp.h * k, w * k, h * k)) sp.draw(g, x, y, k); } });
+const NPC_PIC = { smith:'n_smith', vendor:'n_merch', seer:'n_old', norn:'n_valk', elfguide:'n_mage', priest:'n_woman', acolyte:'n_herb', knight:'n_knight' };
+function drawNpc(g, x, y, n) { if (!NPC_PIC[n.cls] || !picDraw(g, NPC_PIC[n.cls], x, y + 2, 72, 74)) drawHero(g, x, y, n.look, n.cls, null); }
+for (const key in RAID_ART) { const old = RAID_ART[key], name = key.startsWith('r_') ? key : 'r_' + key;
+  RAID_ART[key] = (g, t) => { if (!picDraw(g, name, 0, 4 + Math.sin(t / 420) * 4, 240, 190)) old(g, t); }; }
 
 /* Raid semanal (quinta a domingo): sem energia, 1 a 8 jogadores (solo e dupla são bem difíceis), um chefe por semana */
 // Força do chefe por tamanho do grupo: [vida, ataque]. De 5 a 8 usa o padrão [1.25, 1.2] (em raidFoe).
@@ -2591,7 +2602,7 @@ function drawMap(cv, t) {
     list.push({ y:s.my, draw: () => { g.save(); g.translate(s.mx, s.my); g.scale(1.05, 1.05); RAID_ART[s.key](g, t); g.restore(); label(tr(RAIDS.find(r => r.key === s.key).n), s.mx, s.my + 16, '#ff9a8a'); } });
   }
   for (const p of questPoints()) label('✦', p.x, p.y - 12 + Math.sin(t / 250) * 3, p.id === 'spirit' ? '#7affc8' : '#ffd45c');
-  for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawHero(g, n.x, n.y, n.look, n.cls, null); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
+  for (const n of R.npcs) list.push({ y:n.y, draw: () => { shadow(g, n.x, n.y, 16); drawNpc(g, n.x, n.y, n); label(tr(n.n), n.x, n.y + 12, '#fff'); if (n.warn) label('⚠ ' + T('rec', n.warn.level) + '+', n.x, n.y + 25, '#ffb0a0'); if (n.id === 'seer' && questReady()) label('❗', n.x, n.y - 74 - ((t / 400 | 0) % 2) * 2, '#ffd45c'); } });
   for (const s of R.spawns) if ((alive(s) || mpRoom(s.id)) && seen(s)) list.push({ y:s.y, draw: () => { const bob = ((t / 450 + s.x) | 0) % 2;
     s.foes.slice().reverse().forEach((k, i) => { const m = monsterSprite(k), x = s.x + (s.foes.length - 1 - i) * 30; shadow(g, x, s.y, m.w / 3); m.draw(g, x - m.w * 0.4, s.y - m.h * 0.8 + bob, 0.8); });
     label(T('level') + ' ' + s.lv, s.x + 6, s.y + 12, s.lv > lv().level + 2 ? '#ff7a8a' : '#fff');
@@ -2867,7 +2878,7 @@ function frame() {
   for (const el of document.querySelectorAll('.raid-art')) { const g = hiRes(el), t = now(), k = el.dataset.key; g.imageSmoothingEnabled = true; raidScene(g, k, t); g.save(); g.translate(192, 206); g.scale(1.08, 1.08); RAID_ART[k](g, t); g.restore(); }
     const portrait = $('#dialogue-portrait'); if (portrait && mp.talk && mp.talk[0] === 'npc') {
       const n = region().npcs.find(n => n.id === mp.talk[1]);
-      if (n) { const g = portrait.getContext('2d'); g.clearRect(0,0,72,80); drawHero(g,36,77,n.look,n.cls,null); }
+      if (n) { const g = portrait.getContext('2d'); g.clearRect(0,0,72,80); drawNpc(g,36,77,n); }
     }
     const text = $('.dialogue-text'); if (text) {
       const full = text.dataset.full || '';

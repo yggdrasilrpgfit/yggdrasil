@@ -3,7 +3,7 @@
 import pathlib
 root = pathlib.Path(__file__).parent
 read = lambda f: (root / "src" / f).read_text(encoding="utf-8")
-js = "\n".join(read(f) for f in ["rules.js", "data.js", "combat.js", "i18n.js", "art.js", 'map.js', 'quests.js', 'party.js', 'bosses.js', 'raid.js', 'audio.js', 'survival.js', 'v09.js', 'bag.js', "app.js"])
+js = "\n".join(read(f) for f in ["rules.js", "data.js", "combat.js", "i18n.js", "art.js", 'map.js', 'quests.js', 'party.js', 'bosses.js', 'sprites.js', 'raid.js', 'audio.js', 'survival.js', 'v09.js', 'bag.js', "app.js"])
 page = (f'<title>Yggdrasil RPG</title>\n<style>\n{read("style.css")}</style>\n'
         f'<main id="app"></main>\n<script>\n(() => {{\n"use strict";\n{js}\n}})();\n</script>\n')
 (root / "docs").mkdir(exist_ok=True)
@@ -16,3 +16,4 @@ print("OK: docs/index.html")
 import shutil
 shutil.copytree(root / "audio", root / "docs" / "audio", dirs_exist_ok=True)
 shutil.copytree(root / "guide", root / "docs" / "guide", dirs_exist_ok=True)
+shutil.copytree(root / "sprites", root / "docs" / "sprites", dirs_exist_ok=True)

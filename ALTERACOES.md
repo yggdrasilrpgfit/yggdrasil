@@ -95,3 +95,8 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - Habilidades nas lutas em grupo e Raid mostram a descrição (mouse em cima ou segurar).
 - Ao carregar a página com personagem salvo: abre a tela Herói, com janela "Lembre de atualizar seu progresso." e botão OK.
 - Visual novo de personagens e NPCs: aguardando a escolha entre as opções A, B e C.
+
+## v1.0.0 (pacote artístico A)
+- Imagens novas em sprites/: NPCs, monstros, 4 chefes de raid, casas, árvores e entradas (src/sprites.js).
+- Pendente: herói e heroína (cabelo, classes e sets) e objetos pequenos (baús, cercas, fogueira).
+- Arte gerada com Microsoft Copilot.
