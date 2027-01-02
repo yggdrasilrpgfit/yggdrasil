@@ -316,13 +316,14 @@ function paintParty(t) {
   const part = e ? ((t - act3.start) % act3.step) / act3.step : 0, jump = id => e && e.a === id ? Math.sin(part * Math.PI) * 30 : 0;
   const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216); drawScene(g, dgOf(v).bg, t);
   v.heroes.forEach((u, i) => {
-    const row = Math.floor(i / 4), x = 26 + (i % 4) * 40 + row * 20, y = 158 + row * 45; pos[u.pid] = [x, y];
-    g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); g.scale(0.6, 0.6); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
-    g.font = 'bold 8px system-ui'; g.textAlign = 'center'; g.fillStyle = u.pid === GRP.me ? '#ffd45c' : '#fff'; g.fillText(u.name.slice(0, 8), x, y + 8);
+    const many = v.heroes.length > 4, col = i % 4, row = Math.floor(i / 4), x = 26 + col * 44 + (many ? row * 20 : 0), y = many ? 146 + row * 58 : 200 - (col % 2) * 22; pos[u.pid] = [x, y];
+    g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
   });
+  g.font = 'bold 8px system-ui'; g.textAlign = 'center'; g.lineWidth = 2; g.strokeStyle = '#0d0a1c';
+  v.heroes.forEach(u => { const [x, y] = pos[u.pid], name = u.name.slice(0, 8); g.fillStyle = u.pid === GRP.me ? '#ffd45c' : '#fff'; g.strokeText(name, x, y + 9); g.fillText(name, x, y + 9); });
   const keys = act3 ? act3.foes : v.foes.map(f => f.key);
   keys.forEach((k, i) => {
-    const m = monsterSprite(k), s = MONSTERS[k].boss ? 1.6 : keys.length > 2 ? 1 : 1.3, x = 300 - (i % 2) * 85, y = keys.length > 1 ? 160 + i * 22 : 196;
+    const m = monsterSprite(k), s = BOSS_SCALE[k] || 1, x = keys.length > 1 ? 232 + (i % 2) * 96 : 286, y = 200 - (i % 2) * 8 - Math.floor(i / 2) * 60;
     pos['f' + i] = [x, y]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
     shadow(g, x, y, m.w * s / 3); m.draw(g, x - m.w * s / 2 - jump('f' + i), y - m.h * s, s);
   });

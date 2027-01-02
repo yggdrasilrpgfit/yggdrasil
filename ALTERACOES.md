@@ -52,3 +52,10 @@ V6: abas permanentes Mapa, Equipamento, Herói e Altar, sempre na mesma ordem; s
 - GAME_VER 0.9.4: todos precisam da mesma versão.
 - Testes: tests/mapa.py e tests/mundo.py (este pede peer@1 e peerjs@1.5.5 em /tmp/ps).
 - Pendente: intervalo visual entre os ataques. TURN_URL (party.js) vazio: a conexão pode falhar entre redes diferentes.
+
+## v0.9.5
+- Texto de hábitos, atributos e classes corrigido (a grade da mochila agora é .bag-grid).
+- Batalha em grupo com heróis e monstros no mesmo tamanho da batalha solo.
+- 40 grupos de monstros extras por reino e 10 monstros novos.
+- Energia: máximo 100, luta 1, dungeons 5 a 7, +10 por hora; 50 EXP no dia enche tudo (1x por dia).
+- Hábitos sem teto diário ou semanal (cada um continua valendo 1x por dia).

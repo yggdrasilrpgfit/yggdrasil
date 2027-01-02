@@ -26,6 +26,10 @@ const myBase = () => heroUnit(hero()).base;
 const region = () => REGIONS[S && S.region] || REGIONS.midgard;
 const energy = () => testMode ? RULES.energyMax : energyNow(S.energy, now());
 const setEnergy = v => { if (!testMode) S.energy = { value: Math.max(0, Math.min(RULES.energyMax, v)), at: now() }; };
+  function refill() {
+    const d = dayKey(now()), gym = rewardedWorkouts(S.workouts, S.since ?? S.created, now()).filter(w => w.day === d).reduce((a, w) => a + w.xp, 0);
+    if (!testMode && S.refill !== d && gym + habitSum(S.habits[d]) >= RULES.refillXp) { S.refill = d; setEnergy(RULES.energyMax); }
+  }
 
 function log(k, ...a) { S.log.unshift({ id: now().toString(36) + Math.random().toString(36).slice(2, 7), at: now(), k, a }); S.log.length = Math.min(S.log.length, 300); }
 function newState(testing) {
@@ -57,6 +61,7 @@ function addWorkouts(found) {
     log('workout', w.xp);
     if (!S.energyDays[w.day]) { S.energyDays[w.day] = 1; setEnergy(energy() + RULES.energyPerWorkout); }
   }
+  refill();
   msg = T('imported', fresh, Math.max(0, xpNow() - xp0));
   afterXp(before); save();
 }
@@ -265,7 +270,7 @@ const views = {
     <label>${T('csv')} <input type="file" id="csv" accept=".csv,text/csv"></label><p class="dim">${T('csvHow')}</p>`}
     <h3>${T('thisWeek')}: ${week.length} · +${week.reduce((a, w) => a + w.xp, 0)} ${T('xp')}</h3>
     ${all.length ? all.slice(-8).reverse().map(w => `<div class="row"><span class="grow">${new Date(w.start).toLocaleDateString(['pt-BR','en-US','es-ES'][lang()])} · ${T('nth', w.n)}</span><b>+${w.xp}</b></div>`).join('') : `<p class="dim">${T('none')}</p>`}</div>
-    <div class="panel"><h2>${T('habits')}</h2><p class="dim">${T('habitRule', RULES.habitDayCap, RULES.habitWeekCap)}</p><div class="grid">${HABITS.map(h => {
+    <div class="panel"><h2>${T('habits')}</h2><p class="dim">${T('habitRule', RULES.refillXp)}</p><div class="grid">${HABITS.map(h => {
       const got = today[h.id], can = habitGrant(S.habits, h.id, h.xp, now());
       return btn('habit:' + h.id, `${tr(h.n)} · ${got !== undefined ? T('done') + ' +' + got : '+' + can}`, got !== undefined || !can || testMode ? 'disabled' : ''); }).join('')}</div></div>`;
   },
@@ -509,7 +514,7 @@ function action(act) {
   else if (a === 'equip') { bagSel = null; const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
     if (at) delete S.equip[at]; else { S.equip[pick || (it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot)] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
-  else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
+  else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); refill(); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
   else if (a === 'attack' || a === 'defend' || a === 'potion' || a === 'mpotion') play(a);
   else if (a === 'buymp') { if (S.char.gold >= 15 && !(S.manaPotions >= 9)) { S.char.gold -= 15; S.manaPotions = (S.manaPotions || 0) + 1; save(); } }

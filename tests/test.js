@@ -19,8 +19,8 @@ assert(sum(20) <= 300 * 11, '3x por semana chega ao 20 em 11 semanas');
 const habits = {}; let week1 = 0;
 for (let d = 4; d <= 10; d++) { const t = new Date(`2027-01-${String(d).padStart(2,'0')}T12:00`).getTime(), k = A.dayKey(t); habits[k] = {};
   for (const h of A.HABITS) { const v = A.habitGrant(habits, h.id, h.xp, t); if (v) habits[k][h.id] = v; week1 += v;
-    } assert(Object.values(habits[k]).reduce((a, b) => a + b, 0) <= 30); }
-assert.equal(week1, 120, 'teto semanal de hábitos');
+    } assert(Object.values(habits[k]).reduce((a, b) => a + b, 0) === 125); }
+assert.equal(week1, 875, 'hábitos sem teto');
 
 const csv = '"title","start_time","end_time","exercise_title"\n"A, B","29 Dec 2026, 15:32","29 Dec 2026, 17:10","Squat"\n"A, B","29 Dec 2026, 15:32","29 Dec 2026, 17:10","Press"\n';
 assert.equal(Object.keys(A.parseHevyCsv(csv).workouts).length, 1, 'CSV: uma linha por série vira um treino');

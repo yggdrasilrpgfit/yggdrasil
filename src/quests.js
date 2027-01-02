@@ -25,7 +25,7 @@ function questPanel(id) {
   if (id.startsWith('clue')) h = f.clue[i] ? `<p>${tr(CLUES[i])}</p>` : `<p>${q3('Algo estranho aqui.','Something odd here.','Algo raro aquí.')}</p>${btn('q:clue:' + i, q3('Investigar','Investigate','Investigar'))}`;
   else if (id.startsWith('root')) h = f.root[i] ? `<p>${q3('Raiz purificada.','Root purified.','Raíz purificada.')}</p>` : `<p>${q3('Raiz contaminada. Toque as três runas na ordem certa. Erro custa 2 de energia e deixa resíduo.','Tainted root. Touch the three runes in order. A mistake costs 2 energy and leaves residue.','Raíz contaminada. Toca las tres runas en orden. Fallar cuesta 2 de energía y deja residuo.')}</p><p class="dim">${f.clue.map((c, k) => tr(CLUES[k])).join('<br>')}</p><p>${(f.input || []).map(r => RUNES[r][0]).join(' ')}</p>${RUNES.map(([e, ...n], r) => btn(`q:rune:${i}:${r}`, e + ' ' + q3(...n))).join('')}`;
   else if (id === 'spirit') { if (found === 3) f.spirit = 1; h = `<p>${found < 3 ? q3(`"Três raízes envenenam a fonte. Volte quando ouvir a floresta inteira (${found}/3 pistas)."`,`"Three roots poison the spring. Return when you have heard the whole forest (${found}/3 clues)."`,`"Tres raíces envenenan la fuente. Vuelve tras oír todo el bosque (${found}/3 pistas)."`) : q3('"Você ouviu a floresta. Cada verso guarda uma raiz, da primeira à terceira. Leve a luz de Freya: sua arma será sagrada contra o Guardião."','"You heard the forest. Each verse holds one root, first to third. Take Freya’s light: your weapon will be holy against the Guardian."','"Oíste al bosque. Cada verso guarda una raíz. Lleva la luz de Freya: tu arma será sagrada contra el Guardián."')}</p>`; }
-  else h = `<p>${q3('A fonte está livre das raízes. O Guardião das Lágrimas desperta. (10 de energia)','The spring is free of roots. The Guardian of Tears wakes. (10 energy)','La fuente está libre. El Guardián de las Lágrimas despierta. (10 de energía)')}</p>${btn('q:boss', q3('Enfrentar','Fight','Luchar'), 'class="main"')}`;
+  else h = `<p>${q3('A fonte está livre das raízes. O Guardião das Lágrimas desperta. (5 de energia)','The spring is free of roots. The Guardian of Tears wakes. (5 energy)','La fuente está libre. El Guardián de las Lágrimas despierta. (10 de energía)')}</p>${btn('q:boss', q3('Enfrentar','Fight','Luchar'), 'class="main"')}`;
   return `<div class="panel">${msg ? `<div class="toast">${esc(msg)}</div>` : ''}${h}${x}</div>`;
 }
 function valaQuest() {
@@ -50,7 +50,7 @@ function questAction(kind, i, r) {
     else if (f.input.length === 3) { f.root[i] = 1; f.input = []; }
   }
   if (kind === 'boss' && f && !f.done && f.root.every(Boolean)) {
-    if (energy() < 10) { msg = T('noEnergy'); return; }
+    if (energy() < 5) { msg = T('noEnergy'); return; }
     setEnergy(energy() - 10); const d = { ...DUNGEONS[0], id:'q_tears', n:MONSTERS.guardian.n, level:5, rooms:[['guardian']] };
     run = { d, extra:0, room:0, unit:restedUnit(), gold:0, items:[], over:null, quest:true };
     if (f.spirit) run.unit.elem = 'holy';

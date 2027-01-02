@@ -42,7 +42,7 @@ async def main():
         if SHOTS: await h.screenshot(path=str(SHOTS/"lider.png"))
         e0 = [await ev(h, "energy()"), await ev(g, "energy()")]
         await h.click('[data-act="mproom:start.a"]'); await h.wait_for_selector('[data-mp="do:attack"]'); await g.wait_for_selector('[data-mp="do:attack"]')
-        e1 = [await ev(h, "energy()"), await ev(g, "energy()")]; assert [round(x) for x in e1] == [round(x)-2 for x in e0], (e0, e1)
+        e1 = [await ev(h, "energy()"), await ev(g, "energy()")]; assert [round(x) for x in e1] == [round(x)-1 for x in e0], (e0, e1)
         # terceiro jogador entra no meio e luta em outro monstro ao mesmo tempo
         c = await player("Cris"); await c.click('[data-mp="open"]'); await c.fill('#pcode', code); await c.click('[data-mp="join"]')
         await until(c, "mpPeers('midgard').length===2", "terceiro não vê os outros")

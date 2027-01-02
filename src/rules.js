@@ -2,9 +2,9 @@
 const RULES = {
   gymXp: [100, 100, 100, 80, 60, 40, 20],   // 1º ao 7º treino da semana
   minMinutes: 30,
-  habitDayCap: 30, habitWeekCap: 120,        // academia tem prioridade
   classLevel: 10, specLevel: 20, pointsPerLevel: 3,
-  energyMax: 80, energyPerHour: 3, energyPerWorkout: 20,
+  energyMax: 100, energyPerHour: 10, energyPerWorkout: 20,
+  refillXp: 50,   // EXP no dia que recupera toda a energia (1x por dia)
 };
 const xpToNext = n => Math.round(47 + 8.5 * n + 0.2 * n * n);
 function levelFromXp(xp) {
@@ -35,13 +35,10 @@ function rewardedWorkouts(workouts, createdAt, now) {
 const habitSum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 function habitWeekXp(habits, ms) {
   const k = weekKey(ms);
-  return Object.entries(habits).filter(([d]) => weekKey(new Date(d + 'T12:00').getTime()) === k)
-    .reduce((a, [, v]) => a + habitSum(v), 0);
+  return Object.entries(habits).filter(([d]) => weekKey(new Date(d + 'T12:00').getTime()) === k).reduce((a, [, v]) => a + habitSum(v), 0);
 }
 function habitGrant(habits, id, value, now) {
-  const day = habits[dayKey(now)] || {};
-  if (day[id] !== undefined) return 0;
-  return Math.max(0, Math.min(value, RULES.habitDayCap - habitSum(day), RULES.habitWeekCap - habitWeekXp(habits, now)));
+  return (habits[dayKey(now)] || {})[id] !== undefined ? 0 : value;
 }
 function totalXp(state, now) {
   return rewardedWorkouts(state.workouts, state.since ?? state.created, now).reduce((a, w) => a + w.xp, 0)

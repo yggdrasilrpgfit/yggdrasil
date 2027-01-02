@@ -262,7 +262,30 @@ function darkelfBody(s) {
   s.part('#e8e4f5', [P([24, 18], [28, 8], [38, 5], [48, 10], [49, 20], [52, 40], [44, 24], [40, 14], [32, 17], [27, 24], [22, 36])]);
   s.part(STEEL, P([13, 54], [16, 54], [6, 24], [3, 22])); s.part(GOLD, P([9, 53], [20, 49], [21, 52], [10, 56]));
 }
+function boarBody(s, c, mane) {
+  s.part(tone(c, -.25), [Rr(22, 52, 7, 14), Rr(36, 54, 7, 12), Rr(52, 54, 7, 12), Rr(62, 52, 7, 14)]);
+  s.part(c, [E(46, 42, 24, 17), E(22, 44, 14, 13), P([16, 34], [18, 22], [28, 34])]);
+  s.part(mane, P([26, 30], [32, 18], [38, 26], [46, 16], [52, 26], [62, 20], [66, 34]));
+  s.part(tone(c, .25), E(10, 49, 8, 7)); s.part('#f4ecd0', [P([12, 54], [6, 42], [18, 52]), P([20, 55], [20, 45], [25, 53])]);
+  s.dot('#160c1c', 6, 47, 2, 3); s.dot('#ffdf6a', 22, 38, 4, 4);
+}
+function nisseBody(s, coat, hat) {
+  s.part('#3a2a1c', [Rr(20, 56, 8, 8), Rr(34, 56, 8, 8)]);
+  s.part(coat, P([18, 36], [44, 36], [50, 58], [12, 58])); s.part('#e8b890', E(31, 30, 11, 10));
+  s.part('#e8e4da', P([20, 31], [42, 31], [36, 50], [31, 45], [26, 50]));
+  s.part(hat, P([17, 26], [45, 26], [40, 12], [52, 3], [30, 8])); s.dot('#160c1c', 25, 28, 3, 3); s.dot('#160c1c', 35, 28, 3, 3);
+}
+function bearBody(s, c) {
+  s.part(tone(c, -.2), [Rr(22, 54, 11, 18), Rr(56, 54, 11, 18)]);
+  s.part(c, [E(48, 44, 27, 21), E(23, 35, 15, 14), E(15, 22, 5, 5), E(32, 22, 5, 5), Rr(32, 54, 11, 18), Rr(64, 50, 11, 22)]);
+  s.part(tone(c, .2), E(11, 41, 8, 6)); s.dot('#160c1c', 5, 37, 5, 4); s.dot('#160c1c', 17, 31, 3, 4); s.dot('#160c1c', 28, 31, 3, 4);
+}
 const ART = {
+  boar: [76, 68, s => boarBody(s, '#8a5a3c', '#4a2c1c')], goldboar: [76, 68, s => boarBody(s, '#d8a53a', '#fff0a0')],
+  nisse: [62, 66, s => nisseBody(s, '#5a6f8a', '#c0392b')], vittra: [62, 66, s => nisseBody(s, '#4f8a5a', '#6a4a9a')],
+  bear: [80, 74, s => bearBody(s, '#dce8f0')], lindorm: [76, 76, s => wormBody(s, '#4f8a5a')],
+  gjenganger: [70, 78, s => draugrBody(s, '#a8a090', '#4a3a2a')], mara: [70, 78, s => draugrBody(s, '#d8d4f0', '#1c1430', { eye:'#ff4a6a' })],
+  rime: [70, 78, s => draugrBody(s, '#a9d8f5', '#2f5f8f', { eye:'#ffffff' })], hound: [76, 76, s => wolfBody(s, '#3a2c34', '#8a4a3a', '#ff4a2a')],
   wisp: [68, 72, s => wispBody(s)], thorn: [76, 76, s => thornBody(s, '#5f7a34')], thornking: [96, 98, s => thornBody(s, '#5a3f6a', true)],
   stag: [76, 78, s => stagBody(s)], darkelf: [70, 78, s => darkelfBody(s)],
   slime: [72, 72, s => sapBody(s, '#e8962a')], alpha: [72, 72, s => sapBody(s, '#c2561f', true)],

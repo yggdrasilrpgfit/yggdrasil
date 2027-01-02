@@ -1,5 +1,5 @@
 // MAPAS: tocar para andar. Quatro reinos de 4320x2880, cada um com 8 regiões (grade 4x2). Janela 512x288.
-const WORLD = { w:4320, h:2880, vw:512, vh:288, cell:16, start:{ x:1340, y:2270 }, fightEnergy:2, respawnMin:10 };
+const WORLD = { w:4320, h:2880, vw:512, vh:288, cell:16, start:{ x:1340, y:2270 }, fightEnergy:1, respawnMin:10 };
 const ZONE_W = WORLD.w / 4, ZONE_H = WORLD.h / 2, CHUNK = 512;
 // Origem da vila inicial. Também é o deslocamento aplicado às posições salvas no mapa antigo (960x640).
 const OLD = { x:1140, y:1800 };
@@ -266,8 +266,29 @@ function miniGround(R, w, h) {
   minis.set(R.id, c); return c;
 }
 
-function realm(id, seed, n, bg, start, npcs, spawns, places) {
-  const water = waterOf(id), decor = buildDecor(id, seed, npcs, spawns, places, water), buckets = new Map();
+/* Monstros espalhados: mesma semente em todos os aparelhos (importante no multiplayer) */
+const POOLS = {
+  midgard:['slime','wolf','raven','boar','nisse','lindorm','worm'],
+  alfheim:['wisp','thorn','stag','darkelf','vittra','goldboar'],
+  helheim:['draugr','wight','raven','gjenganger','mara','hound'],
+  jotunheim:['frost','troll','bear','rime','raven','boar'],
+};
+function scatter(id, seed, start, npcs, spawns, places, water) {
+  const r = seeded(seed * 97 + 3), pool = POOLS[id], out = spawns.slice(), pick = () => pool[r() * pool.length | 0];
+  for (let z = 0; z < 8; z++) for (let n = 0, tries = 0; n < 5 && tries < 200; tries++) {
+    const [cx, cy] = zoneCenter(z), x = Math.round(cx + (r() - .5) * 960), y = Math.round(cy + (r() - .5) * 1300);
+    if (x < 90 || x > WORLD.w - 90 || y < 160 || y > WORLD.h - 60 || inWater(water, x, y, 60)
+      || (inVillage(x, y) && (id === 'midgard' || id === 'alfheim')) || Math.hypot(x - start.x, y - start.y) < 240
+      || npcs.concat(out).some(p => Math.hypot(p.x - x, p.y - y) < 170)
+      || places.some(p => x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
+    const near = spawns.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b);
+    const foes = [pick()]; if (near.lv > 1 && r() < .4) foes.push(pick());
+    out.push(mob(id[0] + z + '_' + n++, x, y, near.lv, ...foes));
+  }
+  return out;
+}
+function realm(id, seed, n, bg, start, npcs, base, places) {
+  const water = waterOf(id), spawns = scatter(id, seed, start, npcs, base, places, water), decor = buildDecor(id, seed, npcs, spawns, places, water), buckets = new Map();
   for (const d of decor) { const k = (d[1] >> 8) + ',' + (d[2] >> 8); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(d); }
   return { id, seed, n, bg, start, npcs, spawns, places, water, decor, buckets, blocked:blockMap(decor, water), zone:(x, y) => ZONES[id][zoneIndex(x, y)] };
 }

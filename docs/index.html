@@ -184,15 +184,18 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 .map-settings.map-bag{right:60px}
 @media(max-width:600px){.map-settings.map-bag{right:52px}}
 .world-view .map-settings.map-bag{right:46px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,56px);gap:6px;justify-content:center}
-.grid .cell{position:relative;width:56px;height:56px;min-width:0;margin:0;padding:6px;border-width:2px}
-.grid .cell.sel{box-shadow:0 0 0 2px #fff}.cell svg{width:100%;height:100%}.cell svg .m{fill:currentColor}.cell svg .d{fill:#b08b5a}
+.bag-grid{display:grid;grid-template-columns:repeat(auto-fill,56px);gap:6px;justify-content:center}
+.bag-grid .cell{position:relative;width:56px;height:56px;min-width:0;margin:0;padding:6px;border-width:2px}
+.bag-grid .cell.sel{box-shadow:0 0 0 2px #fff}.cell svg{width:100%;height:100%}.cell svg .m{fill:currentColor}.cell svg .d{fill:#b08b5a}
 .cell i{position:absolute;right:1px;bottom:0;font-style:normal;font-size:12px;color:#fff;background:#0d0a1c}
 .chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}.chips button{margin:0;padding:6px 8px;font-size:12px}.chips [aria-pressed=true]{border-color:var(--gold)}
 .cmp{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;max-height:60vh;overflow:auto;z-index:16;font-size:12px}
 .cmp .cols{display:flex;gap:10px}.cmp .cols>div{flex:1;min-width:0}
-@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,48px)}.grid .cell{width:48px;height:48px;padding:5px}}
+@media(max-width:600px){.bag-grid{grid-template-columns:repeat(auto-fill,48px)}.bag-grid .cell{width:48px;height:48px;padding:5px}}
 .mob-bubble small{display:block;margin-top:3px;padding:2px 6px;border-radius:6px;background:#151228e6;color:#9be7ff;font-size:11px;text-align:center}
+
+.grid .row{justify-content:space-between;gap:10px}
+.pwin .stage canvas{max-width:720px;max-height:52vh;margin:0 auto}
 </style>
 <main id="app"></main>
 <script>
@@ -202,9 +205,9 @@ button[aria-disabled=true]{opacity:.45;cursor:default}
 const RULES = {
   gymXp: [100, 100, 100, 80, 60, 40, 20],   // 1º ao 7º treino da semana
   minMinutes: 30,
-  habitDayCap: 30, habitWeekCap: 120,        // academia tem prioridade
   classLevel: 10, specLevel: 20, pointsPerLevel: 3,
-  energyMax: 80, energyPerHour: 3, energyPerWorkout: 20,
+  energyMax: 100, energyPerHour: 10, energyPerWorkout: 20,
+  refillXp: 50,   // EXP no dia que recupera toda a energia (1x por dia)
 };
 const xpToNext = n => Math.round(47 + 8.5 * n + 0.2 * n * n);
 function levelFromXp(xp) {
@@ -235,13 +238,10 @@ function rewardedWorkouts(workouts, createdAt, now) {
 const habitSum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 function habitWeekXp(habits, ms) {
   const k = weekKey(ms);
-  return Object.entries(habits).filter(([d]) => weekKey(new Date(d + 'T12:00').getTime()) === k)
-    .reduce((a, [, v]) => a + habitSum(v), 0);
+  return Object.entries(habits).filter(([d]) => weekKey(new Date(d + 'T12:00').getTime()) === k).reduce((a, [, v]) => a + habitSum(v), 0);
 }
 function habitGrant(habits, id, value, now) {
-  const day = habits[dayKey(now)] || {};
-  if (day[id] !== undefined) return 0;
-  return Math.max(0, Math.min(value, RULES.habitDayCap - habitSum(day), RULES.habitWeekCap - habitWeekXp(habits, now)));
+  return (habits[dayKey(now)] || {})[id] !== undefined ? 0 : value;
 }
 function totalXp(state, now) {
   return rewardedWorkouts(state.workouts, state.since ?? state.created, now).reduce((a, w) => a + w.xp, 0)
@@ -394,20 +394,32 @@ const MONSTERS = {
   thornking: M(L('Rei dos Espinhos','Thorn King','Rey de las Espinas'), 'thornking', ['#5a3f6a','#2a1c38'], {hp:2.6, atk:1.0, weak:'fire', resist:'shadow', boss:true, moves:['hit','bite','charge','roar','hit']}),
   giant: M(L('Hrimgar, Gigante do Gelo','Hrimgar, Frost Giant','Hrimgar, Gigante de Hielo'), 'giant', ['#a9d8f5','#2f5f8f'], {hp:4.2, atk:1.3, weak:'fire', resist:'ice', boss:true, moves:['hit','charge','roar','hit','charge']}),
 };
+Object.assign(MONSTERS, {
+  boar: M(L('Javali Selvagem','Wild Boar','Jabalí Salvaje'), 'boar', [], {hp:1.1, atk:1.0, weak:'fire', moves:['hit','charge']}),
+  nisse: M(L('Nisse Travesso','Mischievous Nisse','Nisse Travieso'), 'nisse', [], {hp:0.7, atk:0.9, flee:12, weak:'shadow'}),
+  lindorm: M(L('Lindorm do Brejo','Marsh Lindworm','Lindorm del Pantano'), 'lindorm', [], {hp:1.0, atk:0.95, weak:'ice', moves:['hit','bite']}),
+  gjenganger: M(L('Gjenganger','Gjenganger','Gjenganger'), 'gjenganger', [], {hp:1.0, atk:1.0, weak:'holy', resist:'shadow', moves:['hit','curse']}),
+  mara: M(L('Mara dos Pesadelos','Nightmare Mara','Mara de las Pesadillas'), 'mara', [], {hp:0.7, atk:1.15, flee:12, weak:'holy', moves:['hit','curse']}),
+  hound: M(L('Mastim das Cinzas','Ash Hound','Mastín de Ceniza'), 'hound', [], {hp:0.95, atk:1.1, weak:'holy', resist:'shadow', moves:['hit','bite']}),
+  vittra: M(L('Vittra da Colina','Hill Vittra','Vittra de la Colina'), 'vittra', [], {hp:0.8, atk:1.0, flee:12, weak:'shadow'}),
+  goldboar: M(L('Javali Dourado','Golden Boar','Jabalí Dorado'), 'goldboar', [], {hp:1.2, atk:1.0, weak:'shadow', resist:'holy', moves:['hit','charge']}),
+  bear: M(L('Urso das Neves','Snow Bear','Oso de las Nieves'), 'bear', [], {hp:1.4, atk:1.15, weak:'fire', resist:'ice', moves:['hit','bite','charge']}),
+  rime: M(L('Servo do Gelo','Rime Thrall','Siervo de Escarcha'), 'rime', [], {hp:1.1, atk:1.05, weak:'fire', resist:'ice'}),
+});
 const DUNGEONS = [
-  { id:'roots', n:L('Clareira das Raízes','Root Glade','Claro de las Raíces'), realm:'Midgard', level:1, energy:10, bg:'forest',
+  { id:'roots', n:L('Clareira das Raízes','Root Glade','Claro de las Raíces'), realm:'Midgard', level:1, energy:5, bg:'forest',
     d:L('Curta. A seiva de Yggdrasil ganhou vida.','Short. Yggdrasil sap has come alive.','Corta. La savia de Yggdrasil cobró vida.'),
     rooms:[['slime'],['wolf','slime'],'chest',['alpha']] },
-  { id:'gnaw', n:L('Gruta da Raiz Roída','Gnawed Root Cave','Gruta de la Raíz Roída'), realm:'Midgard', level:4, energy:11, bg:'cave',
+  { id:'gnaw', n:L('Gruta da Raiz Roída','Gnawed Root Cave','Gruta de la Raíz Roída'), realm:'Midgard', level:4, energy:5, bg:'cave',
     d:L('Média. Algo está devorando as raízes de Yggdrasil.','Medium. Something is devouring the roots of Yggdrasil.','Media. Algo devora las raíces de Yggdrasil.'),
     rooms:[['worm'],['raven','slime'],'chest',['worm'],'shrine',['gnawer']] },
-  { id:'barrow', n:L('Túmulos de Draugr','Draugr Barrows','Túmulos Draugr'), realm:'Helheim', level:8, energy:12, bg:'crypt',
+  { id:'barrow', n:L('Túmulos de Draugr','Draugr Barrows','Túmulos Draugr'), realm:'Helheim', level:8, energy:6, bg:'crypt',
     d:L('Média. Os mortos não aceitam visitas.','Medium. The dead refuse visitors.','Media. Los muertos no aceptan visitas.'),
     rooms:[['draugr','raven'],'shrine',['draugr','wight'],'chest',['troll'],'shrine',['jarl']] },
-  { id:'thorns', n:L('Bosque dos Espinhos','Thornwood','Bosque de las Espinas'), realm:'Alfheim', level:13, energy:13, bg:'alf',
+  { id:'thorns', n:L('Bosque dos Espinhos','Thornwood','Bosque de las Espinas'), realm:'Alfheim', level:13, energy:7, bg:'alf',
     d:L('Média. A floresta dos elfos está sendo estrangulada.','Medium. The elven forest is being strangled.','Media. El bosque de los elfos está siendo estrangulado.'),
     rooms:[['wisp','thorn'],'shrine',['darkelf','wisp'],'chest',['stag','thorn'],'shrine',['thornking']] },
-  { id:'pass', n:L('Passo de Jotunheim','Jotunheim Pass','Paso de Jotunheim'), realm:'Jotunheim', level:18, energy:13, bg:'snow',
+  { id:'pass', n:L('Passo de Jotunheim','Jotunheim Pass','Paso de Jotunheim'), realm:'Jotunheim', level:18, energy:7, bg:'snow',
     d:L('Longa. Um gigante guarda a Runa Partida.','Long. A giant guards the Broken Rune.','Larga. Un gigante guarda la Runa Rota.'),
     rooms:[['frost','frost'],'shrine',['troll','raven'],'chest',['frost','wight'],'shrine',['troll','troll'],'chest','shrine',['giant']] },
 ];
@@ -735,7 +747,7 @@ const TX = {
   log_quest:['Missão aceita','Quest accepted','Misión aceptada'], log_ticket:['Ticket Rúnico recebido','Runic Ticket received','Ticket Rúnico recibido'], log_cosmetic:['Cosmético: {0}','Cosmetic: {0}','Cosmético: {0}'],
   weekRule:['Contam os treinos de 30 min ou mais, um por dia, desde a semana em que o personagem nasceu.','Workouts of 30+ minutes count, one per day, from the week your character was created.','Cuentan entrenamientos de 30 min o más, uno al día, desde la semana en que nació tu personaje.'],
   thisWeek:['Esta semana','This week','Esta semana'], none:['Nenhum treino contado ainda.','No workouts counted yet.','Aún no hay entrenamientos.'], nth:['{0}º treino da semana','Workout {0} of the week','Entrenamiento {0} de la semana'],
-  habits:['Hábitos de hoje','Today\'s habits','Hábitos de hoy'], habitRule:['Teto de {0} por dia e {1} por semana: a academia vem primeiro.','Cap of {0} a day and {1} a week: the gym comes first.','Máximo {0} al día y {1} a la semana: el gimnasio va primero.'], done:['feito','done','hecho'],
+  habits:['Hábitos de hoje','Today\'s habits','Hábitos de hoy'], habitRule:['Cada hábito vale uma vez por dia. Com {0} EXP no dia, sua energia enche toda.','Each habit counts once a day. Earn {0} XP in a day to fully restore energy.','Cada hábito cuenta una vez al día. Con {0} EXP en el día recuperas toda la energía.'], done:['feito','done','hecho'],
   levelUp:['Nível {0}!','Level {0}!','¡Nivel {0}!'],
   lang:['Idioma','Language','Idioma'], backup:['Salvar backup','Save backup','Guardar copia'], backupCopy:['Ou copie este texto e guarde:','Or copy this text and keep it:','O copia este texto y guárdalo:'], restored:['Backup restaurado.','Backup restored.','Copia restaurada.'], badFile:['Arquivo de backup inválido.','Invalid backup file.','Archivo de copia inválido.'],
   wipe:['Apagar personagem','Delete character','Borrar personaje'], local:['Salvo só neste aparelho. Faça backups.','Saved on this device only. Keep backups.','Guardado solo en este dispositivo. Haz copias.'],
@@ -1024,7 +1036,30 @@ function darkelfBody(s) {
   s.part('#e8e4f5', [P([24, 18], [28, 8], [38, 5], [48, 10], [49, 20], [52, 40], [44, 24], [40, 14], [32, 17], [27, 24], [22, 36])]);
   s.part(STEEL, P([13, 54], [16, 54], [6, 24], [3, 22])); s.part(GOLD, P([9, 53], [20, 49], [21, 52], [10, 56]));
 }
+function boarBody(s, c, mane) {
+  s.part(tone(c, -.25), [Rr(22, 52, 7, 14), Rr(36, 54, 7, 12), Rr(52, 54, 7, 12), Rr(62, 52, 7, 14)]);
+  s.part(c, [E(46, 42, 24, 17), E(22, 44, 14, 13), P([16, 34], [18, 22], [28, 34])]);
+  s.part(mane, P([26, 30], [32, 18], [38, 26], [46, 16], [52, 26], [62, 20], [66, 34]));
+  s.part(tone(c, .25), E(10, 49, 8, 7)); s.part('#f4ecd0', [P([12, 54], [6, 42], [18, 52]), P([20, 55], [20, 45], [25, 53])]);
+  s.dot('#160c1c', 6, 47, 2, 3); s.dot('#ffdf6a', 22, 38, 4, 4);
+}
+function nisseBody(s, coat, hat) {
+  s.part('#3a2a1c', [Rr(20, 56, 8, 8), Rr(34, 56, 8, 8)]);
+  s.part(coat, P([18, 36], [44, 36], [50, 58], [12, 58])); s.part('#e8b890', E(31, 30, 11, 10));
+  s.part('#e8e4da', P([20, 31], [42, 31], [36, 50], [31, 45], [26, 50]));
+  s.part(hat, P([17, 26], [45, 26], [40, 12], [52, 3], [30, 8])); s.dot('#160c1c', 25, 28, 3, 3); s.dot('#160c1c', 35, 28, 3, 3);
+}
+function bearBody(s, c) {
+  s.part(tone(c, -.2), [Rr(22, 54, 11, 18), Rr(56, 54, 11, 18)]);
+  s.part(c, [E(48, 44, 27, 21), E(23, 35, 15, 14), E(15, 22, 5, 5), E(32, 22, 5, 5), Rr(32, 54, 11, 18), Rr(64, 50, 11, 22)]);
+  s.part(tone(c, .2), E(11, 41, 8, 6)); s.dot('#160c1c', 5, 37, 5, 4); s.dot('#160c1c', 17, 31, 3, 4); s.dot('#160c1c', 28, 31, 3, 4);
+}
 const ART = {
+  boar: [76, 68, s => boarBody(s, '#8a5a3c', '#4a2c1c')], goldboar: [76, 68, s => boarBody(s, '#d8a53a', '#fff0a0')],
+  nisse: [62, 66, s => nisseBody(s, '#5a6f8a', '#c0392b')], vittra: [62, 66, s => nisseBody(s, '#4f8a5a', '#6a4a9a')],
+  bear: [80, 74, s => bearBody(s, '#dce8f0')], lindorm: [76, 76, s => wormBody(s, '#4f8a5a')],
+  gjenganger: [70, 78, s => draugrBody(s, '#a8a090', '#4a3a2a')], mara: [70, 78, s => draugrBody(s, '#d8d4f0', '#1c1430', { eye:'#ff4a6a' })],
+  rime: [70, 78, s => draugrBody(s, '#a9d8f5', '#2f5f8f', { eye:'#ffffff' })], hound: [76, 76, s => wolfBody(s, '#3a2c34', '#8a4a3a', '#ff4a2a')],
   wisp: [68, 72, s => wispBody(s)], thorn: [76, 76, s => thornBody(s, '#5f7a34')], thornking: [96, 98, s => thornBody(s, '#5a3f6a', true)],
   stag: [76, 78, s => stagBody(s)], darkelf: [70, 78, s => darkelfBody(s)],
   slime: [72, 72, s => sapBody(s, '#e8962a')], alpha: [72, 72, s => sapBody(s, '#c2561f', true)],
@@ -1139,7 +1174,7 @@ function drawScene(g, kind, t) {
 }
 
 // MAPAS: tocar para andar. Quatro reinos de 4320x2880, cada um com 8 regiões (grade 4x2). Janela 512x288.
-const WORLD = { w:4320, h:2880, vw:512, vh:288, cell:16, start:{ x:1340, y:2270 }, fightEnergy:2, respawnMin:10 };
+const WORLD = { w:4320, h:2880, vw:512, vh:288, cell:16, start:{ x:1340, y:2270 }, fightEnergy:1, respawnMin:10 };
 const ZONE_W = WORLD.w / 4, ZONE_H = WORLD.h / 2, CHUNK = 512;
 // Origem da vila inicial. Também é o deslocamento aplicado às posições salvas no mapa antigo (960x640).
 const OLD = { x:1140, y:1800 };
@@ -1406,8 +1441,29 @@ function miniGround(R, w, h) {
   minis.set(R.id, c); return c;
 }
 
-function realm(id, seed, n, bg, start, npcs, spawns, places) {
-  const water = waterOf(id), decor = buildDecor(id, seed, npcs, spawns, places, water), buckets = new Map();
+/* Monstros espalhados: mesma semente em todos os aparelhos (importante no multiplayer) */
+const POOLS = {
+  midgard:['slime','wolf','raven','boar','nisse','lindorm','worm'],
+  alfheim:['wisp','thorn','stag','darkelf','vittra','goldboar'],
+  helheim:['draugr','wight','raven','gjenganger','mara','hound'],
+  jotunheim:['frost','troll','bear','rime','raven','boar'],
+};
+function scatter(id, seed, start, npcs, spawns, places, water) {
+  const r = seeded(seed * 97 + 3), pool = POOLS[id], out = spawns.slice(), pick = () => pool[r() * pool.length | 0];
+  for (let z = 0; z < 8; z++) for (let n = 0, tries = 0; n < 5 && tries < 200; tries++) {
+    const [cx, cy] = zoneCenter(z), x = Math.round(cx + (r() - .5) * 960), y = Math.round(cy + (r() - .5) * 1300);
+    if (x < 90 || x > WORLD.w - 90 || y < 160 || y > WORLD.h - 60 || inWater(water, x, y, 60)
+      || (inVillage(x, y) && (id === 'midgard' || id === 'alfheim')) || Math.hypot(x - start.x, y - start.y) < 240
+      || npcs.concat(out).some(p => Math.hypot(p.x - x, p.y - y) < 170)
+      || places.some(p => x > p.hit[0] - 90 && x < p.hit[2] + 90 && y > p.hit[1] - 60 && y < p.hit[3] + 120)) continue;
+    const near = spawns.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b);
+    const foes = [pick()]; if (near.lv > 1 && r() < .4) foes.push(pick());
+    out.push(mob(id[0] + z + '_' + n++, x, y, near.lv, ...foes));
+  }
+  return out;
+}
+function realm(id, seed, n, bg, start, npcs, base, places) {
+  const water = waterOf(id), spawns = scatter(id, seed, start, npcs, base, places, water), decor = buildDecor(id, seed, npcs, spawns, places, water), buckets = new Map();
   for (const d of decor) { const k = (d[1] >> 8) + ',' + (d[2] >> 8); if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(d); }
   return { id, seed, n, bg, start, npcs, spawns, places, water, decor, buckets, blocked:blockMap(decor, water), zone:(x, y) => ZONES[id][zoneIndex(x, y)] };
 }
@@ -1445,7 +1501,7 @@ function questPanel(id) {
   if (id.startsWith('clue')) h = f.clue[i] ? `<p>${tr(CLUES[i])}</p>` : `<p>${q3('Algo estranho aqui.','Something odd here.','Algo raro aquí.')}</p>${btn('q:clue:' + i, q3('Investigar','Investigate','Investigar'))}`;
   else if (id.startsWith('root')) h = f.root[i] ? `<p>${q3('Raiz purificada.','Root purified.','Raíz purificada.')}</p>` : `<p>${q3('Raiz contaminada. Toque as três runas na ordem certa. Erro custa 2 de energia e deixa resíduo.','Tainted root. Touch the three runes in order. A mistake costs 2 energy and leaves residue.','Raíz contaminada. Toca las tres runas en orden. Fallar cuesta 2 de energía y deja residuo.')}</p><p class="dim">${f.clue.map((c, k) => tr(CLUES[k])).join('<br>')}</p><p>${(f.input || []).map(r => RUNES[r][0]).join(' ')}</p>${RUNES.map(([e, ...n], r) => btn(`q:rune:${i}:${r}`, e + ' ' + q3(...n))).join('')}`;
   else if (id === 'spirit') { if (found === 3) f.spirit = 1; h = `<p>${found < 3 ? q3(`"Três raízes envenenam a fonte. Volte quando ouvir a floresta inteira (${found}/3 pistas)."`,`"Three roots poison the spring. Return when you have heard the whole forest (${found}/3 clues)."`,`"Tres raíces envenenan la fuente. Vuelve tras oír todo el bosque (${found}/3 pistas)."`) : q3('"Você ouviu a floresta. Cada verso guarda uma raiz, da primeira à terceira. Leve a luz de Freya: sua arma será sagrada contra o Guardião."','"You heard the forest. Each verse holds one root, first to third. Take Freya’s light: your weapon will be holy against the Guardian."','"Oíste al bosque. Cada verso guarda una raíz. Lleva la luz de Freya: tu arma será sagrada contra el Guardián."')}</p>`; }
-  else h = `<p>${q3('A fonte está livre das raízes. O Guardião das Lágrimas desperta. (10 de energia)','The spring is free of roots. The Guardian of Tears wakes. (10 energy)','La fuente está libre. El Guardián de las Lágrimas despierta. (10 de energía)')}</p>${btn('q:boss', q3('Enfrentar','Fight','Luchar'), 'class="main"')}`;
+  else h = `<p>${q3('A fonte está livre das raízes. O Guardião das Lágrimas desperta. (5 de energia)','The spring is free of roots. The Guardian of Tears wakes. (5 energy)','La fuente está libre. El Guardián de las Lágrimas despierta. (10 de energía)')}</p>${btn('q:boss', q3('Enfrentar','Fight','Luchar'), 'class="main"')}`;
   return `<div class="panel">${msg ? `<div class="toast">${esc(msg)}</div>` : ''}${h}${x}</div>`;
 }
 function valaQuest() {
@@ -1470,7 +1526,7 @@ function questAction(kind, i, r) {
     else if (f.input.length === 3) { f.root[i] = 1; f.input = []; }
   }
   if (kind === 'boss' && f && !f.done && f.root.every(Boolean)) {
-    if (energy() < 10) { msg = T('noEnergy'); return; }
+    if (energy() < 5) { msg = T('noEnergy'); return; }
     setEnergy(energy() - 10); const d = { ...DUNGEONS[0], id:'q_tears', n:MONSTERS.guardian.n, level:5, rooms:[['guardian']] };
     run = { d, extra:0, room:0, unit:restedUnit(), gold:0, items:[], over:null, quest:true };
     if (f.spirit) run.unit.elem = 'holy';
@@ -1801,13 +1857,14 @@ function paintParty(t) {
   const part = e ? ((t - act3.start) % act3.step) / act3.step : 0, jump = id => e && e.a === id ? Math.sin(part * Math.PI) * 30 : 0;
   const g = hiRes(cv), pos = {}; g.clearRect(0, 0, 384, 216); drawScene(g, dgOf(v).bg, t);
   v.heroes.forEach((u, i) => {
-    const row = Math.floor(i / 4), x = 26 + (i % 4) * 40 + row * 20, y = 158 + row * 45; pos[u.pid] = [x, y];
-    g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); g.scale(0.6, 0.6); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
-    g.font = 'bold 8px system-ui'; g.textAlign = 'center'; g.fillStyle = u.pid === GRP.me ? '#ffd45c' : '#fff'; g.fillText(u.name.slice(0, 8), x, y + 8);
+    const many = v.heroes.length > 4, col = i % 4, row = Math.floor(i / 4), x = 26 + col * 44 + (many ? row * 20 : 0), y = many ? 146 + row * 58 : 200 - (col % 2) * 22; pos[u.pid] = [x, y];
+    g.save(); g.globalAlpha = u.hp > 0 || e ? 1 : 0.3; g.translate(x + jump(u.pid), y); if (u.look) drawHero(g, 0, 0, u.look, u.cls, u.hat); g.restore();
   });
+  g.font = 'bold 8px system-ui'; g.textAlign = 'center'; g.lineWidth = 2; g.strokeStyle = '#0d0a1c';
+  v.heroes.forEach(u => { const [x, y] = pos[u.pid], name = u.name.slice(0, 8); g.fillStyle = u.pid === GRP.me ? '#ffd45c' : '#fff'; g.strokeText(name, x, y + 9); g.fillText(name, x, y + 9); });
   const keys = act3 ? act3.foes : v.foes.map(f => f.key);
   keys.forEach((k, i) => {
-    const m = monsterSprite(k), s = MONSTERS[k].boss ? 1.6 : keys.length > 2 ? 1 : 1.3, x = 300 - (i % 2) * 85, y = keys.length > 1 ? 160 + i * 22 : 196;
+    const m = monsterSprite(k), s = BOSS_SCALE[k] || 1, x = keys.length > 1 ? 232 + (i % 2) * 96 : 286, y = 200 - (i % 2) * 8 - Math.floor(i / 2) * 60;
     pos['f' + i] = [x, y]; if (!act3 && v.foes[i] && v.foes[i].hp <= 0) return;
     shadow(g, x, y, m.w * s / 3); m.draw(g, x - m.w * s / 2 - jump('f' + i), y - m.h * s, s);
   });
@@ -2062,7 +2119,7 @@ function bagGrid() {
   const list = S.inv.filter(i => slot ? i.slot === slot : !cat.length || cat.includes(i.slot)).sort(SORTS[bagSort][1]);
   const pick = (act, map, cur) => Object.entries(map).map(([k, v]) => btn(act + k, tr(v[0]), `aria-pressed="${cur === k}"`)).join('');
   return `<div class="panel"><div class="chips">${pick('cat:', CATS, bagCat)}</div><div class="chips"><span class="dim">${tr(L('Ordenar','Sort','Ordenar'))}:</span>${pick('sort:', SORTS, bagSort)}</div>
-    <div class="grid">${list.map(it => `<button class="cell${bagSel === it.uid ? ' sel' : ''}" data-act="pick:${it.uid}" data-tip="it:${it.uid}" style="border-color:${RARITY[it.rarity].c}" aria-label="${esc(itemName(it))}">${itemIcon(it)}${isOn(it) ? '<i>✔</i>' : ''}</button>`).join('') || `<p class="dim">${T('empty')}</p>`}</div></div>${comparePanel()}`;
+    <div class="bag-grid">${list.map(it => `<button class="cell${bagSel === it.uid ? ' sel' : ''}" data-act="pick:${it.uid}" data-tip="it:${it.uid}" style="border-color:${RARITY[it.rarity].c}" aria-label="${esc(itemName(it))}">${itemIcon(it)}${isOn(it) ? '<i>✔</i>' : ''}</button>`).join('') || `<p class="dim">${T('empty')}</p>`}</div></div>${comparePanel()}`;
 }
 
 // INTERFACE, SALVAMENTO E INTEGRAÇÕES
@@ -2093,6 +2150,10 @@ const myBase = () => heroUnit(hero()).base;
 const region = () => REGIONS[S && S.region] || REGIONS.midgard;
 const energy = () => testMode ? RULES.energyMax : energyNow(S.energy, now());
 const setEnergy = v => { if (!testMode) S.energy = { value: Math.max(0, Math.min(RULES.energyMax, v)), at: now() }; };
+  function refill() {
+    const d = dayKey(now()), gym = rewardedWorkouts(S.workouts, S.since ?? S.created, now()).filter(w => w.day === d).reduce((a, w) => a + w.xp, 0);
+    if (!testMode && S.refill !== d && gym + habitSum(S.habits[d]) >= RULES.refillXp) { S.refill = d; setEnergy(RULES.energyMax); }
+  }
 
 function log(k, ...a) { S.log.unshift({ id: now().toString(36) + Math.random().toString(36).slice(2, 7), at: now(), k, a }); S.log.length = Math.min(S.log.length, 300); }
 function newState(testing) {
@@ -2124,6 +2185,7 @@ function addWorkouts(found) {
     log('workout', w.xp);
     if (!S.energyDays[w.day]) { S.energyDays[w.day] = 1; setEnergy(energy() + RULES.energyPerWorkout); }
   }
+  refill();
   msg = T('imported', fresh, Math.max(0, xpNow() - xp0));
   afterXp(before); save();
 }
@@ -2332,7 +2394,7 @@ const views = {
     <label>${T('csv')} <input type="file" id="csv" accept=".csv,text/csv"></label><p class="dim">${T('csvHow')}</p>`}
     <h3>${T('thisWeek')}: ${week.length} · +${week.reduce((a, w) => a + w.xp, 0)} ${T('xp')}</h3>
     ${all.length ? all.slice(-8).reverse().map(w => `<div class="row"><span class="grow">${new Date(w.start).toLocaleDateString(['pt-BR','en-US','es-ES'][lang()])} · ${T('nth', w.n)}</span><b>+${w.xp}</b></div>`).join('') : `<p class="dim">${T('none')}</p>`}</div>
-    <div class="panel"><h2>${T('habits')}</h2><p class="dim">${T('habitRule', RULES.habitDayCap, RULES.habitWeekCap)}</p><div class="grid">${HABITS.map(h => {
+    <div class="panel"><h2>${T('habits')}</h2><p class="dim">${T('habitRule', RULES.refillXp)}</p><div class="grid">${HABITS.map(h => {
       const got = today[h.id], can = habitGrant(S.habits, h.id, h.xp, now());
       return btn('habit:' + h.id, `${tr(h.n)} · ${got !== undefined ? T('done') + ' +' + got : '+' + can}`, got !== undefined || !can || testMode ? 'disabled' : ''); }).join('')}</div></div>`;
   },
@@ -2576,7 +2638,7 @@ function action(act) {
   else if (a === 'equip') { bagSel = null; const it = S.inv.find(i => i.uid === b), pick = slotSel && (slotSel === 'acc2' ? 'acc' : slotSel) === it.slot && slotSel, at = Object.keys(S.equip).find(k => S.equip[k] === b);
     if (at) delete S.equip[at]; else { S.equip[pick || (it.slot === 'acc' && S.equip.acc && !S.equip.acc2 ? 'acc2' : it.slot)] = b; log('equip', itemName(it)); } save(); }
   else if (a === 'sell') { if (confirmed()) { const it = S.inv.find(i => i.uid === b); S.char.gold += sellPrice(it); log('sell', itemName(it)); S.inv = S.inv.filter(i => i !== it); save(); } }
-  else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
+  else if (a === 'habit' && !testMode && !habitPending) { const h = HABITS.find(x => x.id === b), v = habitGrant(S.habits, b, h.xp, now()); if (v) { const before = lv().level, d = dayKey(now()); (S.habits[d] = S.habits[d] || {})[b] = v; log('habit', h.n, v); refill(); afterXp(before); save(); habitPending = true; setTimeout(() => { habitPending = false; render(); }, 500); } }
   else if (a === 'enter') { msg = ''; enter(+b, +c); }
   else if (a === 'attack' || a === 'defend' || a === 'potion' || a === 'mpotion') play(a);
   else if (a === 'buymp') { if (S.char.gold >= 15 && !(S.manaPotions >= 9)) { S.char.gold -= 15; S.manaPotions = (S.manaPotions || 0) + 1; save(); } }

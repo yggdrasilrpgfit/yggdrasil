@@ -45,5 +45,5 @@ function bagGrid() {
   const list = S.inv.filter(i => slot ? i.slot === slot : !cat.length || cat.includes(i.slot)).sort(SORTS[bagSort][1]);
   const pick = (act, map, cur) => Object.entries(map).map(([k, v]) => btn(act + k, tr(v[0]), `aria-pressed="${cur === k}"`)).join('');
   return `<div class="panel"><div class="chips">${pick('cat:', CATS, bagCat)}</div><div class="chips"><span class="dim">${tr(L('Ordenar','Sort','Ordenar'))}:</span>${pick('sort:', SORTS, bagSort)}</div>
-    <div class="grid">${list.map(it => `<button class="cell${bagSel === it.uid ? ' sel' : ''}" data-act="pick:${it.uid}" data-tip="it:${it.uid}" style="border-color:${RARITY[it.rarity].c}" aria-label="${esc(itemName(it))}">${itemIcon(it)}${isOn(it) ? '<i>✔</i>' : ''}</button>`).join('') || `<p class="dim">${T('empty')}</p>`}</div></div>${comparePanel()}`;
+    <div class="bag-grid">${list.map(it => `<button class="cell${bagSel === it.uid ? ' sel' : ''}" data-act="pick:${it.uid}" data-tip="it:${it.uid}" style="border-color:${RARITY[it.rarity].c}" aria-label="${esc(itemName(it))}">${itemIcon(it)}${isOn(it) ? '<i>✔</i>' : ''}</button>`).join('') || `<p class="dim">${T('empty')}</p>`}</div></div>${comparePanel()}`;
 }
