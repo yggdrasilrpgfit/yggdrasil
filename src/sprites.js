@@ -2,7 +2,7 @@
 const PIC = {};
 function pic(n) { const i = PIC[n] || (PIC[n] = Object.assign(new Image(), { src: 'sprites/' + n + '.webp' })); return i.complete && i.naturalWidth ? i : null; }
 function picDraw(g, n, cx, feet, w, h) { const i = pic(n); if (!i) return false; const k = Math.min(w / i.width, h / i.height), s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(i, cx - i.width * k / 2, feet - i.height * k, i.width * k, i.height * k); g.imageSmoothingEnabled = s; return true; }
-const skin = (n, sp, w = sp.w, h = sp.h) => ({ w: sp.w, h: sp.h, draw(g, x, y, k = 1) { if (!picDraw(g, n, x + sp.w * k / 2, y + sp.h * k, w * k, h * k)) sp.draw(g, x, y, k); } });
+const skin = (n, sp, w = sp.w, h = sp.h) => ({ w: sp.w, h: sp.h, draw(g, x, y, k = 1) { const f = n === 'lindorm' ? n + (performance.now() / 350 % 3 | 0) : n; if (!picDraw(g, f, x + sp.w * k / 2, y + sp.h * k, w * k, h * k)) sp.draw(g, x, y, k); } });
 const NPC_PIC = { smith:'n_smith', vendor:'n_merch', seer:'n_old', norn:'n_valk', elfguide:'n_mage', priest:'n_woman', acolyte:'n_herb', knight:'n_knight' };
 function drawNpc(g, x, y, n) { if (!NPC_PIC[n.cls] || !picDraw(g, NPC_PIC[n.cls], x, y + 2, 72, 74)) drawHero(g, x, y, n.look, n.cls, null); }
 for (const key in RAID_ART) { const old = RAID_ART[key], name = key.startsWith('r_') ? key : 'r_' + key;

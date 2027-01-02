@@ -318,7 +318,7 @@ const ART = {
   worm: [76, 76, s => wormBody(s, '#8a4a6a')], gnawer: [96, 96, s => wormBody(s, '#4f3f7a', true)],
 };
 const BOSS_SCALE = { alpha:1.5, jarl:1.5, thornking:1.4 };
-function monsterSprite(key) { const n = MONSTERS[key].sprite, P_ = { slime:'slime', alpha:'slime', wolf:'wolf', frost:'frost', raven:'raven', worm:'worm', draugr:'draugr', wight:'wight', troll:'troll', wisp:'wisp', thorn:'thorn', thornking:'thornking', stag:'stag', darkelf:'darkelf', giant:'giant' }[n], sp = baseSprite(key); return P_ ? skin(P_, sp) : sp; }
+function monsterSprite(key) { const n = MONSTERS[key].sprite, P_ = { slime:'slime', alpha:'slime', wolf:'wolf', frost:'frost', raven:'raven', worm:'worm', draugr:'draugr', wight:'wight', troll:'troll', wisp:'wisp', thorn:'thorn', thornking:'thornking', stag:'stag', darkelf:'darkelf', giant:'giant', lindorm:'lindorm', nisse:'nisse' }[n], sp = baseSprite(key); return P_ ? skin(P_, sp) : sp; }
 function baseSprite(key) { const [w, h, draw] = ART[MONSTERS[key].sprite]; return cached('m' + key, () => { const s = Sprite(w, h); draw(s);
   s.px.forEach((c, i) => { // volume: luz em cima, sombra embaixo, com pontilhado
     if (!c || c.length !== 7) return; const x = i % w, y = i / w | 0, step = Math.round((0.5 - y / h) * 4 + ((x + y) % 2 ? 0.25 : -0.25));
@@ -380,7 +380,7 @@ function longhouse(s, roof) {
   for (const x of [22, 80]) { s.part('#5a3520', Rr(x, 66, 14, 14)); s.dot('#ffd56a', x + 2, 68, 10, 10).dot('#5a3520', x + 6, 68, 2, 10).dot('#5a3520', x + 2, 72, 10, 2); }
 }
 function prop(name) { return cached('p' + name, () => { const [w, h, draw] = PROPS[name], s = Sprite(w, h); draw(s); return s; }); }
-const drawProp = (g, name, x, y, k = 1) => { const p = prop(name); (name === 'raidstone' ? p : skin('p_' + (name.startsWith('portal') ? 'portal' : name), p)).draw(g, x - p.w * k / 2, y - p.h * k, k); };
+const drawProp = (g, name, x, y, k = 1) => { const p = prop(name); (skin('p_' + (name.startsWith('portal') ? 'portal' : name), p)).draw(g, x - p.w * k / 2, y - p.h * k, k); };
 function shadow(g, x, y, r) { g.fillStyle = 'rgba(15,10,35,.35)'; g.beginPath(); g.ellipse(x, y, r, r / 4, 0, 0, 7); g.fill(); }
 
 /* ---------- Fundos de batalha e da tela inicial (384x216) ---------- */
