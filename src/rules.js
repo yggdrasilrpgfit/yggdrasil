@@ -1,6 +1,6 @@
 // REGRAS DE PROGRESSÃO — mude os números aqui e rode: python3 build.py
 const RULES = {
-  gymXp: [100, 100, 100, 80, 60, 40, 20],   // 1º ao 7º treino da semana
+  gymXp: [100, 100, 90, 80, 70, 60, 50],   // 1º ao 7º treino da semana
   minMinutes: 30,
   classLevel: 10, specLevel: 20, pointsPerLevel: 3,
   energyMax: 100, energyPerHour: 10, energyPerWorkout: 20,
