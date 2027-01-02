@@ -2146,6 +2146,39 @@ function drawNpc(g, x, y, n) { if (!NPC_PIC[n.cls] || !picDraw(g, NPC_PIC[n.cls]
 for (const key in RAID_ART) { const old = RAID_ART[key], name = key.startsWith('r_') ? key : 'r_' + key;
   RAID_ART[key] = (g, t) => { if (!picDraw(g, name, 0, 4 + Math.sin(t / 420) * 4, 240, 190)) old(g, t); }; }
 
+/* Herói e heroína */
+const TRACK = new WeakMap(), TINTED = {};
+const CLS_F = { sword:'sword', knight:'sword', smith:'sword', archer:'archer', hunter:'archer', sentinel:'archer', mage:'mage', wizard:'mage', necro:'mage', thief:'thief', assassin:'thief', trickster:'thief', acolyte:'priest', priest:'priest', berserk:'berserk', monk:'berserk' };
+const HAT_PIC = { cap:'h_cap', horns:'h_horns', wizard:'h_wizard', wolfhood:'h_wolfhood', wings:'h_wings', crown:'h_crown' };
+// troca a cor do cabelo (e, no herói, o colete vermelho pela cor da classe)
+function tinted(name, look, cls) {
+  const i = pic(name); if (!i) return null; const key = [name, look.hairColor, cls].join();
+  if (TINTED[key]) return TINTED[key];
+  const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+  try { const d = g.getImageData(0, 0, c.width, c.height), p = d.data, fem = name[0] === 'f', set = /_(val|div|rune)_/.test(name);
+    const paint = (n, col, v) => { const t = hex(col); for (let j = 0; j < 3; j++) p[n + j] = Math.min(255, t[j] * v); };
+    for (let n = 0; n < p.length; n += 4) { const r = p[n], gr = p[n + 1], b = p[n + 2], max = Math.max(r, gr, b), min = Math.min(r, gr, b); if (p[n + 3] < 40 || max === min) continue;
+      const y = (n / 4 / c.width) / c.height, sat = (max - min) / max, hue = max === r ? 60 * (gr - b) / (max - min) : 99;
+      if (fem ? hue < 26 && sat > .7 && y < .8 : !set && y < .5 && hue > 5 && hue < 34 && sat > .55 && max < 215) paint(n, HAIR_COLORS[look.hairColor], .25 + max / 255);
+      else if (!fem && !set && y > .5 && y < .8 && hue < 8 && hue > -15 && sat > .65 && OUTFIT[cls]) paint(n, OUTFIT[cls].top, .35 + max / 255); }
+    g.putImageData(d, 0, 0); } catch (e) {}
+  return TINTED[key] = c;
+}
+const baseHero = drawHero;
+drawHero = function (g, x, y, look, cls, hat, k = 1) {
+  const fem = look.sex === 1, now_ = performance.now(), battle = g.canvas.width === 384;
+  let s = TRACK.get(look); if (!s) TRACK.set(look, s = { x, y, dir:'f', moved:0 });
+  if (!battle && g.canvas.width > 100) { const dx = x - s.x, dy = y - s.y; if (Math.abs(dx) > .4 || Math.abs(dy) > 4) { s.moved = now_; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'f' : 'b'); } s.x = x; s.y = y; }
+  const walking = !battle && now_ - s.moved < 150, dir = battle ? 'r' : s.dir, fr = walking ? 1 + (now_ / 180 & 1) : 0;
+  const set = look.aura ? 'div' : look.val ? 'val' : !fem && CLS_F[cls] === 'mage' ? 'rune' : 'base';
+  let name = fem ? `f_${set}_${dir}${fr}` : `m_${set}_${dir === 'l' || dir === 'r' ? 's' : dir}${fr}`;
+  if (fem && set === 'base' && dir === 'f' && !walking && CLS_F[cls]) name = 'f_c_' + CLS_F[cls];
+  const img = tinted(name, look, cls); if (!img) return baseHero(g, x, y, look, cls, hat, k);
+  const h = (set === 'base' ? 66 : 74) * k, w = img.width * h / img.height, smooth = g.imageSmoothingEnabled;
+  g.save(); g.imageSmoothingEnabled = true; g.translate(x, y); if (!fem && dir === 'l') g.scale(-1, 1); g.drawImage(img, -w / 2, -h, w, h); g.restore(); g.imageSmoothingEnabled = smooth;
+  if (HAT_PIC[hat] && set === 'base' && dir === 'f') picDraw(g, HAT_PIC[hat], x, y - h + 34 * k, 42 * k, 38 * k);
+};
+
 /* Raid semanal (quinta a domingo): sem energia, 1 a 8 jogadores (solo e dupla são bem difíceis), um chefe por semana */
 // Força do chefe por tamanho do grupo: [vida, ataque]. De 5 a 8 usa o padrão [1.25, 1.2] (em raidFoe).
 const RAID_SCALE = { 1:[1.5, 1.3], 2:[1.1, 1.0], 3:[1.15, 1.15], 4:[1.2, 1.18] };
@@ -2927,7 +2960,7 @@ function frame() {
 const noticeBox = () => startNotice && S ? `<div class="notice-back"><div class="panel raid-modal" role="alertdialog" aria-modal="true"><p class="gold">${tr(L('Lembre de atualizar seu progresso.','Remember to update your progress.','Recuerda actualizar tu progreso.'))}</p>${btn('okStart', 'OK', 'class="main"')}</div></div>` : '';
 function render() {
   const html = !S ? (landing ? viewLanding() : viewCreate()) : screen === 'run' ? viewRun() : header() + nav() + (msg ? `<div class="toast" role="status">${esc(msg)}</div>` : '') + views[screen]() + (screen === 'hero' ? views.altar() : '');
-  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
+  if (S) { const m = gear().find(i => i.slot === 'mid'); S.char.mid = m ? m.base + 1 : 0; syncSigrun(); S.char.cos = sigLook(); S.char.val = setPieces(gear(), 'val') >= 4; S.char.aura = setPieces(gear(), 'div') >= 4 ? 1 : 0; }
   $('#app').innerHTML = html + lootBox() + noticeBox(); const loot = $('#loot'), stage = $('.stage'); if (loot && stage) stage.appendChild(loot); frame();
 }
 
