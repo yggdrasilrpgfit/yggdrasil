@@ -100,7 +100,7 @@ const HOWTO = [
 let guideStep = 0;
 function howToPanel() {
   const [icon, h, x, img] = HOWTO[guideStep];
-  return `<div class="panel guide"><h2>${tr(L('Como jogar','How to play','Cómo jugar'))} · ${guideStep + 1}/${HOWTO.length}</h2><h3>${icon} ${tr(h)}</h3>${img ? `<img src="./guide/${img}.webp" alt="${tr(h)}">` : ''}<p>${tr(x)}</p>
+  return `<div class="panel guide"><h2>${tr(L('Como jogar','How to play','Cómo jugar'))} · ${guideStep + 1}/${HOWTO.length}</h2><h3>${icon} ${tr(h)}</h3>${img ? `<img src="./guide/${img}.webp?v=2" alt="${tr(h)}">` : ''}<p>${tr(x)}</p>
   <div class="row">${btn('guide:-1', '◀ ' + tr(L('Anterior','Previous','Anterior')), guideStep ? '' : 'disabled')}${btn('guide:1', tr(L('Próximo','Next','Siguiente')) + ' ▶', guideStep < HOWTO.length - 1 ? '' : 'disabled')}</div>
   <p class="dim">${tr(L('Este guia também fica no botão ❓ da tela do jogo.','This guide is also under the ❓ button on the game screen.','Esta guía también está en el botón ❓ de la pantalla del juego.'))}</p></div>`;
 }
