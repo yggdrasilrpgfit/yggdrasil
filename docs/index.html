@@ -224,7 +224,7 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;co
 "use strict";
 // REGRAS DE PROGRESSÃO — mude os números aqui e rode: python3 build.py
 const RULES = {
-  gymXp: [100, 100, 100, 80, 60, 40, 20],   // 1º ao 7º treino da semana
+  gymXp: [100, 100, 90, 80, 70, 60, 50],   // 1º ao 7º treino da semana
   minMinutes: 30,
   classLevel: 10, specLevel: 20, pointsPerLevel: 3,
   energyMax: 100, energyPerHour: 10, energyPerWorkout: 20,
@@ -2139,7 +2139,7 @@ function raidGround(g, s, t) {
 
 /* Pacote artístico A: troca o desenho procedural pelas imagens de sprites/ (usa o antigo até carregar) */
 const PIC = {};
-function pic(n) { const i = PIC[n] || (PIC[n] = Object.assign(new Image(), { src: 'sprites/' + n + '.webp?v=3' })); return i.complete && i.naturalWidth ? i : null; }
+function pic(n) { const i = PIC[n] || (PIC[n] = Object.assign(new Image(), { src: 'sprites/' + n + '.webp' })); return i.complete && i.naturalWidth ? i : null; }
 function picDraw(g, n, cx, feet, w, h) { const i = pic(n); if (!i) return false; const k = Math.min(w / i.width, h / i.height), s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.drawImage(i, cx - i.width * k / 2, feet - i.height * k, i.width * k, i.height * k); g.imageSmoothingEnabled = s; return true; }
 const skin = (n, sp, w = sp.w, h = sp.h) => ({ w: sp.w, h: sp.h, draw(g, x, y, k = 1) { const f = n === 'lindorm' ? n + (performance.now() / 260 % 5 | 0) : n, S = g.canvas.id === 'map' && /^p_(pine|oak|birch|elftree|deadtree|snowpine|fence)$/.test(n) ? 2 : 1; if (!picDraw(g, f, x + sp.w * k / 2, y + sp.h * k, w * k * S, h * k * S)) sp.draw(g, x, y, k); } });
 const NPC_PIC = { smith:'n_smith', vendor:'n_merch', seer:'n_old', norn:'n_valk', elfguide:'n_mage', priest:'n_woman', acolyte:'n_herb', knight:'n_knight' };
